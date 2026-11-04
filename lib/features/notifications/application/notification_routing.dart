@@ -1,0 +1,23 @@
+import '../../../app/router/app_routes.dart';
+import '../../auth/domain/app_user.dart';
+import '../domain/app_notification.dart';
+
+/// Detail screen to open for a notification, or `null` when there is none
+/// for this role.
+String? routeForNotification(NotificationType type, String? referenceId, UserRole role) {
+  final id = referenceId;
+  if (id == null || id.isEmpty) return null;
+  final isGuard = role == UserRole.guard;
+  return switch (type) {
+    NotificationType.visitorApprovalRequest ||
+    NotificationType.visitorApproved ||
+    NotificationType.visitorRejected ||
+    NotificationType.visitorCheckedIn =>
+      AppRoutes.visitorFor(role, id),
+    NotificationType.deliveryArrival => AppRoutes.deliveryFor(role, id),
+    NotificationType.domesticHelpArrival => AppRoutes.staffFor(role, id),
+    NotificationType.complaintUpdate => isGuard ? null : AppRoutes.residentComplaint(id),
+    NotificationType.announcement => isGuard ? null : AppRoutes.residentNotice(id),
+    NotificationType.general => null,
+  };
+}

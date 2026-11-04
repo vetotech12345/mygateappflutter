@@ -1,0 +1,301 @@
+# API integration guide (proposed contract)
+
+This is the REST contract the Flutter app is built against. **None of these endpoints
+are confirmed** — they are a proposal for the Spring Boot team. When the real API
+differs, change the matching `*_dto.dart` / `*_remote_data_source.dart` file in
+`lib/features/<feature>/data/`; screens and providers do not need to change.
+
+Paths are defined in `lib/core/network/api_endpoints.dart`.
+
+## Conventions
+
+| Topic | Expectation |
+| --- | --- |
+| Base URL | `API_BASE_URL` dart-define, e.g. `https://api.example.com` |
+| Auth | `Authorization: Bearer <accessToken>` on every call except `/auth/*` |
+| Format | JSON, `Content-Type: application/json` (multipart only where noted) |
+| Dates | ISO-8601 with offset, e.g. `2026-11-03T10:15:00Z` |
+| Enums | `UPPER_SNAKE_CASE` strings (`IN_PROGRESS`, `PRE_APPROVED`) |
+| Ids | Strings |
+| Scoping | The backend derives society, flats and gate from the JWT. Residents only see their own flats; guards only their society. The app never sends a role. |
+
+### Pagination
+
+List endpoints accept `page` (0-based) and `size`, and return a Spring Data `Page`:
+
+```json
+{ "content": [ ... ], "number": 0, "size": 20, "totalElements": 42, "totalPages": 3, "last": false }
+```
+
+### Errors
+
+```json
+{
+  "code": "VISITOR_ALREADY_PROCESSED",
+  "message": "This request has already been handled.",
+  "errors": [ { "field": "mobile", "message": "Mobile number is invalid" } ]
+}
+```
+
+`message` is shown to the user as-is, so it should be human-readable. Field errors are shown under
+the matching form fields (`name`, `mobile`, `email`, `title`, `description`).
+
+| Status | App behaviour |
+| --- | --- |
+| 400 / 422 | Validation message, field errors under inputs |
+| 401 | Refresh the token once and retry; if refresh fails, sign out ("session expired") |
+| 403 | "Access denied" with the backend message (inactive account, wrong flat, missing permission, off duty) |
+| 404 | "Not found" |
+| 409 | Conflict (already approved, exit already recorded...) — the screen refreshes |
+| 5xx | Generic "something went wrong" with retry |
+| Timeout / no connection | Offline message with retry; the user stays signed in |
+
+## Authentication
+
+### `POST /api/v1/auth/request-otp`
+Request `{ "mobile": "9876543210", "countryCode": "+91" }`
+Response `{ "requestId": "otp_123", "resendAfterSeconds": 30, "expiresInSeconds": 300 }`
+Errors: 404 `USER_NOT_REGISTERED`, 403 `USER_INACTIVE`, 429 for rate limiting.
+
+### `POST /api/v1/auth/verify-otp`
+Request `{ "mobile": "9876543210", "otp": "123456", "requestId": "otp_123" }`
+Response `{ "accessToken": "...", "refreshToken": "...", "expiresIn": 900, "user": { ...same as /users/me } }`
+Errors: 400 `OTP_INVALID` ("Incorrect code. 4 attempts left."), 400 `OTP_EXPIRED`, 400 `OTP_LOCKED`.
+
+### `POST /api/v1/auth/refresh`
+Request `{ "refreshToken": "..." }` → same token response (rotating the refresh token is supported).
+Any 4xx here signs the user out. Network failures do not.
+
+### `POST /api/v1/auth/logout`
+Request `{ "refreshToken": "..." }`. Best effort; local credentials are always cleared.
+
+## Users and devices
+
+### `GET /api/v1/users/me`
+The role in this response is the **only** role the app uses.
+
+```json
+{
+  "id": "u_1", "name": "Aarav Mehta", "mobile": "9876543210", "email": "a@example.com",
+  "role": "RESIDENT", "status": "ACTIVE", "profileComplete": true, "avatarUrl": null,
+  "resident": {
+    "society": { "id": "soc_1", "name": "Greenwood Residency", "city": "Pune" },
+    "flats": [ { "id": "flat_A_1204", "tower": "A", "number": "1204" } ],
+    "primaryFlatId": "flat_A_1204",
+    "occupancy": "OWNER",
+    "familyMembers": [ { "id": "fm_1", "name": "Priya Mehta", "relation": "Spouse", "mobile": "9876543211" } ]
+  },
+  "guard": null
+}
+```
+
+Guard variant: `"role": "GUARD"`, `"resident": null` and
+
+```json
+"guard": {
+  "society": { "id": "soc_1", "name": "Greenwood Residency" },
+  "gate": { "id": "gate_main", "name": "Main Gate" },
+  "shift": "Day shift · 8:00 AM – 8:00 PM",
+  "onDuty": true,
+  "permissions": ["VISITOR_ENTRY", "DELIVERY_ENTRY", "STAFF_ATTENDANCE"]
+}
+```
+
+`profileComplete: false` sends the user to profile setup. `status` other than `ACTIVE`,
+or a role other than `RESIDENT` / `GUARD`, blocks sign-in.
+
+### `PATCH /api/v1/users/me`
+Request `{ "name": "Aarav Mehta", "email": null }` → updated user. Society, flats and role are not editable.
+
+### `GET | PUT /api/v1/users/me/notification-preferences`
+`{ "VISITOR_CHECKED_IN": true, "DELIVERY_ARRIVAL": false, ... }` keyed by notification type.
+`VISITOR_APPROVAL_REQUEST` is always delivered.
+
+### `POST /api/v1/devices` / `DELETE /api/v1/devices/{token}`
+Request `{ "token": "<FCM installation id>", "platform": "ANDROID" | "IOS" }`. Called after sign-in
+and on token refresh; deleted on logout.
+
+## Reference data
+
+### `GET /api/v1/config/lookups`
+Configurable categories and rules. If this endpoint is missing, the app uses built-in defaults.
+
+```json
+{
+  "visitorTypes": [ { "code": "GUEST", "label": "Guest" } ],
+  "deliveryCategories": [ { "code": "FOOD", "label": "Food", "requiresApproval": true },
+                          { "code": "COURIER", "label": "Courier", "requiresApproval": false } ],
+  "staffCategories": [ { "code": "MAID", "label": "Maid" } ],
+  "complaintCategories": [ { "code": "PLUMBING", "label": "Plumbing" } ],
+  "noticeCategories": [ { "code": "MAINTENANCE", "label": "Maintenance" } ],
+  "visitPurposes": ["Personal visit", "Delivery"],
+  "deliveryCompanies": ["QuickBite", "ParcelGo"],
+  "maxInviteValidityHours": 168,
+  "approvalTimeoutSeconds": 180
+}
+```
+
+### `GET /api/v1/society/flats`
+`[ { "id": "flat_A_1204", "tower": "A", "number": "1204" } ]` — flats in the caller's society (guard destination picker).
+
+## Dashboards and activity
+
+### `GET /api/v1/residents/dashboard`
+```json
+{
+  "pendingVisitors": [ Visitor ], "pendingDeliveries": [ Delivery ],
+  "todayVisitorCount": 4, "insideNowCount": 1, "todayDeliveryCount": 2, "staffInsideCount": 1,
+  "openComplaintCount": 2, "unreadNoticeCount": 3,
+  "latestNotices": [ Notice ], "recentActivity": [ ActivityItem ]
+}
+```
+
+### `GET /api/v1/guards/dashboard`
+```json
+{ "todayVisitorCount": 18, "pendingApprovalCount": 2, "approvedWaitingCount": 3, "insideNowCount": 5,
+  "deliveriesTodayCount": 9, "staffInsideCount": 4, "recentActivity": [ ActivityItem ] }
+```
+
+### `POST /api/v1/guards/me/duty`
+Request `{ "onDuty": true }` → updated user (same shape as `/users/me`).
+
+### `GET /api/v1/residents/activity` and `GET /api/v1/guards/activity`
+Query `kind` (`VISITOR | DELIVERY | STAFF | COMPLAINT`), `page`, `size`. Page of:
+
+```json
+{ "id": "act_1", "kind": "VISITOR", "title": "Vikram Iyer entered", "subtitle": "Guest · A-1204",
+  "at": "2026-11-03T10:15:00Z", "referenceId": "vis_1001", "status": "CHECKED_IN" }
+```
+
+## Visitors
+
+**Visitor**
+```json
+{
+  "id": "vis_1001", "name": "Vikram Iyer", "mobile": "9822011122", "type": "GUEST", "photoUrl": null,
+  "flat": { "id": "flat_A_1204", "tower": "A", "number": "1204" },
+  "gate": { "id": "gate_main", "name": "Main Gate" },
+  "purpose": "Family visit", "status": "PENDING",
+  "requestedAt": "...", "decidedAt": null, "decidedBy": null, "rejectionReason": null,
+  "entryAt": null, "exitAt": null, "vehicleNumber": null, "createdBy": "Ramesh Yadav",
+  "passCode": null, "validFrom": null, "validUntil": null, "guestCount": 1,
+  "history": [ { "title": "Request created at Main Gate", "at": "...", "actor": "Ramesh Yadav", "status": "PENDING" } ]
+}
+```
+
+Statuses: `PENDING`, `APPROVED`, `REJECTED`, `PRE_APPROVED`, `CHECKED_IN`, `CHECKED_OUT`, `CANCELLED`, `EXPIRED`.
+
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/visitors?scope=&status=&q=&from=&page=&size=` | both | `scope`: `PENDING`, `EXPECTED` (approved + valid invites), `INSIDE`, `HISTORY` |
+| GET | `/api/v1/visitors/{id}` | both | 403 if not visible to the caller |
+| POST | `/api/v1/visitors` | guard | Body below. With a photo: multipart, part `data` (JSON) + part `photo` (image) |
+| POST | `/api/v1/visitors/invites` | resident | Pre-approval; response includes a 6-digit `passCode` |
+| POST | `/api/v1/visitors/{id}/approve` | resident | Only `PENDING` |
+| POST | `/api/v1/visitors/{id}/reject` | resident | `{ "reason": "Not at home" }` (optional) |
+| POST | `/api/v1/visitors/{id}/cancel` | both | Guard: pending requests. Resident: own invites |
+| POST | `/api/v1/visitors/{id}/entry` | guard | Only `APPROVED`, or `PRE_APPROVED` inside its window |
+| POST | `/api/v1/visitors/{id}/exit` | guard | Only `CHECKED_IN`; second call → 409 |
+| POST | `/api/v1/visitors/verify-pass` | guard | `{ "passCode": "482913" }` → Visitor, or 404 / 400 / 409 |
+
+Create: `{ "name", "mobile", "type", "flatId", "purpose", "vehicleNumber" }` — the gate comes from the guard's assignment.
+Invite: `{ "name", "mobile", "type", "flatId", "purpose", "validFrom", "validUntil", "guestCount", "vehicleNumber" }`.
+
+Rules the backend must enforce (the mock backend implements the same ones):
+- Residents act only on visitors for their own flats; guards only in their society, while on duty, with `VISITOR_ENTRY`.
+- A request is decided once (409 afterwards). Rejected visitors can never be checked in (403).
+- Invite windows must end in the future and be no longer than `maxInviteValidityHours`; expired invites become `EXPIRED`.
+- On create: notify the flat's residents (`VISITOR_APPROVAL_REQUEST`). On decision: notify the gate's guards
+  (`VISITOR_APPROVED` / `VISITOR_REJECTED`). On entry: notify residents (`VISITOR_CHECKED_IN`).
+
+## Deliveries
+
+**Delivery**
+```json
+{ "id": "dlv_1", "category": "FOOD", "company": "QuickBite", "agentName": "Arjun", "agentMobile": "9000011111",
+  "flat": { ... }, "gate": { ... }, "status": "PENDING", "requestedAt": "...", "requiresApproval": true,
+  "decidedAt": null, "entryAt": null, "exitAt": null, "packageCount": 1, "notes": null, "history": [ ... ] }
+```
+
+Statuses: `PENDING`, `APPROVED`, `REJECTED`, `LEFT_AT_GATE`, `ENTERED`, `COMPLETED`, `CANCELLED`.
+
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/deliveries?scope=&q=&from=&page=&size=` | both | `scope`: `PENDING`, `ACTIVE`, `HISTORY` |
+| GET | `/api/v1/deliveries/{id}` | both | |
+| POST | `/api/v1/deliveries` | guard | `{ "category", "company", "agentName", "agentMobile", "flatId", "packageCount", "notes" }`. The backend sets `PENDING` or `APPROVED` from the category rule |
+| POST | `/api/v1/deliveries/{id}/approve` · `/reject` · `/leave-at-gate` | resident | Only `PENDING` |
+| POST | `/api/v1/deliveries/{id}/entry` · `/exit` | guard | `APPROVED` → `ENTERED` → `COMPLETED` |
+
+## Domestic staff
+
+```json
+{ "id": "stf_1", "name": "Sunita Devi", "mobile": "9123456780", "category": "MAID", "photoUrl": null,
+  "assignedFlats": [ { ... } ], "inside": true, "lastCheckInAt": "...", "lastCheckOutAt": "...",
+  "workingSince": "2023-04-01T00:00:00Z", "passNumber": "GR-S-1021" }
+```
+
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/domestic-staff?q=&presence=&category=&page=&size=` | both | `presence`: `INSIDE` / `OUTSIDE`. Residents get staff assigned to their flats |
+| GET | `/api/v1/domestic-staff/{id}` | both | |
+| GET | `/api/v1/domestic-staff/attendance?staffId=&from=&page=&size=` | both | Page of `{ "id", "staffId", "staffName", "category", "checkInAt", "checkOutAt", "gate", "recordedBy" }` |
+| POST | `/api/v1/domestic-staff/{id}/check-in` · `/check-out` | guard | Requires `STAFF_ATTENDANCE` and on duty; duplicate → 409. Check-in notifies residents (`DOMESTIC_HELP_ARRIVAL`) |
+
+## Complaints
+
+```json
+{ "id": "cmp_1", "ticketNumber": "CMP-1042", "category": "LIFT", "title": "...", "description": "...",
+  "attachments": ["https://..."], "createdAt": "...", "updatedAt": "...", "status": "OPEN",
+  "adminRemarks": null, "flat": { ... }, "history": [ ... ] }
+```
+
+Statuses: `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/complaints?status=&page=&size=` | Resident's own flats |
+| GET | `/api/v1/complaints/{id}` | |
+| POST | `/api/v1/complaints` | `{ "category", "title", "description", "flatId" }`. With an image: multipart, part `data` (JSON) + part `image` |
+
+Status changes come from the admin panel; send `COMPLAINT_UPDATE` notifications.
+
+## Notices
+
+```json
+{ "id": "ntc_1", "title": "...", "body": "...", "category": "MAINTENANCE", "publishedAt": "...",
+  "postedBy": "Society Office", "important": true, "read": false, "audience": "All residents",
+  "attachments": [ { "name": "Schedule.pdf", "url": "https://...", "size": "240 KB" } ] }
+```
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/notices?category=&unread=&page=&size=` | Only notices for the caller's society and audience; `read` is per user |
+| GET | `/api/v1/notices/{id}` | |
+| POST | `/api/v1/notices/{id}/read` | Called when a notice is opened |
+
+## Notifications
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/notifications?page=&size=` | Page of `{ "id", "type", "title", "body", "createdAt", "read", "referenceId" }` |
+| GET | `/api/v1/notifications/unread-count` | `{ "count": 3 }` |
+| POST | `/api/v1/notifications/{id}/read` | |
+| POST | `/api/v1/notifications/read-all` | |
+
+Types: `VISITOR_APPROVAL_REQUEST`, `VISITOR_APPROVED`, `VISITOR_REJECTED`, `VISITOR_CHECKED_IN`,
+`DELIVERY_ARRIVAL`, `DOMESTIC_HELP_ARRIVAL`, `COMPLAINT_UPDATE`, `ANNOUNCEMENT`, `GENERAL`.
+
+### FCM payload
+
+Send a `notification` block (title / body) for the system tray plus a `data` block:
+
+```json
+{
+  "notification": { "title": "Vikram Iyer is at the Main Gate", "body": "Guest · Family visit" },
+  "data": { "type": "VISITOR_APPROVAL_REQUEST", "referenceId": "vis_1001", "notificationId": "ntf_2" }
+}
+```
+
+`referenceId` decides which screen opens (visitor, delivery, staff member, complaint or notice),
+using the signed-in role. `notificationId` is marked read when the notification is opened.

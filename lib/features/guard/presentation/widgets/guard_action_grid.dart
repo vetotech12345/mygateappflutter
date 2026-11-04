@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/quick_action_tile.dart';
+import '../../../../core/widgets/status_tone.dart';
+import '../../domain/guard_dashboard.dart';
+
+/// Large, high-contrast action tiles for fast use at the gate.
+class GuardActionGrid extends StatelessWidget {
+  const GuardActionGrid({super.key, this.data});
+
+  final GuardDashboard? data;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = [
+      QuickActionTile.large(
+        icon: Icons.person_add_alt_1_rounded,
+        label: 'New Visitor Entry',
+        subtitle: 'Register and request approval',
+        onTap: () => context.push(AppRoutes.guardNewVisitor),
+      ),
+      QuickActionTile.large(
+        icon: Icons.logout_rounded,
+        label: 'Visitor Exit',
+        subtitle: data == null ? 'Record departures' : '${data!.insideNowCount} inside now',
+        tone: StatusTone.success,
+        onTap: () => context.push(AppRoutes.guardVisitorsInside),
+      ),
+      QuickActionTile.large(
+        icon: Icons.local_shipping_rounded,
+        label: 'Delivery Entry',
+        subtitle: 'Food, courier, parcels',
+        tone: StatusTone.info,
+        onTap: () => context.push(AppRoutes.guardNewDelivery),
+      ),
+      QuickActionTile.large(
+        icon: Icons.cleaning_services_rounded,
+        label: 'Domestic Help Entry',
+        subtitle: 'Check staff in or out',
+        tone: StatusTone.highlight,
+        onTap: () => context.push(AppRoutes.guardStaff),
+      ),
+      QuickActionTile.large(
+        icon: Icons.hourglass_top_rounded,
+        label: 'Pending Approvals',
+        subtitle: 'Waiting for residents',
+        tone: StatusTone.warning,
+        badgeCount: data?.pendingApprovalCount ?? 0,
+        onTap: () => context.push(AppRoutes.guardApprovals),
+      ),
+      QuickActionTile.large(
+        icon: Icons.receipt_long_rounded,
+        label: 'Entry History',
+        subtitle: 'Visitors, deliveries, staff',
+        tone: StatusTone.neutral,
+        onTap: () => context.go(AppRoutes.guardHistory),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth > AppSizes.maxContentWidth - AppSpacing.huge ? 3 : 2;
+        final width = (constraints.maxWidth - AppSpacing.md * (columns - 1)) / columns;
+        return Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.md,
+          children: [for (final action in actions) SizedBox(width: width, child: action)],
+        );
+      },
+    );
+  }
+}

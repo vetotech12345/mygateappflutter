@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/constants/app_constants.dart';
+import '../features/notifications/presentation/push_notification_handler.dart';
+import 'router/app_router.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_mode_controller.dart';
+
+final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+class SocietyApp extends ConsumerWidget {
+  const SocietyApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    return MaterialApp.router(
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
+      routerConfig: router,
+      scaffoldMessengerKey: scaffoldMessengerKey,
+      builder: (context, child) => PushNotificationHandler(
+        messengerKey: scaffoldMessengerKey,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    );
+  }
+}

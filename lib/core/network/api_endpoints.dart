@@ -1,0 +1,69 @@
+/// Proposed REST contract with the Spring Boot backend. These paths are not
+/// confirmed yet; see docs/API_INTEGRATION.md.
+abstract final class ApiEndpoints {
+  static const _v1 = '/api/v1';
+
+  // Auth
+  static const requestOtp = '$_v1/auth/request-otp';
+  static const verifyOtp = '$_v1/auth/verify-otp';
+  static const refresh = '$_v1/auth/refresh';
+  static const logout = '$_v1/auth/logout';
+
+  // Users
+  static const me = '$_v1/users/me';
+  static const myNotificationPreferences = '$_v1/users/me/notification-preferences';
+  static const devices = '$_v1/devices';
+
+  // Reference data
+  static const lookups = '$_v1/config/lookups';
+  static const societyFlats = '$_v1/society/flats';
+
+  // Dashboards & activity
+  static const residentDashboard = '$_v1/residents/dashboard';
+  static const residentActivity = '$_v1/residents/activity';
+  static const guardDashboard = '$_v1/guards/dashboard';
+  static const guardDuty = '$_v1/guards/me/duty';
+  static const guardActivity = '$_v1/guards/activity';
+
+  // Visitors
+  static const visitors = '$_v1/visitors';
+  static const visitorInvites = '$_v1/visitors/invites';
+  static const verifyVisitorPass = '$_v1/visitors/verify-pass';
+  static String visitor(String id) => '$visitors/$id';
+  static String approveVisitor(String id) => '$visitors/$id/approve';
+  static String rejectVisitor(String id) => '$visitors/$id/reject';
+  static String cancelVisitor(String id) => '$visitors/$id/cancel';
+  static String visitorEntry(String id) => '$visitors/$id/entry';
+  static String visitorExit(String id) => '$visitors/$id/exit';
+
+  // Deliveries
+  static const deliveries = '$_v1/deliveries';
+  static String delivery(String id) => '$deliveries/$id';
+  static String approveDelivery(String id) => '$deliveries/$id/approve';
+  static String rejectDelivery(String id) => '$deliveries/$id/reject';
+  static String leaveDeliveryAtGate(String id) => '$deliveries/$id/leave-at-gate';
+  static String deliveryEntry(String id) => '$deliveries/$id/entry';
+  static String deliveryExit(String id) => '$deliveries/$id/exit';
+
+  // Domestic staff
+  static const domesticStaff = '$_v1/domestic-staff';
+  static const domesticStaffAttendance = '$_v1/domestic-staff/attendance';
+  static String staffMember(String id) => '$domesticStaff/$id';
+  static String staffCheckIn(String id) => '$domesticStaff/$id/check-in';
+  static String staffCheckOut(String id) => '$domesticStaff/$id/check-out';
+
+  // Complaints
+  static const complaints = '$_v1/complaints';
+  static String complaint(String id) => '$complaints/$id';
+
+  // Notices
+  static const notices = '$_v1/notices';
+  static String notice(String id) => '$notices/$id';
+  static String markNoticeRead(String id) => '$notices/$id/read';
+
+  // Notifications
+  static const notifications = '$_v1/notifications';
+  static const notificationsUnreadCount = '$_v1/notifications/unread-count';
+  static const notificationsReadAll = '$_v1/notifications/read-all';
+  static String markNotificationRead(String id) => '$notifications/$id/read';
+}

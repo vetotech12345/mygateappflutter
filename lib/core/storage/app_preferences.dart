@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../constants/app_constants.dart';
+
+/// Lightweight, non-sensitive local settings.
+class AppPreferences {
+  AppPreferences(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  bool get onboardingSeen => _prefs.getBool(PreferenceKeys.onboardingSeen) ?? false;
+  Future<void> setOnboardingSeen() => _prefs.setBool(PreferenceKeys.onboardingSeen, true);
+
+  ThemeMode get themeMode {
+    final value = _prefs.getString(PreferenceKeys.themeMode);
+    return ThemeMode.values.firstWhere((m) => m.name == value, orElse: () => ThemeMode.system);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) => _prefs.setString(PreferenceKeys.themeMode, mode.name);
+
+  String? get lastMobile => _prefs.getString(PreferenceKeys.lastMobile);
+  Future<void> setLastMobile(String mobile) => _prefs.setString(PreferenceKeys.lastMobile, mobile);
+
+  /// Removes everything tied to the signed-in user. Device-level settings
+  /// (onboarding, theme) are kept.
+  Future<void> clearUserData() async {
+    await _prefs.remove(PreferenceKeys.lastMobile);
+  }
+}

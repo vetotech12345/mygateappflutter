@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/widgets/status_tone.dart';
+import '../domain/app_notification.dart';
+
+extension NotificationTypeUi on NotificationType {
+  IconData get icon => switch (this) {
+        NotificationType.visitorApprovalRequest => Icons.how_to_reg_outlined,
+        NotificationType.visitorApproved => Icons.verified_outlined,
+        NotificationType.visitorRejected => Icons.block_outlined,
+        NotificationType.visitorCheckedIn => Icons.login_rounded,
+        NotificationType.deliveryArrival => Icons.local_shipping_outlined,
+        NotificationType.domesticHelpArrival => Icons.cleaning_services_outlined,
+        NotificationType.complaintUpdate => Icons.build_circle_outlined,
+        NotificationType.announcement => Icons.campaign_outlined,
+        NotificationType.general => Icons.notifications_none_rounded,
+      };
+
+  StatusTone get tone => switch (this) {
+        NotificationType.visitorApprovalRequest => StatusTone.warning,
+        NotificationType.visitorApproved || NotificationType.visitorCheckedIn => StatusTone.success,
+        NotificationType.visitorRejected => StatusTone.danger,
+        NotificationType.deliveryArrival => StatusTone.info,
+        NotificationType.domesticHelpArrival => StatusTone.highlight,
+        NotificationType.complaintUpdate => StatusTone.primary,
+        NotificationType.announcement => StatusTone.primary,
+        NotificationType.general => StatusTone.neutral,
+      };
+
+  String get settingsLabel => switch (this) {
+        NotificationType.visitorApprovalRequest => 'Visitor approval requests',
+        NotificationType.visitorApproved => 'Visitor approved',
+        NotificationType.visitorRejected => 'Visitor rejected',
+        NotificationType.visitorCheckedIn => 'Visitor entered',
+        NotificationType.deliveryArrival => 'Deliveries',
+        NotificationType.domesticHelpArrival => 'Domestic help arrival',
+        NotificationType.complaintUpdate => 'Complaint updates',
+        NotificationType.announcement => 'Society announcements',
+        NotificationType.general => 'Other updates',
+      };
+}

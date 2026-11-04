@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../../../core/widgets/status_tone.dart';
+import '../../../../mock/mock_providers.dart';
+import '../../../../mock/mock_simulator.dart';
+import '../../../../shared/services/live_refresh.dart';
+import '../../../auth/application/auth_providers.dart';
+import '../../../auth/domain/app_user.dart';
+
+/// DEVELOPMENT ONLY. Triggers mock-backend events so notifications and
+/// approval flows can be tried on one device. Hidden in real-API builds.
+class DemoToolsCard extends ConsumerWidget {
+  const DemoToolsCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).useMockData) return const SizedBox.shrink();
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
+    final backend = ref.watch(mockBackendProvider);
+    final theme = Theme.of(context);
+
+    void run(String done, void Function() action) {
+      try {
+        action();
+        ref.read(liveRefreshProvider.notifier).bump();
+        context.showMessage(done);
+      } catch (error) {
+        context.showError(error);
+      }
+    }
+
+    final flat = user.resident?.primaryFlat;
+    final gate = user.guard?.gate;
+    final tools = <(IconData, String, String, void Function())>[
+      if (flat != null) ...[
+        (Icons.person_pin_circle_outlined, 'Visitor arrives at the gate', 'Sends you an approval request', () => run('A visitor is waiting at the gate.', () => backend.simulateVisitorAtGate(flat))),
+        (Icons.delivery_dining_outlined, 'Food delivery arrives', 'Needs your approval', () => run('A delivery is waiting.', () => backend.simulateDeliveryAtGate(flat))),
+        (Icons.cleaning_services_outlined, 'Domestic help checks in', 'Arrival notification', () => run('Staff checked in.', () => backend.simulateStaffArrival(flat))),
+        (Icons.build_circle_outlined, 'Society office updates a complaint', 'Moves it to the next status', () => run('Complaint updated.', () => backend.simulateComplaintUpdate(flat))),
+        (Icons.campaign_outlined, 'New society notice', 'Announcement notification', () => run('Notice published.', backend.simulateNotice)),
+      ],
+      if (gate != null) ...[
+        (Icons.thumb_up_alt_outlined, 'Resident approves a visitor', 'Oldest pending request at your gate', () => run('Resident approved a visitor.', () => backend.simulateResidentResponse(gate))),
+        (Icons.thumb_down_alt_outlined, 'Resident rejects a visitor', 'Oldest pending request at your gate', () => run('Resident rejected a visitor.', () => backend.simulateResidentResponse(gate, approve: false))),
+      ],
+    ];
+
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      accentTone: StatusTone.highlight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: AppSpacing.screenHorizontal,
+            child: Row(
+              children: [
+                Expanded(child: Text('Demo tools', style: theme.textTheme.titleSmall)),
+                const StatusChip(label: 'Mock data only', tone: StatusTone.highlight, dense: true),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
+            child: Text(
+              user.role == UserRole.resident
+                  ? 'Simulate what security staff and the society office would do.'
+                  : 'Simulate residents responding to your gate requests.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          for (final (icon, title, subtitle, onTap) in tools)
+            ListTile(leading: Icon(icon), title: Text(title), subtitle: Text(subtitle), onTap: onTap, dense: true),
+        ],
+      ),
+    );
+  }
+}
