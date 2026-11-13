@@ -21,6 +21,7 @@ class ErrorView extends StatelessWidget {
       ForbiddenException() => (Icons.lock_outline_rounded, 'Access denied'),
       NotFoundException() => (Icons.search_off_rounded, 'Not found'),
       UnauthorizedException() => (Icons.lock_clock_outlined, 'Session expired'),
+      FeatureUnavailableException() => (Icons.construction_rounded, 'Not available yet'),
       _ => (Icons.error_outline_rounded, "Couldn't load this"),
     };
     return EmptyState(

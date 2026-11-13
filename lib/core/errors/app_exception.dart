@@ -69,6 +69,14 @@ final class ValidationException extends AppException {
   final Map<String, String> fieldErrors;
 }
 
+/// The feature exists in the app but the connected backend does not offer it
+/// yet (for example parking before the server ships its parking APIs).
+final class FeatureUnavailableException extends AppException {
+  const FeatureUnavailableException([
+    super.message = "This feature isn't enabled on your society's server yet.",
+  ]);
+}
+
 final class ServerException extends AppException {
   const ServerException([
     super.message = 'Something went wrong on our side. Please try again shortly.',

@@ -34,12 +34,14 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     NotificationType.domesticHelpArrival,
     NotificationType.complaintUpdate,
     NotificationType.announcement,
+    NotificationType.parkingUpdate,
   ];
 
   static const _guardTypes = [
     NotificationType.visitorApproved,
     NotificationType.visitorRejected,
     NotificationType.deliveryArrival,
+    NotificationType.parkingUpdate,
   ];
 
   Future<void> _enablePush() async {

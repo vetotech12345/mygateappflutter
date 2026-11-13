@@ -1,5 +1,5 @@
 name: society_app
-description: "Haven - society management app for residents and security guards (Phase 1 MVP)."
+description: "SafeGate - society management app for residents and security guards (Phase 1 MVP)."
 publish_to: 'none'
 
 version: 1.0.0+1

@@ -66,4 +66,38 @@ abstract final class ApiEndpoints {
   static const notificationsUnreadCount = '$_v1/notifications/unread-count';
   static const notificationsReadAll = '$_v1/notifications/read-all';
   static String markNotificationRead(String id) => '$notifications/$id/read';
+
+  // Society (see docs/PARKING_API_REQUIREMENTS.md). `flat` exists on the
+  // backend; `mySociety` is proposed.
+  static String flat(String id) => '$_v1/flats/$id';
+  static const mySociety = '$_v1/societies/my';
+
+  // Vehicles (proposed)
+  static const vehicles = '$_v1/vehicles';
+  static String vehicle(String id) => '$vehicles/$id';
+  static String submitVehicle(String id) => '$vehicles/$id/submit';
+
+  // Parking (proposed)
+  static const _parking = '$_v1/parking';
+  static const parkingConfig = '$_parking/config';
+  static const parkingSummary = '$_parking/summary';
+  static const myParkingAllocations = '$_parking/allocations/mine';
+  static const myParkingPermits = '$_parking/permits/mine';
+  static const myParkingRequests = '$_parking/requests/mine';
+  static const parkingRequests = '$_parking/requests';
+  static String cancelParkingRequest(String id) => '$parkingRequests/$id/cancel';
+  static const visitorParkingRequests = '$_parking/visitor-requests';
+  static const parkingAvailability = '$_parking/availability';
+  static const parkingRates = '$_parking/rates';
+  static const parkingQuotes = '$_parking/quotes';
+  static const parkingSessions = '$_parking/sessions';
+  static String parkingSession(String id) => '$parkingSessions/$id';
+  static String parkingSessionPayments(String id) => '$parkingSessions/$id/payments';
+  static String closeParkingSession(String id) => '$parkingSessions/$id/close';
+  static const parkingPayments = '$_parking/payments';
+  static String parkingPayment(String id) => '$parkingPayments/$id';
+  static const parkingSlots = '$_parking/slots';
+  static const parkingVehicleSearch = '$_parking/vehicles/search';
+  static const parkingVerifications = '$_parking/verifications';
+  static const guardParkingDashboard = '$_v1/guards/parking/dashboard';
 }

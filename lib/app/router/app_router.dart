@@ -41,6 +41,28 @@ import '../../features/visitors/presentation/screens/resident_visitors_screen.da
 import '../../features/visitors/presentation/screens/verify_pass_screen.dart';
 import '../../features/visitors/presentation/screens/visitor_detail_screen.dart';
 import '../../features/visitors/presentation/screens/visitor_exit_screen.dart';
+import '../../features/parking/domain/parking_common.dart';
+import '../../features/parking/domain/parking_models.dart';
+import '../../features/parking/presentation/guard/guard_parking_dashboard_screen.dart';
+import '../../features/parking/presentation/guard/parking_availability_screen.dart';
+import '../../features/parking/presentation/guard/parking_sessions_screen.dart';
+import '../../features/parking/presentation/guard/vehicle_entry_screen.dart';
+import '../../features/parking/presentation/guard/vehicle_search_screen.dart';
+import '../../features/parking/presentation/resident/my_slots_screen.dart';
+import '../../features/parking/presentation/resident/new_parking_request_screen.dart';
+import '../../features/parking/presentation/resident/paid_parking_screen.dart';
+import '../../features/parking/presentation/resident/parking_history_screen.dart';
+import '../../features/parking/presentation/resident/parking_hub_screen.dart';
+import '../../features/parking/presentation/resident/parking_requests_screen.dart';
+import '../../features/parking/presentation/resident/permits_screen.dart';
+import '../../features/parking/presentation/resident/visitor_parking_form_screen.dart';
+import '../../features/parking/presentation/resident/visitor_parking_screen.dart';
+import '../../features/parking/presentation/shared/parking_session_detail_screen.dart';
+import '../../features/parking/presentation/shared/payment_receipt_screen.dart';
+import '../../features/society/presentation/screens/society_overview_screen.dart';
+import '../../features/vehicles/presentation/screens/my_vehicles_screen.dart';
+import '../../features/vehicles/presentation/screens/vehicle_detail_screen.dart';
+import '../../features/vehicles/presentation/screens/vehicle_form_screen.dart';
 import 'app_routes.dart';
 import 'not_found_screen.dart';
 import 'route_guard.dart';
@@ -125,6 +147,49 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => NoticeDetailScreen(noticeId: state.pathParameters['id']!),
       ),
 
+      // ------------------------------------------ resident: society & parking
+      GoRoute(path: AppRoutes.residentSociety, builder: (_, _) => const SocietyOverviewScreen()),
+      GoRoute(path: AppRoutes.residentParking, builder: (_, _) => const ParkingHubScreen()),
+      GoRoute(path: AppRoutes.residentVehicles, builder: (_, _) => const MyVehiclesScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewVehicle, builder: (_, _) => const VehicleFormScreen()),
+      GoRoute(
+        path: '/resident/parking/vehicles/:id/edit',
+        builder: (_, state) => VehicleFormScreen(vehicleId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/resident/parking/vehicles/:id',
+        builder: (_, state) => VehicleDetailScreen(vehicleId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.residentParkingSlots, builder: (_, _) => const MySlotsScreen()),
+      GoRoute(path: AppRoutes.residentParkingPermits, builder: (_, _) => const PermitsScreen()),
+      GoRoute(path: AppRoutes.residentParkingRequests, builder: (_, _) => const ParkingRequestsScreen()),
+      GoRoute(
+        path: AppRoutes.residentNewParkingRequest,
+        builder: (_, state) => NewParkingRequestScreen(
+          initialType: ParkingRequestType.values.asNameMap()[state.uri.queryParameters['type']],
+          initialVehicleId: state.uri.queryParameters['vehicleId'],
+        ),
+      ),
+      GoRoute(path: AppRoutes.residentVisitorParking, builder: (_, _) => const VisitorParkingScreen()),
+      GoRoute(
+        path: AppRoutes.residentNewVisitorParking,
+        builder: (_, state) => VisitorParkingFormScreen(visitorId: state.uri.queryParameters['visitorId']),
+      ),
+      GoRoute(path: AppRoutes.residentPaidParking, builder: (_, _) => const PaidParkingScreen()),
+      GoRoute(
+        path: '/resident/parking/payments/:id',
+        builder: (_, state) => PaymentReceiptScreen(paymentId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.residentParkingHistory,
+        builder: (_, state) => ParkingHistoryScreen(initialVehicleId: state.uri.queryParameters['vehicleId']),
+      ),
+      GoRoute(
+        path: '/resident/parking/sessions/:id',
+        builder: (_, state) => ParkingSessionDetailScreen(sessionId: state.pathParameters['id']!),
+      ),
+
       // ---------------------------------------------------------- guard
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => GuardShell(navigationShell: shell),
@@ -143,7 +208,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
         ],
       ),
-      GoRoute(path: AppRoutes.guardNewVisitor, builder: (_, _) => const GuardNewVisitorScreen()),
+      GoRoute(
+        path: AppRoutes.guardNewVisitor,
+        builder: (_, state) => GuardNewVisitorScreen(initialVehicleNumber: state.uri.queryParameters['vehicle']),
+      ),
       GoRoute(path: AppRoutes.guardVisitorsInside, builder: (_, _) => const VisitorExitScreen()),
       GoRoute(
         path: AppRoutes.guardApprovals,
@@ -163,6 +231,37 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/guard/staff/:id',
         builder: (_, state) => StaffDetailScreen(staffId: state.pathParameters['id']!),
+      ),
+
+      // --------------------------------------------- guard: society & parking
+      GoRoute(path: AppRoutes.guardSociety, builder: (_, _) => const SocietyOverviewScreen()),
+      GoRoute(path: AppRoutes.guardParking, builder: (_, _) => const GuardParkingDashboardScreen()),
+      GoRoute(
+        path: AppRoutes.guardVehicleEntry,
+        builder: (_, state) => VehicleEntryScreen(initialVehicle: state.uri.queryParameters['vehicle']),
+      ),
+      GoRoute(path: AppRoutes.guardVehicleExit, builder: (_, _) => const ParkingSessionsScreen(exitMode: true)),
+      GoRoute(
+        path: AppRoutes.guardParkingSessions,
+        builder: (_, state) => ParkingSessionsScreen(
+          initialScope: SessionScope.values.asNameMap()[state.uri.queryParameters['scope']] ?? SessionScope.active,
+          paidOnly: state.uri.queryParameters['paid'] == 'true',
+        ),
+      ),
+      GoRoute(
+        path: '/guard/parking/sessions/:id',
+        builder: (_, state) => ParkingSessionDetailScreen(sessionId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.guardVehicleSearch,
+        builder: (_, state) => VehicleSearchScreen(
+          initialCategory: VehicleCategory.values.asNameMap()[state.uri.queryParameters['category']],
+        ),
+      ),
+      GoRoute(path: AppRoutes.guardParkingAvailability, builder: (_, _) => const ParkingAvailabilityScreen()),
+      GoRoute(
+        path: '/guard/parking/payments/:id',
+        builder: (_, state) => PaymentReceiptScreen(paymentId: state.pathParameters['id']!),
       ),
     ],
   );

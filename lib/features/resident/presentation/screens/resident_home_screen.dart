@@ -22,6 +22,7 @@ import '../../../auth/domain/app_user.dart';
 import '../../../deliveries/presentation/widgets/delivery_card.dart';
 import '../../../notices/presentation/widgets/notice_card.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
+import '../../../parking/presentation/resident/parking_home_card.dart';
 import '../../../visitors/presentation/widgets/visitor_card.dart';
 import '../../../visitors/presentation/widgets/visitor_decision_buttons.dart';
 import '../../application/resident_providers.dart';
@@ -109,14 +110,30 @@ class _ResidentHeader extends StatelessWidget {
               ],
             ),
             Gaps.lg,
-            Row(
-              children: [
-                Icon(Icons.apartment_rounded, size: AppSizes.iconSm, color: semantic.onHeroMuted),
-                Gaps.hSm,
-                Expanded(
-                  child: Text(resident.society.name, style: theme.textTheme.titleSmall?.copyWith(color: semantic.onHero)),
+            Semantics(
+              button: true,
+              label: '${resident.society.name}, society details',
+              excludeSemantics: true,
+              child: InkWell(
+                key: const ValueKey('resident-society-link'),
+                onTap: () => context.push(AppRoutes.residentSociety),
+                borderRadius: AppRadius.smAll,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Icon(Icons.apartment_rounded, size: AppSizes.iconSm, color: semantic.onHeroMuted),
+                      Gaps.hSm,
+                      Expanded(
+                        child: Text(resident.society.name, style: theme.textTheme.titleSmall?.copyWith(color: semantic.onHero)),
+                      ),
+                      if (user.hasMultipleSocieties)
+                        Icon(Icons.swap_horiz_rounded, size: AppSizes.iconSm, color: semantic.onHeroMuted),
+                      Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: semantic.onHeroMuted),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
             Gaps.md,
             Wrap(
@@ -209,6 +226,7 @@ class _DashboardBody extends StatelessWidget {
         const SectionHeader(title: 'Quick actions'),
         _QuickActions(data: data),
         Gaps.xxl,
+        const ResidentParkingCard(),
         SectionHeader(
           title: 'Recent activity',
           actionLabel: 'See all',

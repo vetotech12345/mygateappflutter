@@ -453,7 +453,7 @@ void seedMockData(MockBackend b) {
       postedBy: 'Cultural Committee',
       audienceLabel: 'All residents',
       attachments: const [
-        NoticeAttachment(name: 'Event schedule.pdf', url: 'https://example.com/haven/diwali-schedule.pdf', sizeLabel: '240 KB'),
+        NoticeAttachment(name: 'Event schedule.pdf', url: 'https://example.com/safegate/diwali-schedule.pdf', sizeLabel: '240 KB'),
       ],
     ),
     Notice(
@@ -475,8 +475,8 @@ void seedMockData(MockBackend b) {
       isImportant: true,
       audienceLabel: 'All residents',
       attachments: const [
-        NoticeAttachment(name: 'Maintenance charges 2026-27.pdf', url: 'https://example.com/haven/maintenance-2026.pdf', sizeLabel: '180 KB'),
-        NoticeAttachment(name: 'AGM minutes.pdf', url: 'https://example.com/haven/agm-minutes.pdf', sizeLabel: '1.2 MB'),
+        NoticeAttachment(name: 'Maintenance charges 2026-27.pdf', url: 'https://example.com/safegate/maintenance-2026.pdf', sizeLabel: '180 KB'),
+        NoticeAttachment(name: 'AGM minutes.pdf', url: 'https://example.com/safegate/agm-minutes.pdf', sizeLabel: '1.2 MB'),
       ],
     ),
     Notice(

@@ -97,12 +97,28 @@ class _GuardHeader extends StatelessWidget {
               ],
             ),
             Gaps.lg,
-            Row(
-              children: [
-                Icon(Icons.apartment_rounded, size: AppSizes.iconSm, color: semantic.onHeroMuted),
-                Gaps.hSm,
-                Expanded(child: Text(guard.society.name, style: theme.textTheme.titleSmall?.copyWith(color: semantic.onHero))),
-              ],
+            Semantics(
+              button: true,
+              label: '${guard.society.name}, society details',
+              excludeSemantics: true,
+              child: InkWell(
+                key: const ValueKey('guard-society-link'),
+                onTap: () => context.push(AppRoutes.guardSociety),
+                borderRadius: AppRadius.smAll,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Icon(Icons.apartment_rounded, size: AppSizes.iconSm, color: semantic.onHeroMuted),
+                      Gaps.hSm,
+                      Expanded(
+                        child: Text(guard.society.name, style: theme.textTheme.titleSmall?.copyWith(color: semantic.onHero)),
+                      ),
+                      Icon(Icons.chevron_right_rounded, size: AppSizes.iconMd, color: semantic.onHeroMuted),
+                    ],
+                  ),
+                ),
+              ),
             ),
             Gaps.md,
             Wrap(

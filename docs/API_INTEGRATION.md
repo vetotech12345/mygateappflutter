@@ -299,3 +299,11 @@ Send a `notification` block (title / body) for the system tray plus a `data` blo
 
 `referenceId` decides which screen opens (visitor, delivery, staff member, complaint or notice),
 using the signed-in role. `notificationId` is marked read when the notification is opened.
+
+## Society context, vehicles and parking
+
+Documented separately in [PARKING_API_REQUIREMENTS.md](PARKING_API_REQUIREMENTS.md). In short: the app now reads
+`activeSocietyId` and `memberships[]` from `GET /users/me`, sends `X-Society-Id` after a multi-society user picks a
+society, and reads `GET /flats/{id}` (all three already exist on the backend). Vehicle and parking endpoints are
+proposed there and only called with `--dart-define=PARKING_API=true`. Push type `PARKING_UPDATE` opens the parking
+home of the signed-in role.

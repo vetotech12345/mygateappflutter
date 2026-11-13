@@ -35,6 +35,24 @@ abstract final class AppRoutes {
   static const residentNotices = '/resident/notices';
   static String residentNotice(String id) => '/resident/notices/$id';
 
+  // Resident: society & parking
+  static const residentSociety = '/resident/society';
+  static const residentParking = '/resident/parking';
+  static const residentVehicles = '/resident/parking/vehicles';
+  static const residentNewVehicle = '/resident/parking/vehicles/new';
+  static String residentVehicle(String id) => '/resident/parking/vehicles/$id';
+  static String residentEditVehicle(String id) => '/resident/parking/vehicles/$id/edit';
+  static const residentParkingSlots = '/resident/parking/slots';
+  static const residentParkingPermits = '/resident/parking/permits';
+  static const residentParkingRequests = '/resident/parking/requests';
+  static const residentNewParkingRequest = '/resident/parking/requests/new';
+  static const residentVisitorParking = '/resident/parking/visitor';
+  static const residentNewVisitorParking = '/resident/parking/visitor/new';
+  static const residentPaidParking = '/resident/parking/paid';
+  static String residentParkingPayment(String id) => '/resident/parking/payments/$id';
+  static const residentParkingHistory = '/resident/parking/history';
+  static String residentParkingSession(String id) => '/resident/parking/sessions/$id';
+
   // Guard
   static const guardPrefix = '/guard';
   static const guardHome = '/guard/home';
@@ -51,6 +69,17 @@ abstract final class AppRoutes {
   static const guardStaff = '/guard/staff';
   static String guardStaffMember(String id) => '/guard/staff/$id';
 
+  // Guard: society & parking
+  static const guardSociety = '/guard/society';
+  static const guardParking = '/guard/parking';
+  static const guardVehicleEntry = '/guard/parking/entry';
+  static const guardVehicleExit = '/guard/parking/exit';
+  static const guardParkingSessions = '/guard/parking/sessions';
+  static String guardParkingSession(String id) => '/guard/parking/sessions/$id';
+  static const guardVehicleSearch = '/guard/parking/search';
+  static const guardParkingAvailability = '/guard/parking/availability';
+  static String guardParkingPayment(String id) => '/guard/parking/payments/$id';
+
   static const authFlowRoutes = {login, loginMobile, loginOtp, authLoading};
   static const publicRoutes = {splash, onboarding, ...authFlowRoutes};
 
@@ -59,4 +88,9 @@ abstract final class AppRoutes {
   static String visitorFor(UserRole role, String id) => role == UserRole.guard ? guardVisitor(id) : residentVisitor(id);
   static String deliveryFor(UserRole role, String id) => role == UserRole.guard ? guardDelivery(id) : residentDelivery(id);
   static String staffFor(UserRole role, String id) => role == UserRole.guard ? guardStaffMember(id) : residentStaffMember(id);
+  static String societyFor(UserRole role) => role == UserRole.guard ? guardSociety : residentSociety;
+  static String parkingSessionFor(UserRole role, String id) =>
+      role == UserRole.guard ? guardParkingSession(id) : residentParkingSession(id);
+  static String parkingPaymentFor(UserRole role, String id) =>
+      role == UserRole.guard ? guardParkingPayment(id) : residentParkingPayment(id);
 }

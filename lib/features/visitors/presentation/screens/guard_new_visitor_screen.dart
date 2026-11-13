@@ -24,7 +24,10 @@ import '../visitor_ui.dart';
 
 /// Guard registers a visitor at the gate; the resident is asked to approve.
 class GuardNewVisitorScreen extends ConsumerStatefulWidget {
-  const GuardNewVisitorScreen({super.key});
+  const GuardNewVisitorScreen({super.key, this.initialVehicleNumber});
+
+  /// Pre-filled when the guard comes from an unregistered vehicle check.
+  final String? initialVehicleNumber;
 
   @override
   ConsumerState<GuardNewVisitorScreen> createState() => _GuardNewVisitorScreenState();
@@ -35,7 +38,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
   final _name = TextEditingController();
   final _mobile = TextEditingController();
   final _purpose = TextEditingController();
-  final _vehicle = TextEditingController();
+  late final _vehicle = TextEditingController(text: widget.initialVehicleNumber ?? '');
   String _type = 'GUEST';
   FlatRef? _flat;
   String? _photoPath;

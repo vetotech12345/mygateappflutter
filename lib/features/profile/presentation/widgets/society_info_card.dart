@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/info_row.dart';
 import '../../../../core/widgets/status_chip.dart';
@@ -54,6 +56,15 @@ class SocietyInfoCard extends StatelessWidget {
               InfoRow(icon: Icons.sensor_door_outlined, label: 'Assigned gate', value: guard.gate.name),
               if (guard.shiftLabel != null) InfoRow(icon: Icons.schedule_rounded, label: 'Shift', value: guard.shiftLabel!),
             ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('open-society-details'),
+                onPressed: () => context.push(AppRoutes.societyFor(user.role)),
+                icon: Icon(user.hasMultipleSocieties ? Icons.swap_horiz_rounded : Icons.apartment_rounded),
+                label: Text(user.hasMultipleSocieties ? 'Society details & switch society' : 'Society details & parking rules'),
+              ),
+            ),
           ],
         ),
       ),

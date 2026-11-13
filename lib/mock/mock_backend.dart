@@ -16,13 +16,17 @@ import '../features/deliveries/domain/delivery.dart';
 import '../features/domestic_help/domain/domestic_staff.dart';
 import '../features/notices/domain/notice.dart';
 import '../features/notifications/domain/app_notification.dart';
+import '../features/society/domain/society.dart';
 import '../features/visitors/domain/visitor.dart';
 import '../shared/models/activity_item.dart';
 import '../shared/models/lookup_item.dart';
 import '../shared/models/society_refs.dart';
 import '../shared/models/timeline_event.dart';
 import '../shared/services/reference_data/reference_data.dart';
+import 'mock_parking_seed.dart';
+import 'mock_parking_state.dart';
 import 'mock_seed.dart';
+import 'mock_society_seed.dart';
 
 class MockAccount {
   MockAccount(this.user);
@@ -37,6 +41,8 @@ class MockBackend {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     seedMockData(this);
+    seedSocietyData(this);
+    seedParkingData(this);
   }
 
   /// Every demo account uses this OTP. Never valid outside mock mode.
@@ -67,6 +73,24 @@ class MockBackend {
   final devices = <String, Set<String>>{};
   final failedOtpAttempts = <String, int>{};
 
+  // Societies, memberships and parking (see mock_society_seed.dart and
+  // mock_parking_seed.dart).
+
+  /// Society profiles by society id.
+  final societyDirectory = <String, SocietyProfile>{};
+
+  /// userId → societyId → the user as `/users/me` returns it in that society.
+  final userSocietyProfiles = <String, Map<String, AppUser>>{};
+
+  /// Flats of societies other than [society] (the guard flat picker keeps
+  /// using [flats]).
+  final extraFlats = <FlatRef>[];
+
+  /// Tower, wing, floor and size of every flat.
+  final flatDetails = <String, FlatDetails>{};
+
+  final parking = MockParkingState();
+
   /// Simulated server-side session: the user the current tokens belong to.
   String? sessionUserId;
 
@@ -81,6 +105,10 @@ class MockBackend {
       latency == Duration.zero ? Future<void>.value() : Future<void>.delayed(latency);
 
   String nextId(String prefix) => '${prefix}_${_sequence++}';
+
+  /// Runs [action] after [delay] (simulated society-office or resident
+  /// responses). Timers are cancelled on [dispose].
+  void schedule(Duration delay, void Function() action) => _schedule(delay, action);
 
   void dispose() {
     for (final timer in _timers) {

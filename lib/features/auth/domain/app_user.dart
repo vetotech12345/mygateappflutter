@@ -8,7 +8,10 @@ enum UserRole { resident, guard, unknown }
 
 enum OccupancyType { owner, tenant }
 
-enum GuardPermission { visitorEntry, deliveryEntry, staffAttendance }
+/// `vehicleEntry` (`VEHICLE_ENTRY`) gates vehicle verification, entry, exit and
+/// gate payments. It is proposed in docs/PARKING_API_REQUIREMENTS.md; guards
+/// whose profile does not include it see a permission-denied screen.
+enum GuardPermission { visitorEntry, deliveryEntry, staffAttendance, vehicleEntry }
 
 @immutable
 class FamilyMember {
@@ -89,6 +92,8 @@ class AppUser {
     this.avatarUrl,
     this.resident,
     this.guard,
+    this.memberships = const [],
+    this.activeSocietyId,
   });
 
   final String id;
@@ -104,7 +109,25 @@ class AppUser {
   final ResidentProfile? resident;
   final GuardProfile? guard;
 
+  /// Every society the user belongs to (any role). Empty when the backend
+  /// does not send memberships.
+  final List<SocietyMembership> memberships;
+
+  /// Society the backend resolved for this session (`X-Society-Id` or the
+  /// user's default).
+  final String? activeSocietyId;
+
   SocietyRef? get society => resident?.society ?? guard?.society;
+
+  /// Id of the society the app is working in.
+  String? get currentSocietyId => activeSocietyId ?? society?.id;
+
+  /// Memberships the user can switch to in the mobile app.
+  List<SocietyMembership> get switchableMemberships =>
+      memberships.where((m) => m.isActive && m.isSupportedInApp).toList();
+
+  /// True when the user belongs to more than one society they can use here.
+  bool get hasMultipleSocieties => switchableMemberships.map((m) => m.societyId).toSet().length > 1;
 
   String get displayName => name.trim().isEmpty ? 'Resident' : name.trim();
 
@@ -115,6 +138,8 @@ class AppUser {
     bool? isProfileComplete,
     ResidentProfile? resident,
     GuardProfile? guard,
+    List<SocietyMembership>? memberships,
+    String? activeSocietyId,
   }) {
     return AppUser(
       id: id,
@@ -127,6 +152,8 @@ class AppUser {
       avatarUrl: avatarUrl,
       resident: resident ?? this.resident,
       guard: guard ?? this.guard,
+      memberships: memberships ?? this.memberships,
+      activeSocietyId: activeSocietyId ?? this.activeSocietyId,
     );
   }
 }

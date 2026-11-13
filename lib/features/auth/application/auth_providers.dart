@@ -28,5 +28,8 @@ final currentUserProvider = Provider<AppUser?>((ref) {
   return state is AuthAuthenticated ? state.user : null;
 });
 
-/// Stable key for user-scoped caches.
-final sessionKeyProvider = Provider<String?>((ref) => ref.watch(currentUserProvider.select((u) => u?.id)));
+/// Stable key for user-scoped caches. Includes the active society, so data
+/// cached for one society is dropped when a multi-society user switches.
+final sessionKeyProvider = Provider<String?>(
+  (ref) => ref.watch(currentUserProvider.select((u) => u == null ? null : '${u.id}@${u.currentSocietyId ?? ''}')),
+);

@@ -13,6 +13,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.domesticHelpArrival => Icons.cleaning_services_outlined,
         NotificationType.complaintUpdate => Icons.build_circle_outlined,
         NotificationType.announcement => Icons.campaign_outlined,
+        NotificationType.parkingUpdate => Icons.local_parking_rounded,
         NotificationType.general => Icons.notifications_none_rounded,
       };
 
@@ -24,6 +25,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.domesticHelpArrival => StatusTone.highlight,
         NotificationType.complaintUpdate => StatusTone.primary,
         NotificationType.announcement => StatusTone.primary,
+        NotificationType.parkingUpdate => StatusTone.info,
         NotificationType.general => StatusTone.neutral,
       };
 
@@ -36,6 +38,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.domesticHelpArrival => 'Domestic help arrival',
         NotificationType.complaintUpdate => 'Complaint updates',
         NotificationType.announcement => 'Society announcements',
+        NotificationType.parkingUpdate => 'Vehicles & parking',
         NotificationType.general => 'Other updates',
       };
 }

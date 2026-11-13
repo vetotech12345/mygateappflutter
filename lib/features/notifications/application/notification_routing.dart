@@ -18,6 +18,9 @@ String? routeForNotification(NotificationType type, String? referenceId, UserRol
     NotificationType.domesticHelpArrival => AppRoutes.staffFor(role, id),
     NotificationType.complaintUpdate => isGuard ? null : AppRoutes.residentComplaint(id),
     NotificationType.announcement => isGuard ? null : AppRoutes.residentNotice(id),
+    // The reference may be a vehicle, request, permit, session or payment, so
+    // open the parking hub, which lists all of them with their latest state.
+    NotificationType.parkingUpdate => isGuard ? AppRoutes.guardParking : AppRoutes.residentParking,
     NotificationType.general => null,
   };
 }

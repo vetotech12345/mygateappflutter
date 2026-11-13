@@ -32,6 +32,8 @@ abstract final class AppUserDto {
       avatarUrl: json.optString('avatarUrl'),
       resident: residentJson == null ? null : _resident(residentJson),
       guard: guardJson == null ? null : _guard(guardJson),
+      memberships: json.objectList('memberships').map(SocietyMembership.fromJson).toList(),
+      activeSocietyId: json.optString('activeSocietyId'),
     );
   }
 
@@ -84,6 +86,8 @@ abstract final class AppUserDto {
       'status': user.isActive ? 'ACTIVE' : 'INACTIVE',
       'profileComplete': user.isProfileComplete,
       'avatarUrl': user.avatarUrl,
+      'activeSocietyId': user.activeSocietyId,
+      'memberships': user.memberships.map((m) => m.toJson()).toList(),
       if (resident != null)
         'resident': {
           'society': resident.society.toJson(),

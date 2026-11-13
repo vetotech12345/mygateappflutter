@@ -21,6 +21,7 @@ class GuardProfileScreen extends ConsumerWidget {
         GuardPermission.visitorEntry => 'Visitor entry & exit',
         GuardPermission.deliveryEntry => 'Delivery entry',
         GuardPermission.staffAttendance => 'Domestic staff attendance',
+        GuardPermission.vehicleEntry => 'Vehicle entry, exit & parking',
       };
 
   @override

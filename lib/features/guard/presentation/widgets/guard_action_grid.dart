@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/quick_action_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../parking/application/parking_providers.dart';
 import '../../domain/guard_dashboard.dart';
 
 /// Large, high-contrast action tiles for fast use at the gate.
-class GuardActionGrid extends StatelessWidget {
+class GuardActionGrid extends ConsumerWidget {
   const GuardActionGrid({super.key, this.data});
 
   final GuardDashboard? data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final parking = ref.watch(parkingAvailableProvider);
     final actions = [
       QuickActionTile.large(
         icon: Icons.person_add_alt_1_rounded,
@@ -58,6 +61,24 @@ class GuardActionGrid extends StatelessWidget {
         tone: StatusTone.neutral,
         onTap: () => context.go(AppRoutes.guardHistory),
       ),
+      if (parking) ...[
+        QuickActionTile.large(
+          key: const ValueKey('guard-vehicle-entry'),
+          icon: Icons.directions_car_filled_rounded,
+          label: 'Vehicle Entry',
+          subtitle: 'Verify and record vehicles',
+          tone: StatusTone.primary,
+          onTap: () => context.push(AppRoutes.guardVehicleEntry),
+        ),
+        QuickActionTile.large(
+          key: const ValueKey('guard-parking'),
+          icon: Icons.local_parking_rounded,
+          label: 'Vehicles & Parking',
+          subtitle: 'Exit, sessions, availability',
+          tone: StatusTone.success,
+          onTap: () => context.push(AppRoutes.guardParking),
+        ),
+      ],
     ];
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -18,10 +18,14 @@ class SocietyRef {
 
 @immutable
 class FlatRef {
-  const FlatRef({required this.id, required this.tower, required this.number});
+  const FlatRef({required this.id, required this.tower, required this.number, this.wing});
 
-  factory FlatRef.fromJson(Map<String, dynamic> json) =>
-      FlatRef(id: json.reqString('id'), tower: json.reqString('tower'), number: json.reqString('number'));
+  factory FlatRef.fromJson(Map<String, dynamic> json) => FlatRef(
+        id: json.reqString('id'),
+        tower: json.reqString('tower'),
+        number: json.reqString('number'),
+        wing: json.optString('wing'),
+      );
 
   final String id;
 
@@ -31,18 +35,83 @@ class FlatRef {
   /// Flat number within the tower, e.g. "1204".
   final String number;
 
-  /// "A-1204"
-  String get label => '$tower-$number';
+  /// Optional wing inside the tower, e.g. "East" (sent by the backend).
+  final String? wing;
+
+  /// "A-1204", or "A-East-1204" when the tower has wings (same as the backend).
+  String get label => wing == null ? '$tower-$number' : '$tower-$wing-$number';
 
   String get towerLabel => 'Tower $tower';
 
-  Map<String, dynamic> toJson() => {'id': id, 'tower': tower, 'number': number};
+  Map<String, dynamic> toJson() => {'id': id, 'tower': tower, 'number': number, if (wing != null) 'wing': wing};
 
   @override
   bool operator ==(Object other) => other is FlatRef && other.id == id;
 
   @override
   int get hashCode => id.hashCode;
+}
+
+enum MembershipStatus { active, pending, inactive }
+
+/// One society the user belongs to, from `memberships[]` in `/users/me`.
+@immutable
+class SocietyMembership {
+  const SocietyMembership({
+    required this.societyId,
+    required this.societyName,
+    required this.roleCode,
+    required this.status,
+  });
+
+  factory SocietyMembership.fromJson(Map<String, dynamic> json) => SocietyMembership(
+        societyId: json.reqString('societyId'),
+        societyName: json.optString('societyName') ?? 'Society',
+        roleCode: (json.optString('role') ?? 'UNKNOWN').toUpperCase(),
+        status: enumFromWire(MembershipStatus.values, json.optString('status'), MembershipStatus.active),
+      );
+
+  final String societyId;
+  final String societyName;
+
+  /// Backend role in that society: `RESIDENT`, `GUARD`, `SOCIETY_ADMIN`...
+  final String roleCode;
+  final MembershipStatus status;
+
+  bool get isActive => status == MembershipStatus.active;
+
+  /// Roles the mobile app supports. Admin-only memberships belong to the web
+  /// dashboard.
+  bool get isSupportedInApp => roleCode == 'RESIDENT' || roleCode == 'GUARD';
+
+  String get roleLabel => switch (roleCode) {
+        'RESIDENT' => 'Resident',
+        'GUARD' => 'Security staff',
+        'SOCIETY_ADMIN' => 'Society admin',
+        _ => lookupRoleLabel(roleCode),
+      };
+
+  Map<String, dynamic> toJson() => {
+        'societyId': societyId,
+        'societyName': societyName,
+        'role': roleCode,
+        'status': enumToWire(status),
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SocietyMembership && other.societyId == societyId && other.roleCode == roleCode && other.status == status;
+
+  @override
+  int get hashCode => Object.hash(societyId, roleCode, status);
+}
+
+/// "SUPER_ADMIN" -> "Super admin".
+String lookupRoleLabel(String code) {
+  final words = code.toLowerCase().split('_').where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return code;
+  final text = words.join(' ');
+  return text[0].toUpperCase() + text.substring(1);
 }
 
 @immutable

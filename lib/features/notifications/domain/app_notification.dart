@@ -11,6 +11,10 @@ enum NotificationType {
   domesticHelpArrival,
   complaintUpdate,
   announcement,
+
+  /// Vehicle registration, parking request, permit, overstay or payment
+  /// update (`PARKING_UPDATE`).
+  parkingUpdate,
   general,
 }
 

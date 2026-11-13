@@ -1,6 +1,6 @@
 {
-    "name": "mygateapp",
-    "short_name": "mygateapp",
+    "name": "SafeGate",
+    "short_name": "SafeGate",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

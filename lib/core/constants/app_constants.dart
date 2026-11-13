@@ -1,6 +1,6 @@
 /// App-wide constants that are not design tokens.
 abstract final class AppConstants {
-  static const appName = 'Haven';
+  static const appName = 'SafeGate';
   static const appTagline = 'Your society, simplified';
   static const appVersion = '1.0.0';
 
@@ -22,6 +22,13 @@ abstract final class AppConstants {
   static const maxPackages = 20;
   static const imageMaxDimension = 1600.0;
   static const imageQuality = 80;
+
+  // Vehicles & parking (the backend enforces the real limits).
+  static const vehicleMakeMaxLength = 30;
+  static const vehicleModelMaxLength = 30;
+  static const vehicleColorMaxLength = 20;
+  static const parkingReasonMaxLength = 200;
+  static const defaultVisitorParkingHours = 4;
 }
 
 /// Keys used for local (non-secure) preferences.
@@ -29,6 +36,9 @@ abstract final class PreferenceKeys {
   static const onboardingSeen = 'onboarding_seen';
   static const themeMode = 'theme_mode';
   static const lastMobile = 'last_mobile';
+
+  /// Society chosen by a user with several memberships (sent as X-Society-Id).
+  static const selectedSocietyId = 'selected_society_id';
 }
 
 /// Keys used inside secure storage.

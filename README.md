@@ -1,10 +1,10 @@
-# Haven — Society Management App (Phase 1 MVP)
+# SafeGate — Society Management App (Phase 1 MVP)
 
 One Flutter app for **residents** and **security guards**. After an OTP login the
 backend-assigned role decides which dashboard opens. The Java Spring Boot backend
 and the React admin panel are separate projects; this repo is the mobile app only.
 
-"Haven" is a placeholder brand name, set in `lib/core/constants/app_constants.dart`.
+"SafeGate" is the brand name, set in `lib/core/constants/app_constants.dart`.
 
 ## Status
 
@@ -53,6 +53,7 @@ All settings are `--dart-define` values read in `lib/core/config/app_config.dart
 | `USE_MOCK` | `true` | Use the in-memory mock backend. **Always off when `APP_ENV=prod`** |
 | `API_BASE_URL` | `http://10.0.2.2:8080` | Spring Boot base URL (`10.0.2.2` = host machine from the Android emulator) |
 | `ENABLE_PUSH` | `false` | Initialise Firebase Cloud Messaging |
+| `PARKING_API` | `false` | The server implements the society profile, vehicle and parking APIs in [docs/PARKING_API_REQUIREMENTS.md](docs/PARKING_API_REQUIREMENTS.md). Without it, real-API builds hide parking; mock builds always simulate it |
 
 ```bash
 # Against a local Spring Boot server
@@ -70,6 +71,10 @@ and for local networking on iOS. Release builds require HTTPS.
 See [docs/API_INTEGRATION.md](docs/API_INTEGRATION.md) for every proposed endpoint,
 JSON shape, error format and enum value. Field mapping lives in one `*_dto.dart`
 file per feature, so contract changes stay local.
+
+Society context, vehicles and parking: [docs/SOCIETY_PARKING_FRONTEND_ANALYSIS.md](docs/SOCIETY_PARKING_FRONTEND_ANALYSIS.md),
+[docs/PARKING_API_REQUIREMENTS.md](docs/PARKING_API_REQUIREMENTS.md) (contract, with what the backend already
+has) and [docs/PARKING_IMPLEMENTATION_PLAN.md](docs/PARKING_IMPLEMENTATION_PLAN.md) (design and status).
 
 ## Push notifications (Firebase)
 
@@ -135,6 +140,13 @@ flutter test
 - Widget: onboarding, OTP login to guard dashboard, role route blocking, profile setup,
   logout, approve/reject from the resident dashboard, guard entry → resident approval → mark entry,
   shared widgets in light and dark themes.
+- Society & parking: vehicle-number rules, DTOs against the documented JSON, mock server rules, society switching,
+  resident/guard flows and every parking screen at 100 % and 130 % text size.
+- Live (skipped unless enabled): the app's data layer against a running backend on the dev profile:
+
+  ```bash
+  flutter test test/live --dart-define=LIVE_API_BASE_URL=http://localhost:8080
+  ```
 
 ## Known gaps / next steps
 

@@ -11,6 +11,7 @@ import '../utils/json_reader.dart';
 import 'auth_interceptor.dart';
 import 'dio_error_mapper.dart';
 import 'session_events.dart';
+import 'society_context.dart';
 
 /// Thin wrapper over Dio. Every method throws [AppException] on failure, so
 /// repositories and UI never see transport-level errors.
@@ -33,8 +34,14 @@ class ApiClient {
     throw const ServerException('Unexpected response from server.');
   }
 
-  Future<Map<String, dynamic>> postJson(String path, {Object? body, bool skipAuth = false}) async {
-    final data = await _send(() => _dio.post<dynamic>(path, data: body, options: _options(skipAuth)));
+  /// [headers] carries per-request headers such as `Idempotency-Key`.
+  Future<Map<String, dynamic>> postJson(
+    String path, {
+    Object? body,
+    bool skipAuth = false,
+    Map<String, String>? headers,
+  }) async {
+    final data = await _send(() => _dio.post<dynamic>(path, data: body, options: _options(skipAuth, headers)));
     return data == null ? const {} : asJsonObject(data);
   }
 
@@ -71,7 +78,10 @@ class ApiClient {
     return result == null ? const {} : asJsonObject(result);
   }
 
-  Options? _options(bool skipAuth) => skipAuth ? Options(extra: {AuthFlags.skipAuth: true}) : null;
+  Options? _options(bool skipAuth, [Map<String, String>? headers]) {
+    if (!skipAuth && (headers == null || headers.isEmpty)) return null;
+    return Options(extra: skipAuth ? {AuthFlags.skipAuth: true} : null, headers: headers);
+  }
 
   Map<String, dynamic>? _clean(Map<String, dynamic>? query) {
     if (query == null) return null;
@@ -116,6 +126,8 @@ final dioProvider = Provider<Dio>((ref) {
   )..attach(dio);
 
   dio.interceptors.add(authInterceptor);
+  // Read lazily so choosing another society never rebuilds the client.
+  dio.interceptors.add(SocietyContextInterceptor(() => ref.read(societyContextProvider)));
   if (kDebugMode && !config.isProduction) {
     dio.interceptors.add(LogInterceptor(
       requestHeader: false,

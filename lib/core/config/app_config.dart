@@ -17,6 +17,7 @@ class AppConfig {
     required this.apiBaseUrl,
     required this.useMockData,
     required this.enablePushNotifications,
+    this.parkingApiEnabled = false,
     this.connectTimeout = const Duration(seconds: 15),
     this.receiveTimeout = const Duration(seconds: 20),
     this.mockLatency = const Duration(milliseconds: 450),
@@ -30,12 +31,14 @@ class AppConfig {
     const mockFlag = bool.fromEnvironment('USE_MOCK', defaultValue: true);
     const baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
     const pushFlag = bool.fromEnvironment('ENABLE_PUSH');
+    const parkingFlag = bool.fromEnvironment('PARKING_API');
     final environment = parseEnvironment(envName, isReleaseBuild: kReleaseMode);
     return AppConfig(
       environment: environment,
       apiBaseUrl: baseUrl,
       useMockData: resolveUseMock(requested: mockFlag, environment: environment),
       enablePushNotifications: pushFlag,
+      parkingApiEnabled: parkingFlag,
     );
   }
 
@@ -64,6 +67,16 @@ class AppConfig {
   /// GoogleService-Info.plist to be added to the platform projects.
   final bool enablePushNotifications;
 
+  /// When true, the real backend implements the society profile, vehicle and
+  /// parking endpoints in docs/PARKING_API_REQUIREMENTS.md
+  /// (`--dart-define=PARKING_API=true`). Ignored in mock mode, where those
+  /// features are always simulated.
+  final bool parkingApiEnabled;
+
+  /// Parking screens are usable: simulated in mock mode, or the server
+  /// implements the parking APIs.
+  bool get parkingAvailable => useMockData || parkingApiEnabled;
+
   final Duration connectTimeout;
   final Duration receiveTimeout;
 
@@ -86,6 +99,7 @@ class AppConfig {
     String? apiBaseUrl,
     bool? useMockData,
     bool? enablePushNotifications,
+    bool? parkingApiEnabled,
     Duration? mockLatency,
     Duration? mockAutoResponseDelay,
     bool clearMockAutoResponse = false,
@@ -98,6 +112,7 @@ class AppConfig {
       apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
       useMockData: resolveUseMock(requested: useMockData ?? this.useMockData, environment: env),
       enablePushNotifications: enablePushNotifications ?? this.enablePushNotifications,
+      parkingApiEnabled: parkingApiEnabled ?? this.parkingApiEnabled,
       connectTimeout: connectTimeout,
       receiveTimeout: receiveTimeout,
       mockLatency: mockLatency ?? this.mockLatency,
