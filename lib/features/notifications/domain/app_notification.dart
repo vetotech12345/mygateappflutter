@@ -15,6 +15,14 @@ enum NotificationType {
   /// Vehicle registration, parking request, permit, overstay or payment
   /// update (`PARKING_UPDATE`).
   parkingUpdate,
+
+  /// A resident raised an emergency (`EMERGENCY_ALERT`). Sent to security
+  /// and to the flat's other residents; opens the alert straight away.
+  emergencyAlert,
+
+  /// Security acknowledged, responded to or resolved an alert, or the
+  /// resident cancelled it (`EMERGENCY_ALERT_UPDATE`).
+  emergencyAlertUpdate,
   general,
 }
 
@@ -51,8 +59,8 @@ class AppNotification {
       );
 }
 
-/// Per-type opt-in settings. Visitor approval requests cannot be disabled
-/// because gate entry depends on them.
+/// Per-type opt-in settings. Visitor approval requests and emergency alerts
+/// cannot be disabled because gate entry and safety depend on them.
 @immutable
 class NotificationPreferences {
   const NotificationPreferences(this.enabled);
@@ -62,7 +70,11 @@ class NotificationPreferences {
 
   final Map<NotificationType, bool> enabled;
 
-  static const mandatory = {NotificationType.visitorApprovalRequest};
+  static const mandatory = {
+    NotificationType.visitorApprovalRequest,
+    NotificationType.emergencyAlert,
+    NotificationType.emergencyAlertUpdate,
+  };
 
   bool isEnabled(NotificationType type) => mandatory.contains(type) || (enabled[type] ?? true);
 

@@ -17,6 +17,7 @@ import '../../../../core/widgets/stat_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../../shared/widgets/activity_tile.dart';
 import '../../../../shared/widgets/demo_mode_badge.dart';
+import '../../../alerts/presentation/widgets/active_alerts_banner.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../../deliveries/presentation/widgets/delivery_card.dart';
@@ -96,6 +97,8 @@ class _ResidentHeader extends StatelessWidget {
                     ],
                   ),
                 ),
+                _SosButton(onTap: () => context.push(AppRoutes.residentNewAlert)),
+                Gaps.hSm,
                 NotificationBell(color: semantic.onHero),
                 Gaps.hSm,
                 Semantics(
@@ -152,6 +155,49 @@ class _ResidentHeader extends StatelessWidget {
   }
 }
 
+/// Red SOS shortcut in the dashboard header.
+class _SosButton extends StatelessWidget {
+  const _SosButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: 'Raise an emergency alert',
+      child: Semantics(
+        button: true,
+        label: 'Raise an emergency alert',
+        excludeSemantics: true,
+        child: Material(
+          key: const ValueKey('resident-sos'),
+          color: scheme.error,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const StadiumBorder(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget - 8, minWidth: AppSizes.minTouchTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.emergency_share_rounded, color: scheme.onError, size: AppSizes.iconSm),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text('SOS', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: scheme.onError)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DashboardBody extends StatelessWidget {
   const _DashboardBody({required this.data});
 
@@ -166,6 +212,7 @@ class _DashboardBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const ActiveAlertsBanner(role: UserRole.resident),
         if (waitingCount > 0) ...[
           SectionHeader(
             title: 'Waiting for you',
@@ -307,10 +354,11 @@ class _QuickActions extends StatelessWidget {
         onTap: () => context.go(visitorsTab('history')),
       ),
       QuickActionTile(
-        icon: Icons.account_circle_outlined,
-        label: 'My Profile',
+        key: const ValueKey('quick-view-more'),
+        icon: Icons.apps_rounded,
+        label: 'View More',
         tone: StatusTone.neutral,
-        onTap: () => context.go(AppRoutes.residentProfile),
+        onTap: () => context.push(AppRoutes.residentServices),
       ),
     ];
     return Card(

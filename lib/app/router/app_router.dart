@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/alerts/presentation/screens/alert_detail_screen.dart';
+import '../../features/alerts/presentation/screens/alerts_screen.dart';
+import '../../features/alerts/presentation/screens/raise_alert_screen.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_providers.dart';
 import '../../features/auth/application/onboarding_controller.dart';
@@ -21,6 +24,8 @@ import '../../features/deliveries/presentation/screens/resident_deliveries_scree
 import '../../features/domestic_help/presentation/screens/guard_staff_screen.dart';
 import '../../features/domestic_help/presentation/screens/resident_staff_screen.dart';
 import '../../features/domestic_help/presentation/screens/staff_detail_screen.dart';
+import '../../features/family/presentation/screens/family_member_form_screen.dart';
+import '../../features/family/presentation/screens/family_screen.dart';
 import '../../features/guard/presentation/guard_shell.dart';
 import '../../features/guard/presentation/screens/guard_entry_hub_screen.dart';
 import '../../features/guard/presentation/screens/guard_history_screen.dart';
@@ -34,6 +39,7 @@ import '../../features/profile/presentation/screens/resident_profile_screen.dart
 import '../../features/resident/presentation/resident_shell.dart';
 import '../../features/resident/presentation/screens/resident_activity_screen.dart';
 import '../../features/resident/presentation/screens/resident_home_screen.dart';
+import '../../features/resident/presentation/screens/services_screen.dart';
 import '../../features/visitors/presentation/screens/guard_approvals_screen.dart';
 import '../../features/visitors/presentation/screens/guard_new_visitor_screen.dart';
 import '../../features/visitors/presentation/screens/invite_visitor_screen.dart';
@@ -146,6 +152,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/resident/notices/:id',
         builder: (_, state) => NoticeDetailScreen(noticeId: state.pathParameters['id']!),
       ),
+      GoRoute(path: AppRoutes.residentServices, builder: (_, _) => const ServicesScreen()),
+
+      // ------------------------------------------------ resident: family
+      GoRoute(path: AppRoutes.residentFamily, builder: (_, _) => const FamilyScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewFamilyMember, builder: (_, _) => const FamilyMemberFormScreen()),
+      GoRoute(
+        path: '/resident/family/:id/edit',
+        builder: (_, state) => FamilyMemberFormScreen(memberId: state.pathParameters['id']),
+      ),
+
+      // ---------------------------------------- resident: emergency alerts
+      GoRoute(path: AppRoutes.residentAlerts, builder: (_, _) => const AlertsScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewAlert, builder: (_, _) => const RaiseAlertScreen()),
+      GoRoute(
+        path: '/resident/alerts/:id',
+        builder: (_, state) => AlertDetailScreen(alertId: state.pathParameters['id']!),
+      ),
 
       // ------------------------------------------ resident: society & parking
       GoRoute(path: AppRoutes.residentSociety, builder: (_, _) => const SocietyOverviewScreen()),
@@ -231,6 +256,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/guard/staff/:id',
         builder: (_, state) => StaffDetailScreen(staffId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.guardAlerts, builder: (_, _) => const AlertsScreen()),
+      GoRoute(
+        path: '/guard/alerts/:id',
+        builder: (_, state) => AlertDetailScreen(alertId: state.pathParameters['id']!),
       ),
 
       // --------------------------------------------- guard: society & parking

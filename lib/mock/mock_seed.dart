@@ -80,11 +80,6 @@ void seedMockData(MockBackend b) {
         flats: [a1204],
         primaryFlat: a1204,
         occupancy: OccupancyType.owner,
-        familyMembers: const [
-          FamilyMember(id: 'fm_1', name: 'Priya Mehta', relation: 'Spouse', mobile: '9876543211'),
-          FamilyMember(id: 'fm_2', name: 'Kabir Mehta', relation: 'Son'),
-          FamilyMember(id: 'fm_3', name: 'Lata Mehta', relation: 'Mother', mobile: '9876543212'),
-        ],
       ),
     )),
     MockAccount(AppUser(

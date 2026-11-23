@@ -13,6 +13,7 @@ class QuickActionTile extends StatelessWidget {
     required this.onTap,
     this.tone = StatusTone.primary,
     this.badgeCount = 0,
+    this.tag,
   })  : isLarge = false,
         subtitle = null;
 
@@ -24,7 +25,8 @@ class QuickActionTile extends StatelessWidget {
     this.subtitle,
     this.tone = StatusTone.primary,
     this.badgeCount = 0,
-  }) : isLarge = true;
+  })  : isLarge = true,
+        tag = null;
 
   final IconData icon;
   final String label;
@@ -33,6 +35,10 @@ class QuickActionTile extends StatelessWidget {
   final StatusTone tone;
   final int badgeCount;
   final bool isLarge;
+
+  /// Short label pinned to the icon, e.g. "Soon" or "New". Ignored when
+  /// [badgeCount] is shown.
+  final String? tag;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,28 @@ class QuickActionTile extends StatelessWidget {
     );
     if (badgeCount > 0) {
       iconBox = Badge.count(count: badgeCount, child: iconBox);
+    } else if (tag != null) {
+      // Centred on the icon's top edge so it never spills out of narrow tiles.
+      final tagColors = StatusTone.highlight.resolve(context);
+      iconBox = Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          iconBox,
+          Positioned(
+            top: -AppSpacing.sm,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
+              decoration: BoxDecoration(
+                color: tagColors.background,
+                borderRadius: AppRadius.pillAll,
+                border: Border.all(color: theme.colorScheme.surfaceContainerLowest, width: AppSizes.borderEmphasis),
+              ),
+              child: Text(tag!, style: theme.textTheme.labelSmall?.copyWith(color: tagColors.foreground)),
+            ),
+          ),
+        ],
+      );
     }
 
     if (isLarge) {
@@ -82,7 +110,7 @@ class QuickActionTile extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: badgeCount > 0 ? '$label, $badgeCount pending' : label,
+      label: badgeCount > 0 ? '$label, $badgeCount pending' : (tag != null ? '$label, $tag' : label),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

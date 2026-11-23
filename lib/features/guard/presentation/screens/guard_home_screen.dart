@@ -15,6 +15,7 @@ import '../../../../core/widgets/stat_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../../shared/widgets/activity_tile.dart';
 import '../../../../shared/widgets/demo_mode_badge.dart';
+import '../../../alerts/presentation/widgets/active_alerts_banner.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
@@ -47,6 +48,7 @@ class GuardHomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const ActiveAlertsBanner(role: UserRole.guard),
                       DutyStatusCard(guard: guard),
                       Gaps.xl,
                       AsyncValueView<GuardDashboard>(

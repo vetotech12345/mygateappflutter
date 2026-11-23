@@ -13,16 +13,8 @@ enum OccupancyType { owner, tenant }
 /// whose profile does not include it see a permission-denied screen.
 enum GuardPermission { visitorEntry, deliveryEntry, staffAttendance, vehicleEntry }
 
-@immutable
-class FamilyMember {
-  const FamilyMember({required this.id, required this.name, required this.relation, this.mobile});
-
-  final String id;
-  final String name;
-  final String relation;
-  final String? mobile;
-}
-
+/// Family members are not part of the profile; they come from the flat's
+/// household (`features/family`).
 @immutable
 class ResidentProfile {
   const ResidentProfile({
@@ -30,7 +22,6 @@ class ResidentProfile {
     required this.flats,
     required this.primaryFlat,
     required this.occupancy,
-    this.familyMembers = const [],
   });
 
   final SocietyRef society;
@@ -39,15 +30,6 @@ class ResidentProfile {
   final List<FlatRef> flats;
   final FlatRef primaryFlat;
   final OccupancyType occupancy;
-  final List<FamilyMember> familyMembers;
-
-  ResidentProfile copyWith({List<FamilyMember>? familyMembers}) => ResidentProfile(
-        society: society,
-        flats: flats,
-        primaryFlat: primaryFlat,
-        occupancy: occupancy,
-        familyMembers: familyMembers ?? this.familyMembers,
-      );
 }
 
 @immutable

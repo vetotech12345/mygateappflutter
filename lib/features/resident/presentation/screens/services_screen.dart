@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/utils/launchers.dart';
+import '../../../../core/widgets/app_search_field.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/layout.dart';
+import '../../../../core/widgets/quick_action_tile.dart';
+import '../../../../core/widgets/status_tone.dart';
+import '../../../parking/application/parking_providers.dart';
+import '../../../society/application/society_providers.dart';
+
+/// Every resident feature in one place, grouped and searchable. Features
+/// that are planned but not built yet show a "Soon" tag.
+class ServicesScreen extends ConsumerStatefulWidget {
+  const ServicesScreen({super.key});
+
+  @override
+  ConsumerState<ServicesScreen> createState() => _ServicesScreenState();
+}
+
+class _ServicesScreenState extends ConsumerState<ServicesScreen> {
+  String _query = '';
+
+  void _soon(String label) => context.showMessage('$label is coming soon.');
+
+  void _callSecurity() {
+    final phone = ref.read(mySocietyProvider).value?.contactPhone;
+    if (phone == null) {
+      context.showMessage('The society has not published a security number yet.');
+      return;
+    }
+    callNumber(context, phone);
+  }
+
+  List<_ServiceGroup> _groups(BuildContext context) {
+    String visitorsTab(String tab) => Uri(path: AppRoutes.residentVisitors, queryParameters: {'tab': tab}).toString();
+    final parking = ref.watch(parkingAvailableProvider);
+
+    return [
+      _ServiceGroup('Visitors & security', [
+        _Service('Invite Visitor', Icons.person_add_alt_1_outlined, keywords: 'guest pre-approve pass code',
+            onTap: () => context.push(AppRoutes.residentInvite)),
+        _Service('Approve Visitors', Icons.how_to_reg_outlined, tone: StatusTone.warning, keywords: 'pending gate request',
+            onTap: () => context.go(visitorsTab('pending'))),
+        _Service('Visitor History', Icons.history_rounded, tone: StatusTone.neutral, keywords: 'my visitors log',
+            onTap: () => context.go(visitorsTab('history'))),
+        _Service('Deliveries', Icons.local_shipping_outlined, tone: StatusTone.info, keywords: 'parcel courier food',
+            onTap: () => context.push(AppRoutes.residentDeliveries)),
+        _Service('Emergency Alerts', Icons.emergency_share_outlined, tone: StatusTone.danger, keywords: 'sos alert help panic',
+            onTap: () => context.push(AppRoutes.residentAlerts)),
+        _Service('Call Security', Icons.support_agent_rounded, tone: StatusTone.danger, keywords: 'guard phone intercom',
+            onTap: _callSecurity),
+        const _Service.soon('Gate Pass', Icons.inventory_2_outlined, keywords: 'material move out shifting'),
+        const _Service.soon('Kid Exit Pass', Icons.child_care_outlined, keywords: 'child children leave alone'),
+        const _Service.soon('Service Visit', Icons.handyman_outlined, keywords: 'plumber electrician repair one-time help'),
+      ], showRaiseAlert: true),
+      _ServiceGroup('Household', [
+        _Service('Domestic Help', Icons.cleaning_services_outlined, tone: StatusTone.highlight, keywords: 'maid cook driver staff attendance',
+            onTap: () => context.push(AppRoutes.residentStaff)),
+        if (parking)
+          _Service('My Vehicles', Icons.directions_car_outlined, keywords: 'car bike registration',
+              onTap: () => context.push(AppRoutes.residentVehicles)),
+        _Service('My Family', Icons.family_restroom_rounded, tone: StatusTone.info, keywords: 'members household spouse parents kids children',
+            onTap: () => context.push(AppRoutes.residentFamily)),
+        const _Service.soon('My Pets', Icons.pets_outlined, keywords: 'dog cat animal'),
+      ]),
+      if (parking)
+        _ServiceGroup('Parking', [
+          _Service('Parking', Icons.local_parking_rounded, tone: StatusTone.success, keywords: 'overview hub',
+              onTap: () => context.push(AppRoutes.residentParking)),
+          _Service('My Slots', Icons.space_dashboard_outlined, keywords: 'allotted slot',
+              onTap: () => context.push(AppRoutes.residentParkingSlots)),
+          _Service('Permits', Icons.badge_outlined, keywords: 'parking sticker permit',
+              onTap: () => context.push(AppRoutes.residentParkingPermits)),
+          _Service('Visitor Parking', Icons.car_rental_outlined, tone: StatusTone.info, keywords: 'guest car book',
+              onTap: () => context.push(AppRoutes.residentVisitorParking)),
+          _Service('Paid Parking', Icons.payments_outlined, tone: StatusTone.highlight, keywords: 'pay fee',
+              onTap: () => context.push(AppRoutes.residentPaidParking)),
+          _Service('Parking History', Icons.receipt_long_outlined, tone: StatusTone.neutral, keywords: 'sessions log',
+              onTap: () => context.push(AppRoutes.residentParkingHistory)),
+        ]),
+      _ServiceGroup('Community', [
+        _Service('Notices', Icons.campaign_outlined, tone: StatusTone.success, keywords: 'announcement circular',
+            onTap: () => context.push(AppRoutes.residentNotices)),
+        _Service('Complaints', Icons.build_circle_outlined, tone: StatusTone.danger, keywords: 'helpdesk issue maintenance ticket',
+            onTap: () => context.push(AppRoutes.residentComplaints)),
+        _Service('Society Info', Icons.apartment_rounded, keywords: 'address office contact towers',
+            onTap: () => context.push(AppRoutes.residentSociety)),
+        const _Service.soon('Polls', Icons.poll_outlined, keywords: 'vote survey'),
+        const _Service.soon('Events', Icons.event_outlined, keywords: 'festival meeting celebration'),
+        const _Service.soon('Directory', Icons.contacts_outlined, keywords: 'residents committee neighbours'),
+      ]),
+      _ServiceGroup('Account', [
+        _Service('My Profile', Icons.account_circle_outlined, tone: StatusTone.neutral, keywords: 'me name flat',
+            onTap: () => context.go(AppRoutes.residentProfile)),
+        _Service('Activity', Icons.timeline_rounded, tone: StatusTone.neutral, keywords: 'recent history feed',
+            onTap: () => context.go(AppRoutes.residentActivity)),
+        _Service('Notification Settings', Icons.notifications_active_outlined, tone: StatusTone.neutral, keywords: 'alerts push',
+            onTap: () => context.push(AppRoutes.notificationSettings)),
+        const _Service.soon('Help & Support', Icons.help_outline_rounded, keywords: 'faq contact'),
+      ]),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Loads the security number up front so "Call Security" works on tap.
+    ref.watch(mySocietyProvider);
+    final query = _query.trim().toLowerCase();
+    final groups = [
+      for (final group in _groups(context))
+        if (query.isEmpty)
+          group
+        else
+          group.where((s) => s.matches(query)),
+    ].where((g) => g.services.isNotEmpty).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('All services')),
+      body: ContentContainer(
+        child: ListView(
+          padding: AppSpacing.screenPadding,
+          children: [
+            AppSearchField(
+              key: const ValueKey('services-search'),
+              hint: 'What do you need?',
+              debounce: Duration.zero,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            Gaps.xl,
+            if (groups.isEmpty)
+              EmptyState(
+                icon: Icons.search_off_rounded,
+                title: 'No services match "${_query.trim()}"',
+                message: 'Try another word, like visitor, parking or complaint.',
+                compact: true,
+              )
+            else
+              for (final group in groups) ...[
+                _GroupHeader(group: group, showRaiseAlert: group.showRaiseAlert && query.isEmpty),
+                _GroupGrid(group: group, onSoon: _soon),
+                Gaps.xl,
+              ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Service {
+  const _Service(this.label, this.icon, {required this.onTap, this.tone = StatusTone.primary, this.keywords = ''});
+
+  const _Service.soon(this.label, this.icon, {this.keywords = ''})
+      : onTap = null,
+        tone = StatusTone.neutral;
+
+  final String label;
+  final IconData icon;
+  final StatusTone tone;
+  final String keywords;
+
+  /// `null` for features that are not available yet.
+  final VoidCallback? onTap;
+
+  bool get isSoon => onTap == null;
+
+  bool matches(String query) => label.toLowerCase().contains(query) || keywords.contains(query);
+}
+
+class _ServiceGroup {
+  const _ServiceGroup(this.title, this.services, {this.showRaiseAlert = false});
+
+  final String title;
+  final List<_Service> services;
+  final bool showRaiseAlert;
+
+  _ServiceGroup where(bool Function(_Service service) test) =>
+      _ServiceGroup(title, services.where(test).toList(), showRaiseAlert: showRaiseAlert);
+}
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.group, required this.showRaiseAlert});
+
+  final _ServiceGroup group;
+  final bool showRaiseAlert;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(child: Semantics(header: true, child: Text(group.title, style: theme.textTheme.titleMedium))),
+          if (showRaiseAlert)
+            OutlinedButton.icon(
+              key: const ValueKey('services-raise-alert'),
+              style: OutlinedButton.styleFrom(foregroundColor: scheme.error, side: BorderSide(color: scheme.error)),
+              onPressed: () => context.push(AppRoutes.residentNewAlert),
+              icon: const Icon(Icons.emergency_share_rounded, size: AppSizes.iconSm),
+              label: const Text('Raise alert'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupGrid extends StatelessWidget {
+  const _GroupGrid({required this.group, required this.onSoon});
+
+  final _ServiceGroup group;
+  final void Function(String label) onSoon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth > 520 ? 6 : 4;
+            final width = constraints.maxWidth / columns;
+            return Wrap(
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final service in group.services)
+                  SizedBox(
+                    width: width,
+                    child: QuickActionTile(
+                      key: ValueKey('service-${service.label}'),
+                      icon: service.icon,
+                      label: service.label,
+                      tone: service.tone,
+                      tag: service.isSoon ? 'Soon' : null,
+                      onTap: service.onTap ?? () => onSoon(service.label),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

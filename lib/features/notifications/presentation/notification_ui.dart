@@ -14,6 +14,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.complaintUpdate => Icons.build_circle_outlined,
         NotificationType.announcement => Icons.campaign_outlined,
         NotificationType.parkingUpdate => Icons.local_parking_rounded,
+        NotificationType.emergencyAlert => Icons.emergency_share_rounded,
+        NotificationType.emergencyAlertUpdate => Icons.health_and_safety_outlined,
         NotificationType.general => Icons.notifications_none_rounded,
       };
 
@@ -26,6 +28,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.complaintUpdate => StatusTone.primary,
         NotificationType.announcement => StatusTone.primary,
         NotificationType.parkingUpdate => StatusTone.info,
+        NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => StatusTone.danger,
         NotificationType.general => StatusTone.neutral,
       };
 
@@ -39,6 +42,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.complaintUpdate => 'Complaint updates',
         NotificationType.announcement => 'Society announcements',
         NotificationType.parkingUpdate => 'Vehicles & parking',
+        NotificationType.emergencyAlert => 'Emergency alerts',
+        NotificationType.emergencyAlertUpdate => 'Emergency alert updates',
         NotificationType.general => 'Other updates',
       };
 }

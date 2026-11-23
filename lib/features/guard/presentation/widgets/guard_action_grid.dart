@@ -6,6 +6,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/quick_action_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../alerts/application/emergency_alert_providers.dart';
 import '../../../parking/application/parking_providers.dart';
 import '../../domain/guard_dashboard.dart';
 
@@ -18,6 +19,7 @@ class GuardActionGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final parking = ref.watch(parkingAvailableProvider);
+    final openAlerts = ref.watch(activeAlertsProvider).value?.length ?? 0;
     final actions = [
       QuickActionTile.large(
         icon: Icons.person_add_alt_1_rounded,
@@ -53,6 +55,15 @@ class GuardActionGrid extends ConsumerWidget {
         tone: StatusTone.warning,
         badgeCount: data?.pendingApprovalCount ?? 0,
         onTap: () => context.push(AppRoutes.guardApprovals),
+      ),
+      QuickActionTile.large(
+        key: const ValueKey('guard-alerts'),
+        icon: Icons.emergency_share_rounded,
+        label: 'Emergency Alerts',
+        subtitle: openAlerts == 0 ? 'None active' : '$openAlerts active now',
+        tone: StatusTone.danger,
+        badgeCount: openAlerts,
+        onTap: () => context.push(AppRoutes.guardAlerts),
       ),
       QuickActionTile.large(
         icon: Icons.receipt_long_rounded,

@@ -61,6 +61,18 @@ abstract final class ApiEndpoints {
   static String notice(String id) => '$notices/$id';
   static String markNoticeRead(String id) => '$notices/$id/read';
 
+  // Family members of a flat (proposed, see docs/API_INTEGRATION.md)
+  static String familyMembers(String flatId) => '$_v1/flats/$flatId/family-members';
+  static String familyMember(String flatId, String memberId) => '${familyMembers(flatId)}/$memberId';
+
+  // Emergency alerts (proposed, see docs/API_INTEGRATION.md)
+  static const emergencyAlerts = '$_v1/emergency-alerts';
+  static String emergencyAlert(String id) => '$emergencyAlerts/$id';
+  static String cancelEmergencyAlert(String id) => '$emergencyAlerts/$id/cancel';
+  static String acknowledgeEmergencyAlert(String id) => '$emergencyAlerts/$id/acknowledge';
+  static String respondEmergencyAlert(String id) => '$emergencyAlerts/$id/respond';
+  static String resolveEmergencyAlert(String id) => '$emergencyAlerts/$id/resolve';
+
   // Notifications
   static const notifications = '$_v1/notifications';
   static const notificationsUnreadCount = '$_v1/notifications/unread-count';

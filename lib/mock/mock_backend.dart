@@ -10,10 +10,12 @@ import 'dart:async';
 
 import '../core/errors/app_exception.dart';
 import '../core/utils/json_reader.dart';
+import '../features/alerts/domain/emergency_alert.dart';
 import '../features/auth/domain/app_user.dart';
 import '../features/complaints/domain/complaint.dart';
 import '../features/deliveries/domain/delivery.dart';
 import '../features/domestic_help/domain/domestic_staff.dart';
+import '../features/family/domain/household_member.dart';
 import '../features/notices/domain/notice.dart';
 import '../features/notifications/domain/app_notification.dart';
 import '../features/society/domain/society.dart';
@@ -23,6 +25,8 @@ import '../shared/models/lookup_item.dart';
 import '../shared/models/society_refs.dart';
 import '../shared/models/timeline_event.dart';
 import '../shared/services/reference_data/reference_data.dart';
+import 'mock_emergency_alerts.dart';
+import 'mock_family.dart';
 import 'mock_parking_seed.dart';
 import 'mock_parking_state.dart';
 import 'mock_seed.dart';
@@ -43,6 +47,8 @@ class MockBackend {
     seedMockData(this);
     seedSocietyData(this);
     seedParkingData(this);
+    seedEmergencyAlerts(this);
+    seedFamily(this);
   }
 
   /// Every demo account uses this OTP. Never valid outside mock mode.
@@ -67,6 +73,10 @@ class MockBackend {
   final attendance = <AttendanceRecord>[];
   final complaints = <Complaint>[];
   final notices = <Notice>[];
+  final emergencyAlerts = <EmergencyAlert>[];
+
+  /// Family members by flat id (registered residents are the accounts).
+  final familyMembers = <String, List<HouseholdMember>>{};
   final noticeReads = <String, Set<String>>{};
   final notifications = <String, List<AppNotification>>{};
   final preferences = <String, NotificationPreferences>{};

@@ -34,6 +34,17 @@ abstract final class AppRoutes {
   static String residentComplaint(String id) => '/resident/complaints/$id';
   static const residentNotices = '/resident/notices';
   static String residentNotice(String id) => '/resident/notices/$id';
+  static const residentServices = '/resident/services';
+
+  // Resident: family
+  static const residentFamily = '/resident/family';
+  static const residentNewFamilyMember = '/resident/family/new';
+  static String residentEditFamilyMember(String id) => '/resident/family/$id/edit';
+
+  // Resident: emergency alerts
+  static const residentAlerts = '/resident/alerts';
+  static const residentNewAlert = '/resident/alerts/new';
+  static String residentAlert(String id) => '/resident/alerts/$id';
 
   // Resident: society & parking
   static const residentSociety = '/resident/society';
@@ -69,6 +80,10 @@ abstract final class AppRoutes {
   static const guardStaff = '/guard/staff';
   static String guardStaffMember(String id) => '/guard/staff/$id';
 
+  // Guard: emergency alerts
+  static const guardAlerts = '/guard/alerts';
+  static String guardAlert(String id) => '/guard/alerts/$id';
+
   // Guard: society & parking
   static const guardSociety = '/guard/society';
   static const guardParking = '/guard/parking';
@@ -88,6 +103,8 @@ abstract final class AppRoutes {
   static String visitorFor(UserRole role, String id) => role == UserRole.guard ? guardVisitor(id) : residentVisitor(id);
   static String deliveryFor(UserRole role, String id) => role == UserRole.guard ? guardDelivery(id) : residentDelivery(id);
   static String staffFor(UserRole role, String id) => role == UserRole.guard ? guardStaffMember(id) : residentStaffMember(id);
+  static String alertFor(UserRole role, String id) => role == UserRole.guard ? guardAlert(id) : residentAlert(id);
+  static String alertsFor(UserRole role) => role == UserRole.guard ? guardAlerts : residentAlerts;
   static String societyFor(UserRole role) => role == UserRole.guard ? guardSociety : residentSociety;
   static String parkingSessionFor(UserRole role, String id) =>
       role == UserRole.guard ? guardParkingSession(id) : residentParkingSession(id);
