@@ -14,8 +14,7 @@ import '../../../../core/widgets/status_tone.dart';
 import '../../../parking/application/parking_providers.dart';
 import '../../../society/application/society_providers.dart';
 
-/// Every resident feature in one place, grouped and searchable. Features
-/// that are planned but not built yet show a "Soon" tag.
+/// Every resident feature in one place, grouped and searchable.
 class ServicesScreen extends ConsumerStatefulWidget {
   const ServicesScreen({super.key});
 
@@ -25,8 +24,6 @@ class ServicesScreen extends ConsumerStatefulWidget {
 
 class _ServicesScreenState extends ConsumerState<ServicesScreen> {
   String _query = '';
-
-  void _soon(String label) => context.showMessage('$label is coming soon.');
 
   void _callSecurity() {
     final phone = ref.read(mySocietyProvider).value?.contactPhone;
@@ -55,10 +52,12 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             onTap: () => context.push(AppRoutes.residentAlerts)),
         _Service('Call Security', Icons.support_agent_rounded, tone: StatusTone.danger, keywords: 'guard phone intercom',
             onTap: _callSecurity),
-        const _Service.soon('Gate Pass', Icons.inventory_2_outlined, keywords: 'material move out shifting'),
+        _Service('Gate Pass', Icons.inventory_2_outlined, tone: StatusTone.info, keywords: 'material move out shifting furniture repair sell items',
+            onTap: () => context.push(AppRoutes.residentGatePasses)),
         _Service('Kid Exit Pass', Icons.child_care_outlined, tone: StatusTone.highlight, keywords: 'child children kids leave alone go out',
             onTap: () => context.push(AppRoutes.residentKidPasses)),
-        const _Service.soon('Service Visit', Icons.handyman_outlined, keywords: 'plumber electrician repair one-time help'),
+        _Service('Service Visit', Icons.handyman_outlined, tone: StatusTone.info, keywords: 'plumber electrician carpenter repair technician one-time help',
+            onTap: () => context.push(AppRoutes.residentServiceVisits)),
       ], showRaiseAlert: true),
       _ServiceGroup('Household', [
         _Service('Domestic Help', Icons.cleaning_services_outlined, tone: StatusTone.highlight, keywords: 'maid cook driver staff attendance',
@@ -68,7 +67,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
               onTap: () => context.push(AppRoutes.residentVehicles)),
         _Service('My Family', Icons.family_restroom_rounded, tone: StatusTone.info, keywords: 'members household spouse parents kids children',
             onTap: () => context.push(AppRoutes.residentFamily)),
-        const _Service.soon('My Pets', Icons.pets_outlined, keywords: 'dog cat animal'),
+        _Service('My Pets', Icons.pets_outlined, tone: StatusTone.highlight, keywords: 'dog cat animal vaccination',
+            onTap: () => context.push(AppRoutes.residentPets)),
       ]),
       if (parking)
         _ServiceGroup('Parking', [
@@ -92,9 +92,12 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             onTap: () => context.push(AppRoutes.residentComplaints)),
         _Service('Society Info', Icons.apartment_rounded, keywords: 'address office contact towers',
             onTap: () => context.push(AppRoutes.residentSociety)),
-        const _Service.soon('Polls', Icons.poll_outlined, keywords: 'vote survey'),
-        const _Service.soon('Events', Icons.event_outlined, keywords: 'festival meeting celebration'),
-        const _Service.soon('Directory', Icons.contacts_outlined, keywords: 'residents committee neighbours'),
+        _Service('Polls', Icons.poll_outlined, keywords: 'vote survey opinion',
+            onTap: () => context.push(AppRoutes.residentPolls)),
+        _Service('Events', Icons.event_outlined, tone: StatusTone.highlight, keywords: 'festival meeting celebration rsvp',
+            onTap: () => context.push(AppRoutes.residentEvents)),
+        _Service('Directory', Icons.contacts_outlined, tone: StatusTone.info, keywords: 'residents committee neighbours phone numbers emergency',
+            onTap: () => context.push(AppRoutes.residentDirectory)),
       ]),
       _ServiceGroup('Account', [
         _Service('My Profile', Icons.account_circle_outlined, tone: StatusTone.neutral, keywords: 'me name flat',
@@ -103,7 +106,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             onTap: () => context.go(AppRoutes.residentActivity)),
         _Service('Notification Settings', Icons.notifications_active_outlined, tone: StatusTone.neutral, keywords: 'alerts push',
             onTap: () => context.push(AppRoutes.notificationSettings)),
-        const _Service.soon('Help & Support', Icons.help_outline_rounded, keywords: 'faq contact'),
+        _Service('Help & Support', Icons.help_outline_rounded, tone: StatusTone.neutral, keywords: 'faq contact feedback question',
+            onTap: () => context.push(AppRoutes.residentHelp)),
       ]),
     ];
   }
@@ -144,7 +148,7 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             else
               for (final group in groups) ...[
                 _GroupHeader(group: group, showRaiseAlert: group.showRaiseAlert && query.isEmpty),
-                _GroupGrid(group: group, onSoon: _soon),
+                _GroupGrid(group: group),
                 Gaps.xl,
               ],
           ],
@@ -157,19 +161,11 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
 class _Service {
   const _Service(this.label, this.icon, {required this.onTap, this.tone = StatusTone.primary, this.keywords = ''});
 
-  const _Service.soon(this.label, this.icon, {this.keywords = ''})
-      : onTap = null,
-        tone = StatusTone.neutral;
-
   final String label;
   final IconData icon;
   final StatusTone tone;
   final String keywords;
-
-  /// `null` for features that are not available yet.
-  final VoidCallback? onTap;
-
-  bool get isSoon => onTap == null;
+  final VoidCallback onTap;
 
   bool matches(String query) => label.toLowerCase().contains(query) || keywords.contains(query);
 }
@@ -215,10 +211,9 @@ class _GroupHeader extends StatelessWidget {
 }
 
 class _GroupGrid extends StatelessWidget {
-  const _GroupGrid({required this.group, required this.onSoon});
+  const _GroupGrid({required this.group});
 
   final _ServiceGroup group;
-  final void Function(String label) onSoon;
 
   @override
   Widget build(BuildContext context) {
@@ -240,8 +235,7 @@ class _GroupGrid extends StatelessWidget {
                       icon: service.icon,
                       label: service.label,
                       tone: service.tone,
-                      tag: service.isSoon ? 'Soon' : null,
-                      onTap: service.onTap ?? () => onSoon(service.label),
+                      onTap: service.onTap,
                     ),
                   ),
               ],

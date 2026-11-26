@@ -121,7 +121,7 @@ void main() {
     expect(find.byKey(const ValueKey('acknowledge-alert')), findsOneWidget);
   });
 
-  testWidgets('All services groups features, searches and marks planned ones as Soon', (tester) async {
+  testWidgets('All services groups features and finds them by search', (tester) async {
     await pumpApp(tester, storage: storageSignedInAs(residentId));
 
     await tapVisible(tester, find.byKey(const ValueKey('quick-view-more')));
@@ -130,11 +130,10 @@ void main() {
     expect(find.text('Visitors & security'), findsOneWidget);
     expect(find.byKey(const ValueKey('services-raise-alert')), findsOneWidget);
 
-    // Planned features explain themselves instead of doing nothing.
-    await tester.tap(find.byKey(const ValueKey('service-Gate Pass')));
-    await tester.pump();
-    expect(find.text('Gate Pass is coming soon.'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    // Keywords find a feature by what it is for, not only its name.
+    await tester.enterText(find.byKey(const ValueKey('services-search')), 'plumber');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('service-Service Visit')), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('services-search')), 'parcel');
     await tester.pumpAndSettle();

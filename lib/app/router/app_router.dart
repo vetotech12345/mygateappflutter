@@ -23,10 +23,19 @@ import '../../features/deliveries/presentation/screens/guard_new_delivery_screen
 import '../../features/deliveries/presentation/screens/resident_deliveries_screen.dart';
 import '../../features/domestic_help/presentation/screens/guard_staff_screen.dart';
 import '../../features/domestic_help/presentation/screens/resident_staff_screen.dart';
+import '../../features/directory/presentation/screens/directory_screen.dart';
 import '../../features/domestic_help/presentation/screens/staff_detail_screen.dart';
+import '../../features/events/presentation/screens/event_detail_screen.dart';
+import '../../features/events/presentation/screens/events_screen.dart';
+import '../../features/events/presentation/screens/new_event_screen.dart';
 import '../../features/family/presentation/screens/family_member_form_screen.dart';
 import '../../features/family/presentation/screens/family_screen.dart';
+import '../../features/gate_pass/presentation/screens/gate_pass_detail_screen.dart';
+import '../../features/gate_pass/presentation/screens/gate_passes_screen.dart';
+import '../../features/gate_pass/presentation/screens/guard_gate_passes_screen.dart';
+import '../../features/gate_pass/presentation/screens/new_gate_pass_screen.dart';
 import '../../features/guard/presentation/guard_shell.dart';
+import '../../features/help/presentation/screens/help_screen.dart';
 import '../../features/kid_pass/presentation/screens/guard_kid_passes_screen.dart';
 import '../../features/kid_pass/presentation/screens/kid_pass_detail_screen.dart';
 import '../../features/kid_pass/presentation/screens/kid_passes_screen.dart';
@@ -37,6 +46,11 @@ import '../../features/guard/presentation/screens/guard_home_screen.dart';
 import '../../features/notices/presentation/screens/notice_detail_screen.dart';
 import '../../features/notices/presentation/screens/notices_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/pets/presentation/screens/pet_form_screen.dart';
+import '../../features/pets/presentation/screens/pets_screen.dart';
+import '../../features/polls/presentation/screens/new_poll_screen.dart';
+import '../../features/polls/presentation/screens/poll_detail_screen.dart';
+import '../../features/polls/presentation/screens/polls_screen.dart';
 import '../../features/profile/presentation/screens/guard_profile_screen.dart';
 import '../../features/profile/presentation/screens/notification_settings_screen.dart';
 import '../../features/profile/presentation/screens/resident_profile_screen.dart';
@@ -44,6 +58,8 @@ import '../../features/resident/presentation/resident_shell.dart';
 import '../../features/resident/presentation/screens/resident_activity_screen.dart';
 import '../../features/resident/presentation/screens/resident_home_screen.dart';
 import '../../features/resident/presentation/screens/services_screen.dart';
+import '../../features/service_visit/presentation/screens/new_service_visit_screen.dart';
+import '../../features/service_visit/presentation/screens/service_visits_screen.dart';
 import '../../features/visitors/presentation/screens/guard_approvals_screen.dart';
 import '../../features/visitors/presentation/screens/guard_new_visitor_screen.dart';
 import '../../features/visitors/presentation/screens/invite_visitor_screen.dart';
@@ -167,6 +183,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => FamilyMemberFormScreen(memberId: state.pathParameters['id']),
       ),
 
+      // ------------------- resident: service visits, pets, community, help
+      GoRoute(path: AppRoutes.residentServiceVisits, builder: (_, _) => const ServiceVisitsScreen()),
+      GoRoute(path: AppRoutes.residentNewServiceVisit, builder: (_, _) => const NewServiceVisitScreen()),
+      GoRoute(path: AppRoutes.residentPets, builder: (_, _) => const PetsScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewPet, builder: (_, _) => const PetFormScreen()),
+      GoRoute(path: '/resident/pets/:id/edit', builder: (_, state) => PetFormScreen(petId: state.pathParameters['id'])),
+      GoRoute(path: AppRoutes.residentDirectory, builder: (_, _) => const DirectoryScreen()),
+      GoRoute(path: AppRoutes.residentHelp, builder: (_, _) => const HelpScreen()),
+      GoRoute(path: AppRoutes.residentPolls, builder: (_, _) => const PollsScreen()),
+      GoRoute(path: AppRoutes.residentNewPoll, builder: (_, _) => const NewPollScreen()),
+      GoRoute(path: '/resident/polls/:id', builder: (_, state) => PollDetailScreen(pollId: state.pathParameters['id']!)),
+      GoRoute(path: AppRoutes.residentEvents, builder: (_, _) => const EventsScreen()),
+      GoRoute(path: AppRoutes.residentNewEvent, builder: (_, _) => const NewEventScreen()),
+      GoRoute(path: '/resident/events/:id', builder: (_, state) => EventDetailScreen(eventId: state.pathParameters['id']!)),
+
+      // -------------------------------------------- resident: gate passes
+      GoRoute(path: AppRoutes.residentGatePasses, builder: (_, _) => const GatePassesScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewGatePass, builder: (_, _) => const NewGatePassScreen()),
+      GoRoute(
+        path: '/resident/gate-passes/:id',
+        builder: (_, state) => GatePassDetailScreen(passId: state.pathParameters['id']!),
+      ),
+
       // ---------------------------------------- resident: kid exit passes
       GoRoute(path: AppRoutes.residentKidPasses, builder: (_, _) => const KidPassesScreen()),
       // `new` must be matched before `:id`.
@@ -269,6 +310,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/guard/staff/:id',
         builder: (_, state) => StaffDetailScreen(staffId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.guardGatePasses, builder: (_, _) => const GuardGatePassesScreen()),
+      GoRoute(
+        path: '/guard/gate-passes/:id',
+        builder: (_, state) => GatePassDetailScreen(passId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.guardKidPasses, builder: (_, _) => const GuardKidPassesScreen()),
       GoRoute(

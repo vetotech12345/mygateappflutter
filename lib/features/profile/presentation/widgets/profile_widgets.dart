@@ -59,11 +59,15 @@ class ProfileHeaderCard extends StatelessWidget {
 
 /// Theme mode, notification preferences and app info.
 class SettingsSection extends ConsumerWidget {
-  const SettingsSection({super.key});
+  const SettingsSection({super.key, this.helpRoute});
+
+  /// Help & Support screen for this role, or `null` to hide the entry.
+  final String? helpRoute;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
+    final help = helpRoute;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -78,6 +82,16 @@ class SettingsSection extends ConsumerWidget {
                 onTap: () => context.push(AppRoutes.notificationSettings),
               ),
               const Divider(),
+              if (help != null) ...[
+                ListTile(
+                  key: const ValueKey('profile-help'),
+                  leading: const Icon(Icons.help_outline_rounded),
+                  title: const Text('Help & Support'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(help),
+                ),
+                const Divider(),
+              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
                 child: Column(

@@ -38,6 +38,7 @@ class MockVisitorRepository implements VisitorRepository {
       };
       if (!inScope) return false;
       if (query.status != null && v.status != query.status) return false;
+      if (query.typeCode != null && v.typeCode != query.typeCode) return false;
       if (query.from != null && _activityTime(v).isBefore(query.from!)) return false;
       if (search.isNotEmpty) {
         final haystack = '${v.name} ${v.mobile} ${v.flat.label} ${v.purpose} ${v.vehicleNumber ?? ''}'.toLowerCase();

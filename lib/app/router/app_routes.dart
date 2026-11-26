@@ -41,6 +41,26 @@ abstract final class AppRoutes {
   static const residentNewFamilyMember = '/resident/family/new';
   static String residentEditFamilyMember(String id) => '/resident/family/$id/edit';
 
+  // Resident: service visits, pets, community and help
+  static const residentServiceVisits = '/resident/service-visits';
+  static const residentNewServiceVisit = '/resident/service-visits/new';
+  static const residentPets = '/resident/pets';
+  static const residentNewPet = '/resident/pets/new';
+  static String residentEditPet(String id) => '/resident/pets/$id/edit';
+  static const residentDirectory = '/resident/directory';
+  static const residentHelp = '/resident/help';
+  static const residentPolls = '/resident/polls';
+  static const residentNewPoll = '/resident/polls/new';
+  static String residentPoll(String id) => '/resident/polls/$id';
+  static const residentEvents = '/resident/events';
+  static const residentNewEvent = '/resident/events/new';
+  static String residentEvent(String id) => '/resident/events/$id';
+
+  // Resident: gate passes
+  static const residentGatePasses = '/resident/gate-passes';
+  static const residentNewGatePass = '/resident/gate-passes/new';
+  static String residentGatePass(String id) => '/resident/gate-passes/$id';
+
   // Resident: kid exit passes
   static const residentKidPasses = '/resident/kid-passes';
   static const residentNewKidPass = '/resident/kid-passes/new';
@@ -85,6 +105,10 @@ abstract final class AppRoutes {
   static const guardStaff = '/guard/staff';
   static String guardStaffMember(String id) => '/guard/staff/$id';
 
+  // Guard: gate passes
+  static const guardGatePasses = '/guard/gate-passes';
+  static String guardGatePass(String id) => '/guard/gate-passes/$id';
+
   // Guard: kid exit passes
   static const guardKidPasses = '/guard/kid-passes';
   static String guardKidPass(String id) => '/guard/kid-passes/$id';
@@ -115,6 +139,7 @@ abstract final class AppRoutes {
   static String alertFor(UserRole role, String id) => role == UserRole.guard ? guardAlert(id) : residentAlert(id);
   static String alertsFor(UserRole role) => role == UserRole.guard ? guardAlerts : residentAlerts;
   static String kidPassFor(UserRole role, String id) => role == UserRole.guard ? guardKidPass(id) : residentKidPass(id);
+  static String gatePassFor(UserRole role, String id) => role == UserRole.guard ? guardGatePass(id) : residentGatePass(id);
   static String societyFor(UserRole role) => role == UserRole.guard ? guardSociety : residentSociety;
   static String parkingSessionFor(UserRole role, String id) =>
       role == UserRole.guard ? guardParkingSession(id) : residentParkingSession(id);

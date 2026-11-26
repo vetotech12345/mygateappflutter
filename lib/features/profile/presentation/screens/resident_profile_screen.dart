@@ -47,7 +47,7 @@ class ResidentProfileScreen extends ConsumerWidget {
             Gaps.xl,
             const _FamilySection(),
             Gaps.xl,
-            const SettingsSection(),
+            const SettingsSection(helpRoute: AppRoutes.residentHelp),
             Gaps.xl,
             const DemoToolsCard(),
             Gaps.xl,

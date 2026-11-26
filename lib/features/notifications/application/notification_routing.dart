@@ -23,6 +23,9 @@ String? routeForNotification(NotificationType type, String? referenceId, UserRol
     NotificationType.parkingUpdate => isGuard ? AppRoutes.guardParking : AppRoutes.residentParking,
     NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => AppRoutes.alertFor(role, id),
     NotificationType.kidExitUpdate => AppRoutes.kidPassFor(role, id),
+    NotificationType.gatePassUpdate => AppRoutes.gatePassFor(role, id),
+    NotificationType.poll => isGuard ? null : AppRoutes.residentPoll(id),
+    NotificationType.event => isGuard ? null : AppRoutes.residentEvent(id),
     NotificationType.general => null,
   };
 }

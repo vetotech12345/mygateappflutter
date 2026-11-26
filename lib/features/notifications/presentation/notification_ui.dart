@@ -17,6 +17,9 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.emergencyAlert => Icons.emergency_share_rounded,
         NotificationType.emergencyAlertUpdate => Icons.health_and_safety_outlined,
         NotificationType.kidExitUpdate => Icons.child_care_outlined,
+        NotificationType.gatePassUpdate => Icons.inventory_2_outlined,
+        NotificationType.poll => Icons.poll_outlined,
+        NotificationType.event => Icons.event_outlined,
         NotificationType.general => Icons.notifications_none_rounded,
       };
 
@@ -31,6 +34,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.parkingUpdate => StatusTone.info,
         NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => StatusTone.danger,
         NotificationType.kidExitUpdate => StatusTone.highlight,
+        NotificationType.gatePassUpdate => StatusTone.info,
+        NotificationType.poll || NotificationType.event => StatusTone.primary,
         NotificationType.general => StatusTone.neutral,
       };
 
@@ -47,6 +52,9 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.emergencyAlert => 'Emergency alerts',
         NotificationType.emergencyAlertUpdate => 'Emergency alert updates',
         NotificationType.kidExitUpdate => 'Kids leaving & returning',
+        NotificationType.gatePassUpdate => 'Gate pass checks',
+        NotificationType.poll => 'New polls',
+        NotificationType.event => 'Society events',
         NotificationType.general => 'Other updates',
       };
 }

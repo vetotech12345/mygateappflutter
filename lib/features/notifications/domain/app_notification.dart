@@ -27,6 +27,16 @@ enum NotificationType {
   /// A child of the flat left or came back on a kid exit pass
   /// (`KID_EXIT_UPDATE`).
   kidExitUpdate,
+
+  /// Security let the items of a gate pass out, or stopped them
+  /// (`GATE_PASS_UPDATE`).
+  gatePassUpdate,
+
+  /// A resident started a society poll (`POLL`).
+  poll,
+
+  /// A society event was announced or cancelled (`EVENT`).
+  event,
   general,
 }
 
