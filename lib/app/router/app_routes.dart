@@ -41,6 +41,11 @@ abstract final class AppRoutes {
   static const residentNewFamilyMember = '/resident/family/new';
   static String residentEditFamilyMember(String id) => '/resident/family/$id/edit';
 
+  // Resident: kid exit passes
+  static const residentKidPasses = '/resident/kid-passes';
+  static const residentNewKidPass = '/resident/kid-passes/new';
+  static String residentKidPass(String id) => '/resident/kid-passes/$id';
+
   // Resident: emergency alerts
   static const residentAlerts = '/resident/alerts';
   static const residentNewAlert = '/resident/alerts/new';
@@ -80,6 +85,10 @@ abstract final class AppRoutes {
   static const guardStaff = '/guard/staff';
   static String guardStaffMember(String id) => '/guard/staff/$id';
 
+  // Guard: kid exit passes
+  static const guardKidPasses = '/guard/kid-passes';
+  static String guardKidPass(String id) => '/guard/kid-passes/$id';
+
   // Guard: emergency alerts
   static const guardAlerts = '/guard/alerts';
   static String guardAlert(String id) => '/guard/alerts/$id';
@@ -105,6 +114,7 @@ abstract final class AppRoutes {
   static String staffFor(UserRole role, String id) => role == UserRole.guard ? guardStaffMember(id) : residentStaffMember(id);
   static String alertFor(UserRole role, String id) => role == UserRole.guard ? guardAlert(id) : residentAlert(id);
   static String alertsFor(UserRole role) => role == UserRole.guard ? guardAlerts : residentAlerts;
+  static String kidPassFor(UserRole role, String id) => role == UserRole.guard ? guardKidPass(id) : residentKidPass(id);
   static String societyFor(UserRole role) => role == UserRole.guard ? guardSociety : residentSociety;
   static String parkingSessionFor(UserRole role, String id) =>
       role == UserRole.guard ? guardParkingSession(id) : residentParkingSession(id);

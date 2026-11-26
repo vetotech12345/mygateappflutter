@@ -65,6 +65,13 @@ abstract final class ApiEndpoints {
   static String familyMembers(String flatId) => '$_v1/flats/$flatId/family-members';
   static String familyMember(String flatId, String memberId) => '${familyMembers(flatId)}/$memberId';
 
+  // Kid exit passes (proposed, see docs/API_INTEGRATION.md)
+  static const kidPasses = '$_v1/kid-exit-passes';
+  static String kidPass(String id) => '$kidPasses/$id';
+  static String cancelKidPass(String id) => '$kidPasses/$id/cancel';
+  static String kidPassExit(String id) => '$kidPasses/$id/exit';
+  static String kidPassReturn(String id) => '$kidPasses/$id/return';
+
   // Emergency alerts (proposed, see docs/API_INTEGRATION.md)
   static const emergencyAlerts = '$_v1/emergency-alerts';
   static String emergencyAlert(String id) => '$emergencyAlerts/$id';

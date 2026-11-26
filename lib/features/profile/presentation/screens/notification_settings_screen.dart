@@ -33,6 +33,7 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     NotificationType.visitorCheckedIn,
     NotificationType.deliveryArrival,
     NotificationType.domesticHelpArrival,
+    NotificationType.kidExitUpdate,
     NotificationType.complaintUpdate,
     NotificationType.announcement,
     NotificationType.parkingUpdate,

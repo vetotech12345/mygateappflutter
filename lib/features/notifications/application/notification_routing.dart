@@ -22,6 +22,7 @@ String? routeForNotification(NotificationType type, String? referenceId, UserRol
     // open the parking hub, which lists all of them with their latest state.
     NotificationType.parkingUpdate => isGuard ? AppRoutes.guardParking : AppRoutes.residentParking,
     NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => AppRoutes.alertFor(role, id),
+    NotificationType.kidExitUpdate => AppRoutes.kidPassFor(role, id),
     NotificationType.general => null,
   };
 }

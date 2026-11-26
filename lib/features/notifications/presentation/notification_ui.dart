@@ -16,6 +16,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.parkingUpdate => Icons.local_parking_rounded,
         NotificationType.emergencyAlert => Icons.emergency_share_rounded,
         NotificationType.emergencyAlertUpdate => Icons.health_and_safety_outlined,
+        NotificationType.kidExitUpdate => Icons.child_care_outlined,
         NotificationType.general => Icons.notifications_none_rounded,
       };
 
@@ -29,6 +30,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.announcement => StatusTone.primary,
         NotificationType.parkingUpdate => StatusTone.info,
         NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => StatusTone.danger,
+        NotificationType.kidExitUpdate => StatusTone.highlight,
         NotificationType.general => StatusTone.neutral,
       };
 
@@ -44,6 +46,7 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.parkingUpdate => 'Vehicles & parking',
         NotificationType.emergencyAlert => 'Emergency alerts',
         NotificationType.emergencyAlertUpdate => 'Emergency alert updates',
+        NotificationType.kidExitUpdate => 'Kids leaving & returning',
         NotificationType.general => 'Other updates',
       };
 }

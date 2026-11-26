@@ -15,6 +15,15 @@ void seedFamily(MockBackend b) {
     const HouseholdMember(id: 'fm_2', name: 'Kabir Mehta', relation: FamilyRelation.son, isMinor: true),
     const HouseholdMember(id: 'fm_3', name: 'Lata Mehta', relation: FamilyRelation.mother, mobile: '9876543212'),
   ];
+  // Children of flats without demo accounts, for the guard's kid exit list.
+  b.familyMembers['flat_C_1101'] = [
+    const HouseholdMember(id: 'fm_c1101_1', name: 'Kavya Menon', relation: FamilyRelation.mother, mobile: '9845012345'),
+    const HouseholdMember(id: 'fm_c1101_2', name: 'Anaya Menon', relation: FamilyRelation.daughter, isMinor: true),
+  ];
+  b.familyMembers['flat_B_904'] = [
+    const HouseholdMember(id: 'fm_b904_1', name: 'Rahul Sharma', relation: FamilyRelation.father, mobile: '9822334455'),
+    const HouseholdMember(id: 'fm_b904_2', name: 'Ishaan Sharma', relation: FamilyRelation.son, isMinor: true),
+  ];
 }
 
 extension MockFamily on MockBackend {

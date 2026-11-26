@@ -27,6 +27,10 @@ import '../../features/domestic_help/presentation/screens/staff_detail_screen.da
 import '../../features/family/presentation/screens/family_member_form_screen.dart';
 import '../../features/family/presentation/screens/family_screen.dart';
 import '../../features/guard/presentation/guard_shell.dart';
+import '../../features/kid_pass/presentation/screens/guard_kid_passes_screen.dart';
+import '../../features/kid_pass/presentation/screens/kid_pass_detail_screen.dart';
+import '../../features/kid_pass/presentation/screens/kid_passes_screen.dart';
+import '../../features/kid_pass/presentation/screens/new_kid_pass_screen.dart';
 import '../../features/guard/presentation/screens/guard_entry_hub_screen.dart';
 import '../../features/guard/presentation/screens/guard_history_screen.dart';
 import '../../features/guard/presentation/screens/guard_home_screen.dart';
@@ -163,6 +167,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => FamilyMemberFormScreen(memberId: state.pathParameters['id']),
       ),
 
+      // ---------------------------------------- resident: kid exit passes
+      GoRoute(path: AppRoutes.residentKidPasses, builder: (_, _) => const KidPassesScreen()),
+      // `new` must be matched before `:id`.
+      GoRoute(path: AppRoutes.residentNewKidPass, builder: (_, _) => const NewKidPassScreen()),
+      GoRoute(
+        path: '/resident/kid-passes/:id',
+        builder: (_, state) => KidPassDetailScreen(passId: state.pathParameters['id']!),
+      ),
+
       // ---------------------------------------- resident: emergency alerts
       GoRoute(path: AppRoutes.residentAlerts, builder: (_, _) => const AlertsScreen()),
       // `new` must be matched before `:id`.
@@ -256,6 +269,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/guard/staff/:id',
         builder: (_, state) => StaffDetailScreen(staffId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.guardKidPasses, builder: (_, _) => const GuardKidPassesScreen()),
+      GoRoute(
+        path: '/guard/kid-passes/:id',
+        builder: (_, state) => KidPassDetailScreen(passId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.guardAlerts, builder: (_, _) => const AlertsScreen()),
       GoRoute(

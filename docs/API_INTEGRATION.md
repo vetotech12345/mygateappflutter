@@ -305,6 +305,38 @@ family list. Turning it off or deleting the member removes the membership and en
 sessions. During an SOS, `notifiedFamily` lists every member (other than the person raising
 it) who has a mobile number or app access; those without app access should get an SMS/call.
 
+## Kid exit passes
+
+A parent's permission for a child of the flat (a family member with `minor: true`) to leave the
+premises during a time window. Security records the exit and the return; both notify the flat.
+
+```json
+{ "id": "kxp_1", "flat": { ... }, "child": { "memberId": "fm_2", "name": "Kabir Mehta" },
+  "validFrom": "...", "validUntil": "...", "status": "EXITED",
+  "createdBy": { "name": "Aarav Mehta", "mobile": "9876543210" }, "createdAt": "...",
+  "companion": "Driver Ramu", "note": "Tuition",
+  "exitAt": "...", "exitGate": { "id": "gate_main", "name": "Main Gate" }, "exitRecordedBy": "Ramesh Yadav",
+  "returnAt": null, "returnRecordedBy": null, "history": [ ... ] }
+```
+
+Statuses: `ACTIVE` → `EXITED` → `RETURNED`; `ACTIVE` can become `CANCELLED` (parent) or
+`EXPIRED` (window ended unused, set by a server job). `companion: null` means the child goes alone.
+
+| Method | Path | Role | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/kid-exit-passes?scope=CURRENT\|PAST&page=&size=` | both | `CURRENT` = `ACTIVE` + `EXITED`. Residents: their flats. Guards: the society. Current sorted overdue, out, valid now, later |
+| GET | `/api/v1/kid-exit-passes/{id}` | both | 403 for another flat's pass (resident) |
+| POST | `/api/v1/kid-exit-passes` | resident | `{ "flatId", "childMemberId", "validFrom", "validUntil", "companion"?, "note"? }` |
+| POST | `/api/v1/kid-exit-passes/{id}/cancel` | resident | Only `ACTIVE` (409 once the child has left) |
+| POST | `/api/v1/kid-exit-passes/{id}/exit` | guard | `VISITOR_ENTRY` permission. Only `ACTIVE` and from 15 min before `validFrom` until `validUntil`, else 409 with a message the guard can act on |
+| POST | `/api/v1/kid-exit-passes/{id}/return` | guard | Only `EXITED` |
+
+Validation (`400` with `fieldErrors`): `child` must be a minor member of the flat; `validUntil`
+after `validFrom` and in the future, window at most 12 h; `validFrom` at most 7 days ahead;
+`companion` / `note` at most 80 characters. Overlapping current passes for the same child → 409.
+Exit and return send `KID_EXIT_UPDATE` to the flat's residents (with the gate, the time, the
+companion and the expected return time).
+
 ## Emergency alerts (SOS)
 
 ```json
@@ -345,7 +377,7 @@ Neither type can be turned off in notification preferences. Without push the app
 
 Types: `VISITOR_APPROVAL_REQUEST`, `VISITOR_APPROVED`, `VISITOR_REJECTED`, `VISITOR_CHECKED_IN`,
 `DELIVERY_ARRIVAL`, `DOMESTIC_HELP_ARRIVAL`, `COMPLAINT_UPDATE`, `ANNOUNCEMENT`, `PARKING_UPDATE`,
-`EMERGENCY_ALERT`, `EMERGENCY_ALERT_UPDATE`, `GENERAL`.
+`EMERGENCY_ALERT`, `EMERGENCY_ALERT_UPDATE`, `KID_EXIT_UPDATE`, `GENERAL`.
 
 `EMERGENCY_ALERT` should be sent as a high-priority FCM message on a dedicated Android channel
 with an alarm sound. In the foreground the app opens the alert straight away instead of
@@ -362,8 +394,8 @@ Send a `notification` block (title / body) for the system tray plus a `data` blo
 }
 ```
 
-`referenceId` decides which screen opens (visitor, delivery, staff member, complaint or notice),
-using the signed-in role. `notificationId` is marked read when the notification is opened.
+`referenceId` decides which screen opens (visitor, delivery, staff member, complaint, notice,
+emergency alert or kid exit pass), using the signed-in role. `notificationId` is marked read when the notification is opened.
 
 ## Society context, vehicles and parking
 

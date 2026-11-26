@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../../mock/mock_emergency_alerts.dart';
+import '../../../../mock/mock_kid_passes.dart';
 import '../../../../mock/mock_parking_office.dart';
 import '../../../../mock/mock_providers.dart';
 import '../../../../mock/mock_simulator.dart';
@@ -49,12 +50,14 @@ class DemoToolsCard extends ConsumerWidget {
         (Icons.build_circle_outlined, 'Society office updates a complaint', 'Moves it to the next status', () => run('Complaint updated.', () => backend.simulateComplaintUpdate(flat))),
         (Icons.campaign_outlined, 'New society notice', 'Announcement notification', () => run('Notice published.', backend.simulateNotice)),
         (Icons.health_and_safety_outlined, 'Security resolves your alert', 'Closes your flat\'s active emergency alert', () => run('Security resolved your alert.', () => backend.simulateSecurityResolves(flat))),
+        (Icons.child_care_outlined, 'Security records your child at the gate', 'Exit on a pass valid now, or the return', () => run('Security updated the kid exit pass.', () => backend.simulateSecurityKidUpdate(user.resident?.flats ?? [flat]))),
         (Icons.local_parking_outlined, 'Society office reviews parking', 'Decides your pending vehicles and parking requests', () => run('Parking items reviewed by the society office.', () {
           backend.simulateParkingOfficeReview(user.currentSocietyId, user.resident?.flats ?? const []);
         })),
       ],
       if (gate != null) ...[
         (Icons.emergency_share_outlined, 'Resident raises an emergency', 'Opens the full-screen alert', () => run('Emergency alert received.', backend.simulateEmergencyAlert)),
+        (Icons.child_care_outlined, 'Parent creates a kid exit pass', 'A child may leave now (see Kid Exit)', () => run('New kid exit pass. See Kid Exit.', backend.simulateKidPass)),
         (Icons.thumb_up_alt_outlined, 'Resident approves a visitor', 'Oldest pending request at your gate', () => run('Resident approved a visitor.', () => backend.simulateResidentResponse(gate))),
         (Icons.thumb_down_alt_outlined, 'Resident rejects a visitor', 'Oldest pending request at your gate', () => run('Resident rejected a visitor.', () => backend.simulateResidentResponse(gate, approve: false))),
         (Icons.directions_car_outlined, 'Resident books visitor parking', 'Gives you a visitor car number to verify', () {

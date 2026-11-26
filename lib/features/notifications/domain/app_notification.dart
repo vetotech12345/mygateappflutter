@@ -23,6 +23,10 @@ enum NotificationType {
   /// Security acknowledged, responded to or resolved an alert, or the
   /// resident cancelled it (`EMERGENCY_ALERT_UPDATE`).
   emergencyAlertUpdate,
+
+  /// A child of the flat left or came back on a kid exit pass
+  /// (`KID_EXIT_UPDATE`).
+  kidExitUpdate,
   general,
 }
 

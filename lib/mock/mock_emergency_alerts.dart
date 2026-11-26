@@ -153,7 +153,7 @@ extension MockEmergencyAlerts on MockBackend {
 
     final delay = autoResponseDelay;
     if (simulateSecurity && delay != null) {
-      final responder = _dutyGuard();
+      final responder = dutyGuard();
       if (responder != null) {
         schedule(delay ~/ 2, () {
           if (alertById(alert.id).status == AlertStatus.raised) acknowledgeAlert(alert.id, guard: responder);
@@ -278,14 +278,14 @@ extension MockEmergencyAlerts on MockBackend {
   EmergencyAlert simulateSecurityResolves(FlatRef flat) {
     final alert = openAlertForFlat(flat);
     if (alert == null) throw const ConflictException('Your flat has no active alert. Raise one first.');
-    final guard = _dutyGuard();
+    final guard = dutyGuard();
     if (guard == null) throw const ConflictException('No security staff account is available.');
     return resolveAlert(alert.id, guard: guard, note: 'Checked on the family. Everything is under control.');
   }
 
   // ---------------------------------------------------------------- helpers
 
-  AppUser? _dutyGuard() {
+  AppUser? dutyGuard() {
     final guards = accounts.where((a) => a.user.role == UserRole.guard && a.user.isActive).map((a) => a.user).toList();
     return guards.where((g) => g.guard?.isOnDuty ?? false).firstOrNull ?? guards.firstOrNull;
   }

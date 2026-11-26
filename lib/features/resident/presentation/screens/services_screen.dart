@@ -56,7 +56,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
         _Service('Call Security', Icons.support_agent_rounded, tone: StatusTone.danger, keywords: 'guard phone intercom',
             onTap: _callSecurity),
         const _Service.soon('Gate Pass', Icons.inventory_2_outlined, keywords: 'material move out shifting'),
-        const _Service.soon('Kid Exit Pass', Icons.child_care_outlined, keywords: 'child children leave alone'),
+        _Service('Kid Exit Pass', Icons.child_care_outlined, tone: StatusTone.highlight, keywords: 'child children kids leave alone go out',
+            onTap: () => context.push(AppRoutes.residentKidPasses)),
         const _Service.soon('Service Visit', Icons.handyman_outlined, keywords: 'plumber electrician repair one-time help'),
       ], showRaiseAlert: true),
       _ServiceGroup('Household', [

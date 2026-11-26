@@ -21,6 +21,7 @@ import '../../../alerts/presentation/widgets/active_alerts_banner.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../../deliveries/presentation/widgets/delivery_card.dart';
+import '../../../kid_pass/presentation/widgets/kids_out_banner.dart';
 import '../../../notices/presentation/widgets/notice_card.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../../parking/presentation/resident/parking_home_card.dart';
@@ -213,6 +214,7 @@ class _DashboardBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ActiveAlertsBanner(role: UserRole.resident),
+        const KidsOutBanner(),
         if (waitingCount > 0) ...[
           SectionHeader(
             title: 'Waiting for you',
