@@ -91,7 +91,11 @@ class ApiClient {
   Future<Object?> _send(Future<Response<dynamic>> Function() request) async {
     try {
       final response = await request();
-      return response.data;
+      final data = response.data;
+      // 204 No Content (mark-read, logout, ...) arrives as an empty string with
+      // ResponseType.json; treat it as "no body" rather than malformed JSON.
+      if (response.statusCode == 204 || (data is String && data.trim().isEmpty)) return null;
+      return data;
     } on DioException catch (e) {
       throw mapDioException(e);
     } on AppException {

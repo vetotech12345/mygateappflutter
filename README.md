@@ -23,7 +23,8 @@ Requirements: Flutter 3.44+ (Dart 3.12+), Android SDK; Xcode for iOS.
 
 ```bash
 flutter pub get
-flutter run            # dev environment, mock data, no backend needed
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # live backend (Android emulator → host)
+flutter run --dart-define=USE_MOCK=true                         # mock data, no backend needed
 ```
 
 ### Demo accounts (mock mode only)
@@ -50,14 +51,17 @@ All settings are `--dart-define` values read in `lib/core/config/app_config.dart
 | Define | Default | Meaning |
 | --- | --- | --- |
 | `APP_ENV` | `dev` (debug) / `prod` (release) | `dev`, `staging` or `prod`. Unknown values fall back to `prod` |
-| `USE_MOCK` | `true` | Use the in-memory mock backend. **Always off when `APP_ENV=prod`** |
+| `USE_MOCK` | `false` | Use the in-memory mock backend instead of the server. **Always off when `APP_ENV=prod`** |
 | `API_BASE_URL` | `http://10.0.2.2:8080` | Spring Boot base URL (`10.0.2.2` = host machine from the Android emulator) |
 | `ENABLE_PUSH` | `false` | Initialise Firebase Cloud Messaging |
-| `PARKING_API` | `false` | The server implements the society profile, vehicle and parking APIs in [docs/PARKING_API_REQUIREMENTS.md](docs/PARKING_API_REQUIREMENTS.md). Without it, real-API builds hide parking; mock builds always simulate it |
+| `PARKING_API` | `true` | Use the server's society profile, vehicle and parking APIs (implemented and live-tested). Set `false` to hide parking in real-API builds; mock builds always simulate it |
 
 ```bash
-# Against a local Spring Boot server
-flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://10.0.2.2:8080
+# Against a local Spring Boot server (default). Emulator: 10.0.2.2; Chrome/desktop: localhost; real phone: your PC's LAN IP
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+
+# Offline with mock data
+flutter run --dart-define=USE_MOCK=true
 
 # Production build
 flutter build apk --release --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://api.example.com --dart-define=ENABLE_PUSH=true

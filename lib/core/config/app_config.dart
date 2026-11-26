@@ -6,8 +6,8 @@ enum AppEnvironment { dev, staging, prod }
 /// Runtime configuration resolved from `--dart-define` values.
 ///
 /// ```
-/// flutter run --dart-define=APP_ENV=dev --dart-define=USE_MOCK=true
-/// flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://10.0.2.2:8080
+/// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # live backend (default)
+/// flutter run --dart-define=USE_MOCK=true                         # in-memory mock data, no backend
 /// flutter build apk --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://api.example.com
 /// ```
 @immutable
@@ -28,10 +28,10 @@ class AppConfig {
 
   factory AppConfig.fromEnvironment() {
     const envName = String.fromEnvironment('APP_ENV');
-    const mockFlag = bool.fromEnvironment('USE_MOCK', defaultValue: true);
+    const mockFlag = bool.fromEnvironment('USE_MOCK');
     const baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
     const pushFlag = bool.fromEnvironment('ENABLE_PUSH');
-    const parkingFlag = bool.fromEnvironment('PARKING_API');
+    const parkingFlag = bool.fromEnvironment('PARKING_API', defaultValue: true);
     final environment = parseEnvironment(envName, isReleaseBuild: kReleaseMode);
     return AppConfig(
       environment: environment,

@@ -548,7 +548,7 @@ void main() {
       expect(closed.status, ParkingSessionStatus.completed);
       final receipt = await guard.parking.getPayment(payment.id);
       expect(receipt.receipt?.total, quote.total);
-    }, skip: skip);
+    }, skip: skip, timeout: const Timeout(Duration(minutes: 3)));  // waits 65 s on purpose
 
     test('resident sees parking notifications, payments and can save preferences', () async {
       final notifications = NotificationRemoteDataSource(resident.api);
