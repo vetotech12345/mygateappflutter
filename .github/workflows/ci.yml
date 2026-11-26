@@ -31,7 +31,8 @@ jobs:
 
   android:
     name: Release build (APK + App Bundle)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    # Skipped (not failed) until the repository variable API_BASE_URL is set, e.g. https://api.example.com
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && vars.API_BASE_URL != ''
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -45,8 +46,6 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Require API_BASE_URL
-        run: test -n "${{ vars.API_BASE_URL }}" || { echo "Set the repository variable API_BASE_URL, e.g. https://api.example.com"; exit 1; }
       - name: Release keystore (optional; debug-signed without it)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
