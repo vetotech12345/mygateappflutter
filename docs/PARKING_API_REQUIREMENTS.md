@@ -103,7 +103,7 @@ society, staff, service and emergency vehicles; overstay job; payment reconcilia
   ],
   "resident": { "society": { "id": "soc_greenwood", "name": "Greenwood Residency", "city": "Pune" },
                 "flats": [ { "id": "flat_A_1204", "tower": "A", "wing": null, "number": "1204", "label": "A-1204" } ],
-                "primaryFlatId": "flat_A_1204", "occupancy": "OWNER", "familyMembers": [] },
+                "primaryFlatId": "flat_A_1204", "occupancy": "OWNER" },
   "guard": null
 }
 ```

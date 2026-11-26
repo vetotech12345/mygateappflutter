@@ -10,10 +10,17 @@ import 'dart:async';
 
 import '../core/errors/app_exception.dart';
 import '../core/utils/json_reader.dart';
+import '../features/alerts/domain/emergency_alert.dart';
 import '../features/auth/domain/app_user.dart';
 import '../features/complaints/domain/complaint.dart';
 import '../features/deliveries/domain/delivery.dart';
 import '../features/domestic_help/domain/domestic_staff.dart';
+import '../features/family/domain/household_member.dart';
+import '../features/gate_pass/domain/gate_pass.dart';
+import '../features/kid_pass/domain/kid_exit_pass.dart';
+import '../features/events/domain/society_event.dart';
+import '../features/pets/domain/pet.dart';
+import '../features/polls/domain/poll.dart';
 import '../features/notices/domain/notice.dart';
 import '../features/notifications/domain/app_notification.dart';
 import '../features/society/domain/society.dart';
@@ -23,7 +30,14 @@ import '../shared/models/lookup_item.dart';
 import '../shared/models/society_refs.dart';
 import '../shared/models/timeline_event.dart';
 import '../shared/services/reference_data/reference_data.dart';
+import 'mock_emergency_alerts.dart';
+import 'mock_events.dart';
+import 'mock_family.dart';
+import 'mock_gate_passes.dart';
+import 'mock_kid_passes.dart';
 import 'mock_parking_seed.dart';
+import 'mock_pets.dart';
+import 'mock_polls.dart';
 import 'mock_parking_state.dart';
 import 'mock_seed.dart';
 import 'mock_society_seed.dart';
@@ -43,6 +57,13 @@ class MockBackend {
     seedMockData(this);
     seedSocietyData(this);
     seedParkingData(this);
+    seedEmergencyAlerts(this);
+    seedFamily(this);
+    seedKidPasses(this);
+    seedGatePasses(this);
+    seedPets(this);
+    seedPolls(this);
+    seedEvents(this);
   }
 
   /// Every demo account uses this OTP. Never valid outside mock mode.
@@ -67,6 +88,33 @@ class MockBackend {
   final attendance = <AttendanceRecord>[];
   final complaints = <Complaint>[];
   final notices = <Notice>[];
+  final emergencyAlerts = <EmergencyAlert>[];
+
+  /// Family members by flat id (registered residents are the accounts).
+  final familyMembers = <String, List<HouseholdMember>>{};
+  final kidPasses = <KidExitPass>[];
+  final gatePasses = <GatePass>[];
+
+  /// Pets by flat id.
+  final pets = <String, List<Pet>>{};
+
+  /// userId → whether the resident shares their number in the directory.
+  final directoryShowMobile = <String, bool>{};
+
+  /// Polls with the votes of residents who have no demo account.
+  final polls = <Poll>[];
+
+  /// pollId → userId → optionId for demo accounts.
+  final pollVotes = <String, Map<String, String>>{};
+
+  /// Events with the head count of residents who have no demo account.
+  final events = <SocietyEvent>[];
+
+  /// eventId → userId → people coming (including the resident).
+  final eventRsvps = <String, Map<String, int>>{};
+
+  /// App feedback sent from Help & Support.
+  final feedback = <({String userId, String message, DateTime at})>[];
   final noticeReads = <String, Set<String>>{};
   final notifications = <String, List<AppNotification>>{};
   final preferences = <String, NotificationPreferences>{};

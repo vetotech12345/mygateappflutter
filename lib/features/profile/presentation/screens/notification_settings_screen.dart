@@ -28,16 +28,22 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
   bool _requesting = false;
 
   static const _residentTypes = [
+    NotificationType.emergencyAlert,
     NotificationType.visitorApprovalRequest,
     NotificationType.visitorCheckedIn,
     NotificationType.deliveryArrival,
     NotificationType.domesticHelpArrival,
+    NotificationType.kidExitUpdate,
+    NotificationType.gatePassUpdate,
     NotificationType.complaintUpdate,
     NotificationType.announcement,
+    NotificationType.poll,
+    NotificationType.event,
     NotificationType.parkingUpdate,
   ];
 
   static const _guardTypes = [
+    NotificationType.emergencyAlert,
     NotificationType.visitorApproved,
     NotificationType.visitorRejected,
     NotificationType.deliveryArrival,
@@ -120,7 +126,9 @@ class _PreferenceTile extends ConsumerWidget {
     return SwitchListTile(
       secondary: Icon(type.icon),
       title: Text(type.settingsLabel),
-      subtitle: mandatory ? const Text('Always on — needed for gate approvals') : null,
+      subtitle: mandatory
+          ? Text(type == NotificationType.emergencyAlert ? 'Always on — needed for your safety' : 'Always on — needed for gate approvals')
+          : null,
       value: preferences.isEnabled(type),
       onChanged: mandatory
           ? null

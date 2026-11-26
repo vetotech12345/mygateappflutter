@@ -73,6 +73,7 @@ abstract final class VisitorDto {
         'status': query.status == null ? null : enumToWire(query.status!),
         'q': query.search,
         'from': query.from?.toUtc().toIso8601String(),
+        'type': query.typeCode,
         'page': query.page,
         'size': query.size,
       };

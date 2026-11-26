@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_router.dart';
@@ -12,6 +13,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/domain/app_user.dart';
 import '../application/notification_providers.dart';
 import '../application/notification_routing.dart';
+import '../domain/app_notification.dart';
 
 /// App-level push integration:
 /// * registers the device after sign-in,
@@ -74,6 +76,12 @@ class _PushNotificationHandlerState extends ConsumerState<PushNotificationHandle
     ref.read(liveRefreshProvider.notifier).bump();
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    if (message.type == NotificationType.emergencyAlert) {
+      // Emergencies take over the screen instead of waiting for a tap.
+      unawaited(HapticFeedback.heavyImpact());
+      _openMessage(message);
+      return;
+    }
     final messenger = widget.messengerKey.currentState;
     if (messenger == null) return;
     final theme = Theme.of(context);

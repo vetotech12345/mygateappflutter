@@ -82,8 +82,7 @@ The role in this response is the **only** role the app uses.
     "society": { "id": "soc_1", "name": "Greenwood Residency", "city": "Pune" },
     "flats": [ { "id": "flat_A_1204", "tower": "A", "number": "1204" } ],
     "primaryFlatId": "flat_A_1204",
-    "occupancy": "OWNER",
-    "familyMembers": [ { "id": "fm_1", "name": "Priya Mehta", "relation": "Spouse", "mobile": "9876543211" } ]
+    "occupancy": "OWNER"
   },
   "guard": null
 }
@@ -274,6 +273,208 @@ Status changes come from the admin panel; send `COMPLAINT_UPDATE` notifications.
 | GET | `/api/v1/notices/{id}` | |
 | POST | `/api/v1/notices/{id}/read` | Called when a notice is opened |
 
+## Family members
+
+Family members belong to a flat, not to a user, so every resident of the flat sees the same
+list. The list also contains the flat's registered residents (owners / tenants from the
+society office), flagged `registeredResident: true`; residents cannot change those. The app
+shows the entry whose `userId` is the caller as "You".
+
+```json
+{ "id": "fm_1", "name": "Priya Mehta", "relation": "SPOUSE", "mobile": "9876543211",
+  "minor": false, "appAccess": true, "userId": "u_7", "registeredResident": false }
+```
+
+Relations: `SPOUSE`, `SON`, `DAUGHTER`, `FATHER`, `MOTHER`, `BROTHER`, `SISTER`, `GRANDPARENT`,
+`IN_LAW`, `RELATIVE`, `OTHER`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/flats/{flatId}/family-members` | Plain array, registered residents first. 403 unless the caller is a resident of the flat |
+| POST | `/api/v1/flats/{flatId}/family-members` | `{ "name", "relation", "mobile"?, "minor", "appAccess" }` → the member. At most 10 family members per flat (409) |
+| PUT | `/api/v1/flats/{flatId}/family-members/{id}` | Same body. 403 for registered residents and for the caller's own record |
+| DELETE | `/api/v1/flats/{flatId}/family-members/{id}` | Also revokes app access. 403 for registered residents and the caller |
+
+Validation (`400` with `fieldErrors`): `name` 2–60 letters; `mobile` a valid Indian number,
+unique within the flat; `appAccess` needs a `mobile` (error on `mobile`) and an adult
+(error on `appAccess`); with `appAccess` the number must not belong to another account.
+
+`appAccess: true` creates a `RESIDENT` membership for that number on the flat: they sign in with
+OTP like any resident, get the flat's visitor approvals and SOS alerts, and can manage the
+family list. Turning it off or deleting the member removes the membership and ends their
+sessions. During an SOS, `notifiedFamily` lists every member (other than the person raising
+it) who has a mobile number or app access; those without app access should get an SMS/call.
+
+## Service visits
+
+No new endpoint: a service visit is a visitor invite (`POST /api/v1/visitors/invites`) with
+`"type": "SERVICE"` and a purpose such as `"Plumber · UrbanFix"`. The app lists them with the
+new `type` filter on `GET /api/v1/visitors?scope=&type=SERVICE`; please support `type` on that list
+(any visitor type code, ignored when absent).
+
+## Pets
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/flats/{flatId}/pets` | Plain array. 403 unless the caller is a resident of the flat |
+| POST | `/api/v1/flats/{flatId}/pets` | `{ "name", "species", "breed"?, "vaccinatedUntil"?, "notes"? }`. At most 6 per flat (409) |
+| PUT | `/api/v1/flats/{flatId}/pets/{id}` | Same body |
+| DELETE | `/api/v1/flats/{flatId}/pets/{id}` | |
+
+`{ "id": "pet_1", "name": "Bruno", "species": "DOG", "breed": "Labrador", "vaccinatedUntil": "2027-03-12", "notes": "Friendly, red collar" }`.
+Species: `DOG`, `CAT`, `BIRD`, `RABBIT`, `OTHER`. `vaccinatedUntil` is a date without a time
+(`yyyy-MM-dd`). Validation: `name` 1–30, `breed` ≤ 40, `notes` ≤ 200 characters,
+`vaccinatedUntil` within the next 3 years.
+
+## Directory
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/directory/contacts` | `[ { "id", "name", "role", "phone", "category" } ]`, categories `SECURITY`, `EMERGENCY`, `OFFICE`, `COMMITTEE`. Society-managed (gate phones, office, committee) plus national emergency numbers |
+| GET | `/api/v1/directory/residents?q=&page=&size=` | Page of `{ "userId", "name", "flat": {...}, "mobile" }` for the caller's society, by tower, flat number, name. `q` matches name or flat. **`mobile` must be `null` unless that resident opted in** |
+| GET / PUT | `/api/v1/directory/me` | `{ "showMobile": false }`. Off by default |
+
+Residents only (403 for guards).
+
+## Help and feedback
+
+FAQ content ships with the app. `POST /api/v1/feedback` `{ "message", "appVersion", "platform" }`
+(message 10–1000 characters) goes to the app team, not the society office.
+
+## Polls
+
+```json
+{ "id": "poll_1", "question": "...", "options": [ { "id": "o1", "text": "Yes", "votes": 18 } ],
+  "createdBy": { "id": "u_1", "name": "Meera Joshi" }, "createdAt": "...", "closesAt": "...",
+  "closedEarlyAt": null, "myOptionId": "o1" }
+```
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/polls?scope=OPEN\|CLOSED&page=&size=` | Open: closing soonest first. Closed: most recent first. `myOptionId` is the caller's vote |
+| GET | `/api/v1/polls/{id}` | |
+| POST | `/api/v1/polls` | `{ "question", "options": ["..."], "closesAt" }`: question 10–200 characters, 2–5 distinct options (≤ 80 each), closes 1 hour to 30 days ahead. Sends `POLL` to the society's residents |
+| POST | `/api/v1/polls/{id}/vote` | `{ "optionId" }`. One vote per resident, can be changed while open; 409 when closed |
+| POST | `/api/v1/polls/{id}/close` | Creator only (403), sets `closedEarlyAt` |
+
+Residents only. The app shows results after the caller votes or once the poll is closed.
+
+## Events
+
+```json
+{ "id": "evt_1", "title": "Diwali celebration", "description": "...", "category": "FESTIVAL",
+  "venue": "Clubhouse lawn", "startsAt": "...", "endsAt": "...",
+  "organizer": { "id": "u_1", "name": "Meera Joshi" }, "createdAt": "...",
+  "cancelled": false, "goingCount": 46, "myPeople": 2 }
+```
+
+Categories: `FESTIVAL`, `MEETING`, `SPORTS`, `KIDS`, `WORKSHOP`, `OTHER`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/v1/events?scope=UPCOMING\|PAST&page=&size=` | Upcoming (not ended) soonest first; past most recent first |
+| GET | `/api/v1/events/{id}` | `myPeople` is the caller's head count, `null` when not going |
+| POST | `/api/v1/events` | `{ "title", "description", "category", "venue", "startsAt", "endsAt" }`: title 5–80, venue 2–80, description ≤ 1000 characters; starts in the future (≤ 6 months), lasts ≤ 3 days. The organizer is marked as going (1). Sends `EVENT` to the society's residents |
+| PUT | `/api/v1/events/{id}/rsvp` | `{ "people": 0-10 }`, 0 withdraws. 409 when cancelled or over |
+| POST | `/api/v1/events/{id}/cancel` | Organizer only (403). Sends `EVENT` to everyone who RSVP'd |
+
+Residents only.
+
+## Gate passes
+
+A resident's permission to take items out of the society (shifting, repair, sale, donation).
+The person carrying the items shows a 6-digit code; security checks the items and lets them out
+once, or stops them with a reason.
+
+```json
+{ "id": "gp_1", "code": "482913", "flat": { ... }, "purpose": "SHIFTING",
+  "items": [ { "name": "Carton box", "quantity": 6 }, { "name": "Study table", "quantity": 1 } ],
+  "carrier": { "name": "Raju (Shree Packers)", "mobile": "9890011223" }, "vehicleNumber": "MH12 KT 4410",
+  "validFrom": "...", "validUntil": "...", "status": "ACTIVE",
+  "createdBy": { "name": "Sanjay Kulkarni", "mobile": "98..." }, "createdAt": "...",
+  "checkedAt": null, "checkedBy": null, "gate": null, "rejectionReason": null, "history": [ ... ] }
+```
+
+Purposes: `SHIFTING`, `REPAIR`, `SALE`, `DONATION`, `OTHER`. Statuses: `ACTIVE` → `EXITED` or
+`REJECTED` (one use only); `ACTIVE` can also become `CANCELLED` (resident) or `EXPIRED` (window
+ended unused, server job).
+
+| Method | Path | Role | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/gate-passes?scope=CURRENT\|PAST&page=&size=` | both | `CURRENT` = `ACTIVE`, valid-now first. Residents: their flats. Guards: the society |
+| GET | `/api/v1/gate-passes/{id}` | both | 403 for another flat's pass (resident) |
+| GET | `/api/v1/gate-passes/verify?code=` | guard | `VISITOR_ENTRY`. The most recent pass with that code in any status (so the guard sees why an old code fails); 404 if none |
+| POST | `/api/v1/gate-passes` | resident | `{ "flatId", "purpose", "items": [ { "name", "quantity" } ], "carrier": { "name", "mobile"? }, "vehicleNumber"?, "validFrom", "validUntil" }`. The server generates `code`, unique among `ACTIVE` passes |
+| POST | `/api/v1/gate-passes/{id}/cancel` | resident | Only `ACTIVE` |
+| POST | `/api/v1/gate-passes/{id}/allow-exit` | guard | Only `ACTIVE`, from 30 min before `validFrom` until `validUntil`; else 409 with a message the guard can act on |
+| POST | `/api/v1/gate-passes/{id}/reject` | guard | `{ "reason" }` (required, ≤ 200 chars). Only `ACTIVE` |
+
+Validation (`400` with `fieldErrors`): `items` 1–20 lines, names 2–60 characters, quantities
+1–99; `carrierName` 2–60 characters; `carrierMobile` a valid Indian number; `vehicleNumber` a
+valid plate; window at most 24 h, ending in the future, starting at most 7 days ahead.
+Allow-exit and reject send `GATE_PASS_UPDATE` to the flat's residents (reject includes the reason).
+
+## Kid exit passes
+
+A parent's permission for a child of the flat (a family member with `minor: true`) to leave the
+premises during a time window. Security records the exit and the return; both notify the flat.
+
+```json
+{ "id": "kxp_1", "flat": { ... }, "child": { "memberId": "fm_2", "name": "Kabir Mehta" },
+  "validFrom": "...", "validUntil": "...", "status": "EXITED",
+  "createdBy": { "name": "Aarav Mehta", "mobile": "9876543210" }, "createdAt": "...",
+  "companion": "Driver Ramu", "note": "Tuition",
+  "exitAt": "...", "exitGate": { "id": "gate_main", "name": "Main Gate" }, "exitRecordedBy": "Ramesh Yadav",
+  "returnAt": null, "returnRecordedBy": null, "history": [ ... ] }
+```
+
+Statuses: `ACTIVE` → `EXITED` → `RETURNED`; `ACTIVE` can become `CANCELLED` (parent) or
+`EXPIRED` (window ended unused, set by a server job). `companion: null` means the child goes alone.
+
+| Method | Path | Role | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/kid-exit-passes?scope=CURRENT\|PAST&page=&size=` | both | `CURRENT` = `ACTIVE` + `EXITED`. Residents: their flats. Guards: the society. Current sorted overdue, out, valid now, later |
+| GET | `/api/v1/kid-exit-passes/{id}` | both | 403 for another flat's pass (resident) |
+| POST | `/api/v1/kid-exit-passes` | resident | `{ "flatId", "childMemberId", "validFrom", "validUntil", "companion"?, "note"? }` |
+| POST | `/api/v1/kid-exit-passes/{id}/cancel` | resident | Only `ACTIVE` (409 once the child has left) |
+| POST | `/api/v1/kid-exit-passes/{id}/exit` | guard | `VISITOR_ENTRY` permission. Only `ACTIVE` and from 15 min before `validFrom` until `validUntil`, else 409 with a message the guard can act on |
+| POST | `/api/v1/kid-exit-passes/{id}/return` | guard | Only `EXITED` |
+
+Validation (`400` with `fieldErrors`): `child` must be a minor member of the flat; `validUntil`
+after `validFrom` and in the future, window at most 12 h; `validFrom` at most 7 days ahead;
+`companion` / `note` at most 80 characters. Overlapping current passes for the same child → 409.
+Exit and return send `KID_EXIT_UPDATE` to the flat's residents (with the gate, the time, the
+companion and the expected return time).
+
+## Emergency alerts (SOS)
+
+```json
+{ "id": "alr_1", "category": "MEDICAL", "status": "ACKNOWLEDGED", "flat": { ... },
+  "raisedBy": { "name": "Aarav Mehta", "mobile": "9876543210" }, "raisedAt": "...",
+  "note": "Mother feeling dizzy",
+  "acknowledgedBy": { "name": "Ramesh Yadav", "mobile": "9876500001" }, "acknowledgedAt": "...",
+  "closedAt": null, "closingNote": null,
+  "notifiedFamily": ["Priya Mehta", "Lata Mehta"], "history": [ ... ] }
+```
+
+Categories: `MEDICAL`, `FIRE`, `SECURITY`, `LIFT_STUCK`, `ANIMAL`, `OTHER`.
+Statuses: `RAISED` → `ACKNOWLEDGED` → `RESPONDING` → `RESOLVED`, or `CANCELLED` by the resident
+while open. `active=true` means `RAISED`, `ACKNOWLEDGED` or `RESPONDING`.
+
+| Method | Path | Role | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/emergency-alerts?active=&page=&size=` | both | Residents: their flats. Guards: the whole society. Newest first |
+| GET | `/api/v1/emergency-alerts/{id}` | both | 403 for another flat's alert (resident) |
+| POST | `/api/v1/emergency-alerts` | resident | `{ "category", "flatId", "note"? }` (note ≤ 200 chars), `Idempotency-Key` header. 409 if the flat already has an open alert. Sends `EMERGENCY_ALERT` to every guard of the society (all gates, on or off duty) and to the flat's other residents; family members with a phone number or app access are listed in `notifiedFamily` (see Family members) |
+| POST | `/api/v1/emergency-alerts/{id}/acknowledge` | guard | Only from `RAISED`, else 409 (another guard took it). Sets `acknowledgedBy` |
+| POST | `/api/v1/emergency-alerts/{id}/respond` | guard | "On the way". From `RAISED` it acknowledges first |
+| POST | `/api/v1/emergency-alerts/{id}/resolve` | guard | `{ "note"? }` |
+| POST | `/api/v1/emergency-alerts/{id}/cancel` | resident | `{ "reason"? }`. Tells guards to stand down |
+
+Every status change sends `EMERGENCY_ALERT_UPDATE` to the flat's residents (cancel: to guards).
+Neither type can be turned off in notification preferences. Without push the app polls
+`?active=true` every 10 s on the guard dashboard, and the open alert every 5 s.
+
 ## Notifications
 
 | Method | Path | Notes |
@@ -284,7 +485,12 @@ Status changes come from the admin panel; send `COMPLAINT_UPDATE` notifications.
 | POST | `/api/v1/notifications/read-all` | |
 
 Types: `VISITOR_APPROVAL_REQUEST`, `VISITOR_APPROVED`, `VISITOR_REJECTED`, `VISITOR_CHECKED_IN`,
-`DELIVERY_ARRIVAL`, `DOMESTIC_HELP_ARRIVAL`, `COMPLAINT_UPDATE`, `ANNOUNCEMENT`, `GENERAL`.
+`DELIVERY_ARRIVAL`, `DOMESTIC_HELP_ARRIVAL`, `COMPLAINT_UPDATE`, `ANNOUNCEMENT`, `PARKING_UPDATE`,
+`EMERGENCY_ALERT`, `EMERGENCY_ALERT_UPDATE`, `KID_EXIT_UPDATE`, `GATE_PASS_UPDATE`, `POLL`, `EVENT`, `GENERAL`.
+
+`EMERGENCY_ALERT` should be sent as a high-priority FCM message on a dedicated Android channel
+with an alarm sound. In the foreground the app opens the alert straight away instead of
+showing a banner.
 
 ### FCM payload
 
@@ -297,8 +503,8 @@ Send a `notification` block (title / body) for the system tray plus a `data` blo
 }
 ```
 
-`referenceId` decides which screen opens (visitor, delivery, staff member, complaint or notice),
-using the signed-in role. `notificationId` is marked read when the notification is opened.
+`referenceId` decides which screen opens (visitor, delivery, staff member, complaint, notice,
+emergency alert, kid exit pass, gate pass, poll or event), using the signed-in role. `notificationId` is marked read when the notification is opened.
 
 ## Society context, vehicles and parking
 

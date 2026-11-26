@@ -10,7 +10,7 @@ import '../domain/app_user.dart';
 ///   "id": "u_1", "name": "Aarav Mehta", "mobile": "9876543210", "email": null,
 ///   "role": "RESIDENT", "status": "ACTIVE", "profileComplete": true,
 ///   "resident": { "society": {...}, "flats": [...], "primaryFlatId": "f_1",
-///                 "occupancy": "OWNER", "familyMembers": [...] },
+///                 "occupancy": "OWNER" },
 ///   "guard": { "society": {...}, "gate": {...}, "shift": "...", "onDuty": true,
 ///              "permissions": ["VISITOR_ENTRY", "DELIVERY_ENTRY", "STAFF_ATTENDANCE"] }
 /// }
@@ -48,15 +48,6 @@ abstract final class AppUserDto {
       flats: flats,
       primaryFlat: flats.firstWhere((f) => f.id == primaryId, orElse: () => flats.first),
       occupancy: enumFromWire(OccupancyType.values, json.optString('occupancy'), OccupancyType.owner),
-      familyMembers: json
-          .objectList('familyMembers')
-          .map((m) => FamilyMember(
-                id: m.reqString('id'),
-                name: m.reqString('name'),
-                relation: m.optString('relation') ?? 'Family',
-                mobile: m.optString('mobile'),
-              ))
-          .toList(),
     );
   }
 
@@ -94,9 +85,6 @@ abstract final class AppUserDto {
           'flats': resident.flats.map((f) => f.toJson()).toList(),
           'primaryFlatId': resident.primaryFlat.id,
           'occupancy': enumToWire(resident.occupancy),
-          'familyMembers': resident.familyMembers
-              .map((m) => {'id': m.id, 'name': m.name, 'relation': m.relation, 'mobile': m.mobile})
-              .toList(),
         },
       if (guard != null)
         'guard': {

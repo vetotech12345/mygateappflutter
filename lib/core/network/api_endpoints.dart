@@ -61,6 +61,51 @@ abstract final class ApiEndpoints {
   static String notice(String id) => '$notices/$id';
   static String markNoticeRead(String id) => '$notices/$id/read';
 
+  // Family members of a flat (proposed, see docs/API_INTEGRATION.md)
+  static String familyMembers(String flatId) => '$_v1/flats/$flatId/family-members';
+  static String familyMember(String flatId, String memberId) => '${familyMembers(flatId)}/$memberId';
+
+  // Pets of a flat (proposed, see docs/API_INTEGRATION.md)
+  static String pets(String flatId) => '$_v1/flats/$flatId/pets';
+  static String pet(String flatId, String petId) => '${pets(flatId)}/$petId';
+
+  // Directory, help and community (proposed, see docs/API_INTEGRATION.md)
+  static const societyContacts = '$_v1/directory/contacts';
+  static const directoryResidents = '$_v1/directory/residents';
+  static const myDirectoryListing = '$_v1/directory/me';
+  static const feedback = '$_v1/feedback';
+  static const polls = '$_v1/polls';
+  static String poll(String id) => '$polls/$id';
+  static String pollVote(String id) => '$polls/$id/vote';
+  static String closePoll(String id) => '$polls/$id/close';
+  static const events = '$_v1/events';
+  static String event(String id) => '$events/$id';
+  static String eventRsvp(String id) => '$events/$id/rsvp';
+  static String cancelEvent(String id) => '$events/$id/cancel';
+
+  // Gate passes for items leaving a flat (proposed, see docs/API_INTEGRATION.md)
+  static const gatePasses = '$_v1/gate-passes';
+  static const verifyGatePass = '$_v1/gate-passes/verify';
+  static String gatePass(String id) => '$gatePasses/$id';
+  static String cancelGatePass(String id) => '$gatePasses/$id/cancel';
+  static String gatePassExit(String id) => '$gatePasses/$id/allow-exit';
+  static String rejectGatePass(String id) => '$gatePasses/$id/reject';
+
+  // Kid exit passes (proposed, see docs/API_INTEGRATION.md)
+  static const kidPasses = '$_v1/kid-exit-passes';
+  static String kidPass(String id) => '$kidPasses/$id';
+  static String cancelKidPass(String id) => '$kidPasses/$id/cancel';
+  static String kidPassExit(String id) => '$kidPasses/$id/exit';
+  static String kidPassReturn(String id) => '$kidPasses/$id/return';
+
+  // Emergency alerts (proposed, see docs/API_INTEGRATION.md)
+  static const emergencyAlerts = '$_v1/emergency-alerts';
+  static String emergencyAlert(String id) => '$emergencyAlerts/$id';
+  static String cancelEmergencyAlert(String id) => '$emergencyAlerts/$id/cancel';
+  static String acknowledgeEmergencyAlert(String id) => '$emergencyAlerts/$id/acknowledge';
+  static String respondEmergencyAlert(String id) => '$emergencyAlerts/$id/respond';
+  static String resolveEmergencyAlert(String id) => '$emergencyAlerts/$id/resolve';
+
   // Notifications
   static const notifications = '$_v1/notifications';
   static const notificationsUnreadCount = '$_v1/notifications/unread-count';

@@ -26,6 +26,7 @@ class VisitorQuery {
     this.search,
     this.status,
     this.from,
+    this.typeCode,
     this.page = 0,
     this.size = 20,
   });
@@ -34,6 +35,9 @@ class VisitorQuery {
   final String? search;
   final VisitorStatus? status;
   final DateTime? from;
+
+  /// Only visitors of this type (e.g. `SERVICE`), or all when `null`.
+  final String? typeCode;
   final int page;
   final int size;
 }
