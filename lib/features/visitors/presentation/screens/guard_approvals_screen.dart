@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -52,15 +53,15 @@ class _GuardApprovalsScreenState extends ConsumerState<GuardApprovalsScreen> {
       initialIndex: widget.initialTab == 'approved' ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Approvals'),
+          title: Text(context.l10n.approvalsTitle),
           actions: [
             IconButton(
-              tooltip: 'Verify invite code',
+              tooltip: context.l10n.verifyInviteCode,
               icon: const Icon(Icons.pin_outlined),
               onPressed: () => context.push(AppRoutes.guardVerifyPass),
             ),
           ],
-          bottom: const TabBar(tabs: [Tab(text: 'Waiting'), Tab(text: 'Ready for entry')]),
+          bottom: TabBar(tabs: [Tab(text: context.l10n.tabWaiting), Tab(text: context.l10n.tabReadyForEntry)]),
         ),
         body: const TabBarView(
           children: [
@@ -89,16 +90,16 @@ class _ApprovalList extends ConsumerWidget {
       onLoadMore: notifier.loadMore,
       onRefresh: notifier.refresh,
       empty: scope == VisitorScope.pending
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.hourglass_empty_rounded,
-              title: 'Nothing waiting',
-              message: 'Requests you send to residents appear here until they respond.',
+              title: context.l10n.approvalsNothingWaiting,
+              message: context.l10n.approvalsNothingWaitingMessage,
               tone: StatusTone.success,
             )
-          : const EmptyState(
+          : EmptyState(
               icon: Icons.how_to_reg_outlined,
-              title: 'No one cleared yet',
-              message: 'Approved and pre-invited visitors appear here, ready to mark entry.',
+              title: context.l10n.approvalsNoneCleared,
+              message: context.l10n.approvalsNoneClearedMessage,
             ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       itemBuilder: (context, visitor) => VisitorCard(

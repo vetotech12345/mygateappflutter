@@ -10,6 +10,8 @@ import '../storage/storage_providers.dart';
 import '../utils/json_reader.dart';
 import 'auth_interceptor.dart';
 import 'dio_error_mapper.dart';
+import 'network_status.dart';
+import 'offline_cache.dart';
 import 'session_events.dart';
 import 'society_context.dart';
 
@@ -132,6 +134,13 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(authInterceptor);
   // Read lazily so choosing another society never rebuilds the client.
   dio.interceptors.add(SocietyContextInterceptor(() => ref.read(societyContextProvider)));
+  // After the auth interceptor, so a 401 is refreshed first and only
+  // "could not reach the server" falls back to saved data.
+  dio.interceptors.add(OfflineCacheInterceptor(
+    cache: ref.watch(offlineCacheProvider),
+    onServedFromCache: (savedAt) => ref.read(networkStatusProvider.notifier).servedFromCache(savedAt),
+    onReachedServer: () => ref.read(networkStatusProvider.notifier).reachedServer(),
+  ));
   if (kDebugMode && !config.isProduction) {
     dio.interceptors.add(LogInterceptor(
       requestHeader: false,

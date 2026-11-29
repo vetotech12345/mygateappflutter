@@ -56,6 +56,13 @@ abstract final class AppRoutes {
   static const residentNewEvent = '/resident/events/new';
   static String residentEvent(String id) => '/resident/events/$id';
 
+  // Resident: amenity booking and maintenance bills
+  static const residentAmenities = '/resident/amenities';
+  static String residentAmenity(String id) => '/resident/amenities/$id';
+  static String residentAmenityBooking(String id) => '/resident/amenity-bookings/$id';
+  static const residentBills = '/resident/bills';
+  static String residentBill(String id) => '/resident/bills/$id';
+
   // Resident: gate passes
   static const residentGatePasses = '/resident/gate-passes';
   static const residentNewGatePass = '/resident/gate-passes/new';

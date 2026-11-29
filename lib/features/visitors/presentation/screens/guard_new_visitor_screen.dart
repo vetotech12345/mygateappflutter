@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -73,7 +74,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
             vehicleNumber: vehicle.isEmpty ? null : vehicle,
           ));
       if (!mounted) return;
-      context.showMessage('Request sent to ${flat.label}. Waiting for approval.');
+      context.showMessage(context.l10n.requestSentTo(flat.label));
       context.pushReplacement(AppRoutes.guardVisitor(visitor.id));
     } catch (error) {
       if (!mounted) return;
@@ -93,11 +94,11 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
     final guard = ref.watch(currentUserProvider)?.guard;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New visitor entry')),
+      appBar: AppBar(title: Text(context.l10n.newVisitorTitle)),
       body: FormScaffoldBody(
         bottom: AppButton(
           key: const ValueKey('submit-visitor'),
-          label: 'Send for approval',
+          label: context.l10n.sendForApproval,
           icon: Icons.send_rounded,
           size: AppButtonSize.large,
           isLoading: _submitting,
@@ -111,14 +112,14 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
               children: [
                 if (guard != null) ...[
                   InfoGroup(children: [
-                    InfoRow(icon: Icons.sensor_door_outlined, label: 'Gate', value: '${guard.gate.name} (your assigned gate)'),
+                    InfoRow(icon: Icons.sensor_door_outlined, label: context.l10n.gateLabel, value: context.l10n.yourAssignedGate(guard.gate.name)),
                   ]),
                   Gaps.lg,
                 ],
                 AppTextField(
                   fieldKey: const ValueKey('visitor-name'),
-                  label: 'Visitor name',
-                  hint: 'Full name',
+                  label: context.l10n.visitorName,
+                  hint: context.l10n.fullNameHint,
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
@@ -129,7 +130,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
                 Gaps.sm,
                 AppTextField(
                   fieldKey: const ValueKey('visitor-mobile'),
-                  label: 'Mobile number',
+                  label: context.l10n.mobileNumber,
                   hint: '10-digit mobile',
                   controller: _mobile,
                   prefixText: '${AppConstants.countryCode}  ',
@@ -143,7 +144,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
                   errorText: _fieldErrors['mobile'],
                 ),
                 Gaps.lg,
-                const FieldLabel('Visitor category'),
+                FieldLabel(context.l10n.visitorCategory),
                 ChoiceChipBar<String>(
                   wrap: true,
                   large: true,
@@ -157,7 +158,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
                 Gaps.xl,
                 FlatPickerField(value: _flat, onChanged: (flat) => setState(() => _flat = flat)),
                 Gaps.lg,
-                const FieldLabel('Purpose of visit'),
+                FieldLabel(context.l10n.purposeOfVisit),
                 ChoiceChipBar<String>(
                   wrap: true,
                   options: [for (final p in reference.visitPurposes) ChipOption(value: p, label: p)],
@@ -167,7 +168,7 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
                 Gaps.sm,
                 AppTextField(
                   fieldKey: const ValueKey('visitor-purpose'),
-                  hint: 'Or type the purpose',
+                  hint: context.l10n.orTypePurpose,
                   controller: _purpose,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: AppConstants.purposeMaxLength,
@@ -176,15 +177,15 @@ class _GuardNewVisitorScreenState extends ConsumerState<GuardNewVisitorScreen> {
                 ),
                 Gaps.sm,
                 PhotoPickerField(
-                  label: 'Visitor photo',
+                  label: context.l10n.visitorPhoto,
                   path: _photoPath,
                   allowGallery: false,
-                  helper: 'Take a photo of the visitor',
+                  helper: context.l10n.takeVisitorPhoto,
                   onChanged: (path) => setState(() => _photoPath = path),
                 ),
                 Gaps.lg,
                 AppTextField(
-                  label: 'Vehicle number (optional)',
+                  label: context.l10n.vehicleNumberOptional,
                   hint: 'e.g. MH12 AB 1234',
                   controller: _vehicle,
                   textCapitalization: TextCapitalization.characters,

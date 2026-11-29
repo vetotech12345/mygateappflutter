@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_emergency_name">इमरजेंसी अलर्ट (SOS)</string>
+    <string name="channel_emergency_description">जब कोई निवासी SOS भेजता है, तो अलार्म की तरह बजता है।</string>
+    <string name="channel_gate_name">गेट अपडेट</string>
+    <string name="channel_gate_description">विज़िटर मंज़ूरी, डिलीवरी, पास और नोटिस।</string>
+</resources>

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -53,7 +54,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
   }
 
   Future<void> _submit() async {
-    setState(() => _categoryError = _category == null ? 'Select a delivery type' : null);
+    setState(() => _categoryError = _category == null ? context.l10n.selectDeliveryType : null);
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid || _category == null || _flat == null) return;
     FocusScope.of(context).unfocus();
@@ -73,8 +74,8 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
       if (!mounted) return;
       context.showMessage(
         delivery.status == DeliveryStatus.pending
-            ? 'Sent to ${delivery.flat.label} for approval.'
-            : 'No approval needed. Mark entry when the agent goes in.',
+            ? context.l10n.deliverySentForApproval(delivery.flat.label)
+            : context.l10n.deliveryNoApproval,
       );
       context.pushReplacement(AppRoutes.guardDelivery(delivery.id));
     } catch (error) {
@@ -90,11 +91,11 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
     final selected = reference.deliveryCategories.where((c) => c.code == _category).firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Delivery entry')),
+      appBar: AppBar(title: Text(context.l10n.deliveryEntryTitle)),
       body: FormScaffoldBody(
         bottom: AppButton(
           key: const ValueKey('submit-delivery'),
-          label: 'Register delivery',
+          label: context.l10n.registerDelivery,
           icon: Icons.local_shipping_outlined,
           size: AppButtonSize.large,
           isLoading: _submitting,
@@ -106,7 +107,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const FieldLabel('Delivery type'),
+                FieldLabel(context.l10n.deliveryType),
                 ChoiceChipBar<String>(
                   wrap: true,
                   large: true,
@@ -129,7 +130,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                   _ApprovalHint(category: selected),
                 ],
                 Gaps.lg,
-                const FieldLabel('Company'),
+                FieldLabel(context.l10n.company),
                 ChoiceChipBar<String>(
                   wrap: true,
                   options: [for (final name in reference.deliveryCompanies) ChipOption(value: name, label: name)],
@@ -139,7 +140,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                 Gaps.sm,
                 AppTextField(
                   fieldKey: const ValueKey('delivery-company'),
-                  hint: 'Or type the company name',
+                  hint: context.l10n.orTypeCompany,
                   controller: _company,
                   textCapitalization: TextCapitalization.words,
                   validator: (v) => Validators.text(v, field: 'Company', max: AppConstants.nameMaxLength),
@@ -148,15 +149,15 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                 Gaps.md,
                 AppTextField(
                   fieldKey: const ValueKey('delivery-agent'),
-                  label: 'Agent name',
-                  hint: 'Delivery agent name',
+                  label: context.l10n.agentName,
+                  hint: context.l10n.agentNameHint,
                   controller: _agent,
                   textCapitalization: TextCapitalization.words,
                   validator: (v) => Validators.personName(v, field: 'Agent name'),
                 ),
                 Gaps.md,
                 AppTextField(
-                  label: 'Agent mobile (optional)',
+                  label: context.l10n.agentMobileOptional,
                   hint: '10-digit mobile',
                   controller: _mobile,
                   prefixText: '${AppConstants.countryCode}  ',
@@ -172,9 +173,9 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                 Gaps.lg,
                 Row(
                   children: [
-                    Expanded(child: Text('Packages', style: Theme.of(context).textTheme.titleSmall)),
+                    Expanded(child: Text(context.l10n.packages, style: Theme.of(context).textTheme.titleSmall)),
                     IconButton.outlined(
-                      tooltip: 'Fewer packages',
+                      tooltip: context.l10n.fewerPackages,
                       onPressed: _packages > 1 ? () => setState(() => _packages--) : null,
                       icon: const Icon(Icons.remove_rounded),
                     ),
@@ -183,7 +184,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                       child: Text('$_packages', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
                     ),
                     IconButton.outlined(
-                      tooltip: 'More packages',
+                      tooltip: context.l10n.morePackages,
                       onPressed: _packages < AppConstants.maxPackages ? () => setState(() => _packages++) : null,
                       icon: const Icon(Icons.add_rounded),
                     ),
@@ -191,7 +192,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                 ),
                 Gaps.lg,
                 AppTextField(
-                  label: 'Notes (optional)',
+                  label: context.l10n.notesOptional,
                   hint: 'e.g. Fragile, cash on delivery',
                   controller: _notes,
                   maxLines: 2,

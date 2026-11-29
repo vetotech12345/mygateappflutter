@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import '../errors/app_exception.dart';
 import '../pagination/paged_notifier.dart';
 import 'error_view.dart';
@@ -91,11 +92,11 @@ class _ListFooter extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              AppException.from(state.loadMoreError!).message,
+              AppException.from(state.loadMoreError!).localizedMessage(context.l10n),
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
-            TextButton(onPressed: onLoadMore, child: const Text('Load more')),
+            TextButton(onPressed: onLoadMore, child: Text(context.l10n.loadMore)),
           ],
         ),
       );

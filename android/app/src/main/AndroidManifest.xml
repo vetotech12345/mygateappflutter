@@ -35,6 +35,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Pushes without a channel id use "Gate updates". SOS pushes must carry
+             channel_id "emergency_alerts" (created in MainActivity) to ring like an alarm. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="gate_updates" />
     </application>
     <!-- Package visibility (Android 11+) for text processing, the dialer
          (call visitor / staff) and opening notice attachments. -->

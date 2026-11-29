@@ -1,0 +1,8 @@
+# flutter gen-l10n (runs on pub get / build because pubspec has `generate: true`).
+# English is the template; every key must also be in app_hi.arb.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+untranslated-messages-file: build/untranslated_messages.json

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/locale_controller.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/theme_mode_controller.dart';
@@ -14,6 +15,7 @@ import '../../../../core/widgets/dialogs.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/domain/app_user.dart';
 
@@ -46,7 +48,7 @@ class ProfileHeaderCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Edit profile',
+              tooltip: context.l10n.editProfile,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => context.push(AppRoutes.editProfile),
             ),
@@ -67,17 +69,19 @@ class SettingsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
+    final language = ref.watch(localeProvider)?.languageCode ?? _phoneLanguage;
     final help = helpRoute;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Settings'),
+        SectionHeader(title: l10n.settings),
         Card(
           child: Column(
             children: [
               ListTile(
                 leading: const Icon(Icons.notifications_outlined),
-                title: const Text('Notification preferences'),
+                title: Text(l10n.notificationPreferences),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push(AppRoutes.notificationSettings),
               ),
@@ -86,42 +90,83 @@ class SettingsSection extends ConsumerWidget {
                 ListTile(
                   key: const ValueKey('profile-help'),
                   leading: const Icon(Icons.help_outline_rounded),
-                  title: const Text('Help & Support'),
+                  title: Text(l10n.helpSupport),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(help),
                 ),
                 const Divider(),
               ],
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.palette_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: AppSpacing.lg),
-                        Text('Theme', style: Theme.of(context).textTheme.titleSmall),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    ChoiceChipBar<ThemeMode>(
-                      wrap: true,
-                      options: const [
-                        ChipOption(value: ThemeMode.system, label: 'System', icon: Icons.brightness_auto_outlined),
-                        ChipOption(value: ThemeMode.light, label: 'Light', icon: Icons.light_mode_outlined),
-                        ChipOption(value: ThemeMode.dark, label: 'Dark', icon: Icons.dark_mode_outlined),
-                      ],
-                      selected: mode,
-                      onSelected: (value) => ref.read(themeModeProvider.notifier).setMode(value),
-                    ),
-                  ],
-                ),
+              _SettingChoices<String>(
+                key: const ValueKey('language-setting'),
+                icon: Icons.translate_rounded,
+                title: l10n.language,
+                options: [
+                  ChipOption(value: _phoneLanguage, label: l10n.languagePhone, icon: Icons.phone_android_rounded),
+                  ChipOption(value: 'en', label: l10n.languageEnglish),
+                  ChipOption(value: 'hi', label: l10n.languageHindi),
+                ],
+                selected: language,
+                onSelected: (code) =>
+                    ref.read(localeProvider.notifier).setLocale(code == _phoneLanguage ? null : Locale(code)),
+              ),
+              const Divider(),
+              _SettingChoices<ThemeMode>(
+                icon: Icons.palette_outlined,
+                title: l10n.theme,
+                options: [
+                  ChipOption(value: ThemeMode.system, label: l10n.themeSystem, icon: Icons.brightness_auto_outlined),
+                  ChipOption(value: ThemeMode.light, label: l10n.themeLight, icon: Icons.light_mode_outlined),
+                  ChipOption(value: ThemeMode.dark, label: l10n.themeDark, icon: Icons.dark_mode_outlined),
+                ],
+                selected: mode,
+                onSelected: (value) => ref.read(themeModeProvider.notifier).setMode(value),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  static const _phoneLanguage = 'system';
+}
+
+/// A titled row of choice chips inside the settings card.
+class _SettingChoices<T> extends StatelessWidget {
+  const _SettingChoices({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<ChipOption<T>> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ChoiceChipBar<T>(wrap: true, options: options, selected: selected, onSelected: onSelected),
+        ],
+      ),
     );
   }
 }
@@ -143,15 +188,15 @@ class _LogoutButtonState extends ConsumerState<LogoutButton> {
       children: [
         AppButton.outlined(
           key: const ValueKey('logout'),
-          label: 'Log out',
+          label: context.l10n.logOut,
           icon: Icons.logout_rounded,
           isLoading: _busy,
           onPressed: () async {
             final confirmed = await showConfirmDialog(
               context,
-              title: 'Log out?',
-              message: 'You will stop receiving gate notifications on this device until you sign in again.',
-              confirmLabel: 'Log out',
+              title: context.l10n.logOutQuestion,
+              message: context.l10n.logOutMessage,
+              confirmLabel: context.l10n.logOut,
               destructive: true,
             );
             if (!confirmed) return;

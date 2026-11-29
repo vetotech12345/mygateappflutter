@@ -64,7 +64,8 @@ class VisitorCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              StatusChip(label: visitor.status.label, tone: visitor.status.tone, dense: true),
+              // Shrinks (ellipsis) instead of overflowing with large text.
+              Flexible(child: StatusChip(label: visitor.status.label, tone: visitor.status.tone, dense: true)),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

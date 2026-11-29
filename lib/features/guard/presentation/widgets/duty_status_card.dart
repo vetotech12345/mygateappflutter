@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/domain/app_user.dart';
 import '../../application/guard_providers.dart';
 
@@ -38,9 +39,9 @@ class DutyStatusCard extends ConsumerWidget {
                   runSpacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('Duty status', style: theme.textTheme.titleSmall),
+                    Text(context.l10n.dutyStatus, style: theme.textTheme.titleSmall),
                     StatusChip(
-                      label: onDuty ? 'On duty' : 'Off duty',
+                      label: onDuty ? context.l10n.onDuty : context.l10n.offDuty,
                       tone: onDuty ? StatusTone.success : StatusTone.warning,
                       dense: true,
                     ),
@@ -48,7 +49,7 @@ class DutyStatusCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  onDuty ? (guard.shiftLabel ?? 'Recording entries at ${guard.gate.name}') : 'Start your shift to record gate entries.',
+                  onDuty ? (guard.shiftLabel ?? context.l10n.dutyRecordingAt(guard.gate.name)) : context.l10n.dutyStartPrompt,
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -60,17 +61,20 @@ class DutyStatusCard extends ConsumerWidget {
               child: CircularProgressIndicator(strokeWidth: AppSizes.progressStroke),
             )
           else
-            Switch(
-              key: const ValueKey('duty-switch'),
-              value: onDuty,
-              onChanged: (value) async {
-                try {
-                  await ref.read(dutyControllerProvider.notifier).setOnDuty(value);
-                  if (context.mounted) context.showMessage(value ? 'Shift started. Stay alert!' : 'Shift ended.');
-                } catch (error) {
-                  if (context.mounted) context.showError(error);
-                }
-              },
+            Semantics(
+              label: context.l10n.dutySwitchLabel,
+              child: Switch(
+                key: const ValueKey('duty-switch'),
+                value: onDuty,
+                onChanged: (value) async {
+                  try {
+                    await ref.read(dutyControllerProvider.notifier).setOnDuty(value);
+                    if (context.mounted) context.showMessage(value ? context.l10n.shiftStarted : context.l10n.shiftEnded);
+                  } catch (error) {
+                    if (context.mounted) context.showError(error);
+                  }
+                },
+              ),
             ),
         ],
       ),

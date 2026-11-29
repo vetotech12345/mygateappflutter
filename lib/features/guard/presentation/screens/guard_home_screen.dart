@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/gradient_header.dart';
 import '../../../../core/widgets/layout.dart';
@@ -13,6 +12,7 @@ import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/stat_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/activity_tile.dart';
 import '../../../../shared/widgets/demo_mode_badge.dart';
 import '../../../alerts/presentation/widgets/active_alerts_banner.dart';
@@ -90,7 +90,7 @@ class _GuardHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(Formatters.greeting(), style: theme.textTheme.bodyMedium?.copyWith(color: semantic.onHeroMuted)),
+                      Text(_greeting(context.l10n), style: theme.textTheme.bodyMedium?.copyWith(color: semantic.onHeroMuted)),
                       Text(user.displayName, style: theme.textTheme.headlineSmall?.copyWith(color: semantic.onHero)),
                     ],
                   ),
@@ -101,7 +101,7 @@ class _GuardHeader extends StatelessWidget {
             Gaps.lg,
             Semantics(
               button: true,
-              label: '${guard.society.name}, society details',
+              label: context.l10n.societyDetailsLabel(guard.society.name),
               excludeSemantics: true,
               child: InkWell(
                 key: const ValueKey('guard-society-link'),
@@ -128,7 +128,7 @@ class _GuardHeader extends StatelessWidget {
               runSpacing: AppSpacing.sm,
               children: [
                 HeroPill(label: guard.gate.name, icon: Icons.sensor_door_outlined),
-                HeroPill(label: guard.isOnDuty ? 'On duty' : 'Off duty', icon: Icons.schedule_rounded),
+                HeroPill(label: guard.isOnDuty ? context.l10n.onDuty : context.l10n.offDuty, icon: Icons.schedule_rounded),
                 const DemoModeBadge(onGradient: true),
               ],
             ),
@@ -146,61 +146,69 @@ class _GuardDashboardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     String approvals(String tab) => Uri(path: AppRoutes.guardApprovals, queryParameters: {'tab': tab}).toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Today at the gate'),
+        SectionHeader(title: l10n.todayAtGate),
         StatGrid(minTileWidth: AppSizes.statTileMinWidthCompact, children: [
           StatTile(
             icon: Icons.people_alt_outlined,
             value: '${data.todayVisitorCount}',
-            label: "Today's visitors",
+            label: l10n.statTodayVisitors,
             onTap: () => context.go(AppRoutes.guardHistory),
           ),
           StatTile(
             icon: Icons.hourglass_top_rounded,
             value: '${data.pendingApprovalCount}',
-            label: 'Pending approvals',
+            label: l10n.statPendingApprovals,
             tone: StatusTone.warning,
             onTap: () => context.push(approvals('pending')),
           ),
           StatTile(
             icon: Icons.how_to_reg_outlined,
             value: '${data.approvedWaitingCount}',
-            label: 'Approved visitors',
+            label: l10n.statApprovedVisitors,
             tone: StatusTone.success,
             onTap: () => context.push(approvals('approved')),
           ),
           StatTile(
             icon: Icons.meeting_room_outlined,
             value: '${data.insideNowCount}',
-            label: 'Inside now',
+            label: l10n.statInsideNow,
             tone: StatusTone.primary,
             onTap: () => context.push(AppRoutes.guardVisitorsInside),
           ),
           StatTile(
             icon: Icons.local_shipping_outlined,
             value: '${data.deliveriesTodayCount}',
-            label: 'Delivery entries',
+            label: l10n.statDeliveryEntries,
             tone: StatusTone.info,
             onTap: () => context.go(AppRoutes.guardHistory),
           ),
           StatTile(
             icon: Icons.cleaning_services_outlined,
             value: '${data.staffInsideCount}',
-            label: 'Staff inside',
+            label: l10n.statStaffInside,
             tone: StatusTone.highlight,
             onTap: () => context.push(AppRoutes.guardStaff),
           ),
         ]),
         Gaps.xxl,
-        const SectionHeader(title: 'Quick actions'),
+        SectionHeader(title: l10n.quickActions),
         GuardActionGrid(data: data),
         Gaps.xxl,
-        SectionHeader(title: 'Recent activity', actionLabel: 'History', onAction: () => context.go(AppRoutes.guardHistory)),
+        SectionHeader(title: l10n.recentActivity, actionLabel: l10n.historyAction, onAction: () => context.go(AppRoutes.guardHistory)),
         ActivityCard(items: data.recentActivity, role: UserRole.guard),
       ],
     );
   }
+}
+
+String _greeting(AppLocalizations l10n, {DateTime? now}) {
+  final hour = (now ?? DateTime.now()).hour;
+  if (hour < 12) return l10n.greetingMorning;
+  if (hour < 17) return l10n.greetingAfternoon;
+  return l10n.greetingEvening;
 }

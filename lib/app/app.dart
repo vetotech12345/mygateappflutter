@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/widgets/network_status_banner.dart';
+import '../features/auth/application/offline_cache_sync.dart';
 import '../features/notifications/presentation/push_notification_handler.dart';
 import '../features/society/application/society_providers.dart';
+import '../l10n/l10n.dart';
+import 'locale_controller.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_controller.dart';
@@ -16,6 +20,7 @@ class SocietyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(societyContextSyncProvider);
+    ref.watch(offlineCacheSyncProvider);
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
@@ -24,11 +29,14 @@ class SocietyApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      locale: ref.watch(localeProvider),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       scaffoldMessengerKey: scaffoldMessengerKey,
       builder: (context, child) => PushNotificationHandler(
         messengerKey: scaffoldMessengerKey,
-        child: child ?? const SizedBox.shrink(),
+        child: NetworkStatusBanner(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

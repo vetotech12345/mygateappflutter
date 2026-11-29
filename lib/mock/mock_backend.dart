@@ -11,7 +11,9 @@ import 'dart:async';
 import '../core/errors/app_exception.dart';
 import '../core/utils/json_reader.dart';
 import '../features/alerts/domain/emergency_alert.dart';
+import '../features/amenities/domain/amenity.dart';
 import '../features/auth/domain/app_user.dart';
+import '../features/billing/domain/maintenance_bill.dart';
 import '../features/complaints/domain/complaint.dart';
 import '../features/deliveries/domain/delivery.dart';
 import '../features/domestic_help/domain/domestic_staff.dart';
@@ -30,6 +32,8 @@ import '../shared/models/lookup_item.dart';
 import '../shared/models/society_refs.dart';
 import '../shared/models/timeline_event.dart';
 import '../shared/services/reference_data/reference_data.dart';
+import 'mock_amenities.dart';
+import 'mock_billing.dart';
 import 'mock_emergency_alerts.dart';
 import 'mock_events.dart';
 import 'mock_family.dart';
@@ -64,6 +68,8 @@ class MockBackend {
     seedPets(this);
     seedPolls(this);
     seedEvents(this);
+    seedAmenities(this);
+    seedBills(this);
   }
 
   /// Every demo account uses this OTP. Never valid outside mock mode.
@@ -112,6 +118,16 @@ class MockBackend {
 
   /// eventId → userId → people coming (including the resident).
   final eventRsvps = <String, Map<String, int>>{};
+
+  /// Bookable society amenities and every flat's bookings.
+  final amenities = <Amenity>[];
+  final amenityBookings = <AmenityBooking>[];
+
+  /// `amenityId|start` of slots taken by residents without demo accounts.
+  final takenAmenitySlots = <String>{};
+
+  /// Monthly maintenance bills of every flat.
+  final maintenanceBills = <MaintenanceBill>[];
 
   /// App feedback sent from Help & Support.
   final feedback = <({String userId, String message, DateTime at})>[];

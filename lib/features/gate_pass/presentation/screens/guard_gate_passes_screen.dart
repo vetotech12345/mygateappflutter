@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -52,7 +53,7 @@ class _GuardGatePassesScreenState extends ConsumerState<GuardGatePassesScreen> {
   Future<void> _check([String? value]) async {
     final code = (value ?? _code.text).trim();
     if (code.length != 6) {
-      setState(() => _codeError = 'Enter the 6-digit gate pass code');
+      setState(() => _codeError = context.l10n.gatePassCodeError);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -98,7 +99,7 @@ class _GuardGatePassesScreenState extends ConsumerState<GuardGatePassesScreen> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Gate pass')),
+      appBar: AppBar(title: Text(context.l10n.gatePassTitle)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(currentGatePassesProvider.future),
         child: ContentContainer(
@@ -106,13 +107,13 @@ class _GuardGatePassesScreenState extends ConsumerState<GuardGatePassesScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screenPadding,
             children: [
-              Text('Ask the person carrying the items for the 6-digit code.', style: theme.textTheme.bodyLarge),
+              Text(context.l10n.gatePassInstructions, style: theme.textTheme.bodyLarge),
               Gaps.lg,
               CodeInput(
                 controller: _code,
                 autofocus: false,
                 hasError: _codeError != null,
-                semanticLabel: 'Gate pass code',
+                semanticLabel: context.l10n.gatePassCodeLabel,
                 onChanged: (_) {
                   if (_codeError != null) setState(() => _codeError = null);
                 },
@@ -128,7 +129,7 @@ class _GuardGatePassesScreenState extends ConsumerState<GuardGatePassesScreen> {
                   Gaps.md,
                   AppButton(
                     key: const ValueKey('check-gate-code'),
-                    label: 'Check code',
+                    label: context.l10n.checkCode,
                     icon: Icons.search_rounded,
                     isLoading: _checking,
                     onPressed: _check,
@@ -137,15 +138,15 @@ class _GuardGatePassesScreenState extends ConsumerState<GuardGatePassesScreen> {
               ),
               Gaps.xl,
               if (validNow.isEmpty && later.isEmpty)
-                const EmptyState(
+                EmptyState(
                   compact: true,
                   icon: Icons.inventory_2_outlined,
-                  title: 'No gate passes for today',
-                  message: 'No pass? Do not let furniture, appliances or boxes out. Call the flat.',
+                  title: context.l10n.noGatePassesToday,
+                  message: context.l10n.noGatePassWarning,
                 )
               else ...[
-                if (validNow.isNotEmpty) section('Valid now', validNow),
-                if (later.isNotEmpty) section('Later', later),
+                if (validNow.isNotEmpty) section(context.l10n.sectionValidNow, validNow),
+                if (later.isNotEmpty) section(context.l10n.sectionLater, later),
               ],
             ],
           ),

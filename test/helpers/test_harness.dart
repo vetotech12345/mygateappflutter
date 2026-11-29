@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:society_app/app/app.dart';
@@ -34,7 +35,7 @@ InMemoryTokenStorage storageSignedInAs(String userId) => InMemoryTokenStorage()
 Future<ProviderContainer> createTestContainer({
   TokenStorage? storage,
   bool onboardingSeen = true,
-  List<Object> extraOverrides = const [],
+  List<Override> extraOverrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({if (onboardingSeen) PreferenceKeys.onboardingSeen: true});
   final prefs = await SharedPreferences.getInstance();
@@ -44,6 +45,7 @@ Future<ProviderContainer> createTestContainer({
       appConfigProvider.overrideWithValue(testConfig),
       sharedPreferencesProvider.overrideWithValue(prefs),
       tokenStorageProvider.overrideWithValue(storage ?? InMemoryTokenStorage()),
+      ...extraOverrides,
     ],
   );
   addTearDown(container.dispose);
@@ -55,12 +57,13 @@ Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   TokenStorage? storage,
   bool onboardingSeen = true,
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
-  final container = await createTestContainer(storage: storage, onboardingSeen: onboardingSeen);
+  final container = await createTestContainer(storage: storage, onboardingSeen: onboardingSeen, extraOverrides: extraOverrides);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const SocietyApp()));
   await tester.pumpAndSettle();
   return container;

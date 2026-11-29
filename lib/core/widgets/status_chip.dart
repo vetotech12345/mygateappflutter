@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import 'status_tone.dart';
 
 /// Pill showing an item status (visitor, delivery, complaint...).
@@ -18,7 +19,7 @@ class StatusChip extends StatelessWidget {
     final textStyle = (dense ? Theme.of(context).textTheme.labelSmall : Theme.of(context).textTheme.labelMedium)
         ?.copyWith(color: colors.foreground);
     return Semantics(
-      label: 'Status: $label',
+      label: context.l10n.statusSemantics(label),
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(

@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/choice_chip_bar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/paged_list_view.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../deliveries/application/delivery_providers.dart';
 import '../../../deliveries/domain/delivery.dart';
 import '../../../deliveries/presentation/widgets/delivery_card.dart';
@@ -49,7 +50,7 @@ class _GuardHistoryScreenState extends ConsumerState<GuardHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Entry history')),
+      appBar: AppBar(title: Text(context.l10n.entryHistoryTitle)),
       body: Column(
         children: [
           Padding(
@@ -57,10 +58,10 @@ class _GuardHistoryScreenState extends ConsumerState<GuardHistoryScreen> {
             child: ChoiceChipBar<_HistoryKind>(
               large: true,
               padding: AppSpacing.screenHorizontal,
-              options: const [
-                ChipOption(value: _HistoryKind.visitors, label: 'Visitors', icon: Icons.people_outline_rounded),
-                ChipOption(value: _HistoryKind.deliveries, label: 'Deliveries', icon: Icons.local_shipping_outlined),
-                ChipOption(value: _HistoryKind.staff, label: 'Staff', icon: Icons.cleaning_services_outlined),
+              options: [
+                ChipOption(value: _HistoryKind.visitors, label: context.l10n.historyVisitors, icon: Icons.people_outline_rounded),
+                ChipOption(value: _HistoryKind.deliveries, label: context.l10n.historyDeliveries, icon: Icons.local_shipping_outlined),
+                ChipOption(value: _HistoryKind.staff, label: context.l10n.historyStaff, icon: Icons.cleaning_services_outlined),
               ],
               selected: _kind,
               onSelected: (value) => setState(() => _kind = value),
@@ -71,7 +72,7 @@ class _GuardHistoryScreenState extends ConsumerState<GuardHistoryScreen> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
               child: AppSearchField(
                 key: ValueKey(_kind),
-                hint: _kind == _HistoryKind.visitors ? 'Search name, mobile, flat or vehicle' : 'Search company, agent or flat',
+                hint: _kind == _HistoryKind.visitors ? context.l10n.searchVisitorsHint : context.l10n.searchDeliveriesHint,
                 onChanged: (value) => setState(() => _search = value),
               ),
             ),
@@ -79,10 +80,10 @@ class _GuardHistoryScreenState extends ConsumerState<GuardHistoryScreen> {
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: ChoiceChipBar<_Range>(
               padding: AppSpacing.screenHorizontal,
-              options: const [
-                ChipOption(value: _Range.today, label: 'Today'),
-                ChipOption(value: _Range.week, label: 'Last 7 days'),
-                ChipOption(value: _Range.all, label: 'All time'),
+              options: [
+                ChipOption(value: _Range.today, label: context.l10n.rangeToday),
+                ChipOption(value: _Range.week, label: context.l10n.rangeWeek),
+                ChipOption(value: _Range.all, label: context.l10n.rangeAll),
               ],
               selected: _range,
               onSelected: (value) => setState(() => _range = value),
@@ -116,7 +117,7 @@ class _VisitorHistory extends ConsumerWidget {
       value: value,
       onLoadMore: notifier.loadMore,
       onRefresh: notifier.refresh,
-      empty: const EmptyState(icon: Icons.people_outline_rounded, title: 'No visitor entries', message: 'Try a longer date range.'),
+      empty: EmptyState(icon: Icons.people_outline_rounded, title: context.l10n.noVisitorEntries, message: context.l10n.tryLongerRange),
       itemBuilder: (context, visitor) => VisitorCard(
         visitor: visitor,
         onTap: () => context.push(AppRoutes.guardVisitor(visitor.id)),
@@ -140,7 +141,7 @@ class _DeliveryHistory extends ConsumerWidget {
       value: value,
       onLoadMore: notifier.loadMore,
       onRefresh: notifier.refresh,
-      empty: const EmptyState(icon: Icons.local_shipping_outlined, title: 'No delivery entries', message: 'Try a longer date range.'),
+      empty: EmptyState(icon: Icons.local_shipping_outlined, title: context.l10n.noDeliveryEntries, message: context.l10n.tryLongerRange),
       itemBuilder: (context, delivery) => DeliveryCard(
         delivery: delivery,
         onTap: () => context.push(AppRoutes.guardDelivery(delivery.id)),
@@ -165,7 +166,7 @@ class _StaffHistory extends ConsumerWidget {
       onLoadMore: notifier.loadMore,
       onRefresh: notifier.refresh,
       separator: const Divider(),
-      empty: const EmptyState(icon: Icons.cleaning_services_outlined, title: 'No staff attendance', message: 'Try a longer date range.'),
+      empty: EmptyState(icon: Icons.cleaning_services_outlined, title: context.l10n.noStaffAttendance, message: context.l10n.tryLongerRange),
       itemBuilder: (context, record) => InkWell(
         onTap: () => context.push(AppRoutes.guardStaffMember(record.staffId)),
         child: AttendanceTile(record: record, showName: true),

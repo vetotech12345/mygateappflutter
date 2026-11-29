@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../errors/app_exception.dart';
 
 extension AppSnackbar on BuildContext {
@@ -18,5 +19,5 @@ extension AppSnackbar on BuildContext {
       );
   }
 
-  void showError(Object error) => showMessage(AppException.from(error).message);
+  void showError(Object error) => showMessage(AppException.from(error).localizedMessage(l10n));
 }

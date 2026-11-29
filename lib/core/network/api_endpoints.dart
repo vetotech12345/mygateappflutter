@@ -1,5 +1,8 @@
-/// Proposed REST contract with the Spring Boot backend. These paths are not
-/// confirmed yet; see docs/API_INTEGRATION.md.
+/// REST paths of the Spring Boot backend. Every path here is implemented on
+/// the backend (migrations up to V10) except amenity booking and maintenance
+/// billing, which are app-side contracts the backend has not built yet
+/// (see docs/AMENITY_BILLING_API.md). Request/response shapes are documented
+/// next to each DTO and in docs/API_INTEGRATION.md.
 abstract final class ApiEndpoints {
   static const _v1 = '/api/v1';
 
@@ -61,15 +64,15 @@ abstract final class ApiEndpoints {
   static String notice(String id) => '$notices/$id';
   static String markNoticeRead(String id) => '$notices/$id/read';
 
-  // Family members of a flat (proposed, see docs/API_INTEGRATION.md)
+  // Family members of a flat
   static String familyMembers(String flatId) => '$_v1/flats/$flatId/family-members';
   static String familyMember(String flatId, String memberId) => '${familyMembers(flatId)}/$memberId';
 
-  // Pets of a flat (proposed, see docs/API_INTEGRATION.md)
+  // Pets of a flat
   static String pets(String flatId) => '$_v1/flats/$flatId/pets';
   static String pet(String flatId, String petId) => '${pets(flatId)}/$petId';
 
-  // Directory, help and community (proposed, see docs/API_INTEGRATION.md)
+  // Directory, help and community
   static const societyContacts = '$_v1/directory/contacts';
   static const directoryResidents = '$_v1/directory/residents';
   static const myDirectoryListing = '$_v1/directory/me';
@@ -83,7 +86,7 @@ abstract final class ApiEndpoints {
   static String eventRsvp(String id) => '$events/$id/rsvp';
   static String cancelEvent(String id) => '$events/$id/cancel';
 
-  // Gate passes for items leaving a flat (proposed, see docs/API_INTEGRATION.md)
+  // Gate passes for items leaving a flat
   static const gatePasses = '$_v1/gate-passes';
   static const verifyGatePass = '$_v1/gate-passes/verify';
   static String gatePass(String id) => '$gatePasses/$id';
@@ -91,14 +94,14 @@ abstract final class ApiEndpoints {
   static String gatePassExit(String id) => '$gatePasses/$id/allow-exit';
   static String rejectGatePass(String id) => '$gatePasses/$id/reject';
 
-  // Kid exit passes (proposed, see docs/API_INTEGRATION.md)
+  // Kid exit passes
   static const kidPasses = '$_v1/kid-exit-passes';
   static String kidPass(String id) => '$kidPasses/$id';
   static String cancelKidPass(String id) => '$kidPasses/$id/cancel';
   static String kidPassExit(String id) => '$kidPasses/$id/exit';
   static String kidPassReturn(String id) => '$kidPasses/$id/return';
 
-  // Emergency alerts (proposed, see docs/API_INTEGRATION.md)
+  // Emergency alerts (SOS)
   static const emergencyAlerts = '$_v1/emergency-alerts';
   static String emergencyAlert(String id) => '$emergencyAlerts/$id';
   static String cancelEmergencyAlert(String id) => '$emergencyAlerts/$id/cancel';
@@ -106,23 +109,37 @@ abstract final class ApiEndpoints {
   static String respondEmergencyAlert(String id) => '$emergencyAlerts/$id/respond';
   static String resolveEmergencyAlert(String id) => '$emergencyAlerts/$id/resolve';
 
+  // Amenity booking (app-side contract, not on the backend yet; see
+  // docs/AMENITY_BILLING_API.md)
+  static const amenities = '$_v1/amenities';
+  static String amenity(String id) => '$amenities/$id';
+  static String amenitySlots(String id) => '$amenities/$id/slots';
+  static const amenityBookings = '$_v1/amenity-bookings';
+  static String amenityBooking(String id) => '$amenityBookings/$id';
+  static String cancelAmenityBooking(String id) => '$amenityBookings/$id/cancel';
+
+  // Maintenance bills (app-side contract, not on the backend yet; see
+  // docs/AMENITY_BILLING_API.md)
+  static const maintenanceBills = '$_v1/maintenance-bills';
+  static const maintenanceBillSummary = '$_v1/maintenance-bills/summary';
+  static String maintenanceBill(String id) => '$maintenanceBills/$id';
+
   // Notifications
   static const notifications = '$_v1/notifications';
   static const notificationsUnreadCount = '$_v1/notifications/unread-count';
   static const notificationsReadAll = '$_v1/notifications/read-all';
   static String markNotificationRead(String id) => '$notifications/$id/read';
 
-  // Society (see docs/PARKING_API_REQUIREMENTS.md). `flat` exists on the
-  // backend; `mySociety` is proposed.
+  // Society (see docs/PARKING_API_REQUIREMENTS.md)
   static String flat(String id) => '$_v1/flats/$id';
   static const mySociety = '$_v1/societies/my';
 
-  // Vehicles (proposed)
+  // Vehicles
   static const vehicles = '$_v1/vehicles';
   static String vehicle(String id) => '$vehicles/$id';
   static String submitVehicle(String id) => '$vehicles/$id/submit';
 
-  // Parking (proposed)
+  // Parking
   static const _parking = '$_v1/parking';
   static const parkingConfig = '$_parking/config';
   static const parkingSummary = '$_parking/summary';

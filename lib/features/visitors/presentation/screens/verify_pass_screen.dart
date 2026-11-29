@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -37,7 +38,7 @@ class _VerifyPassScreenState extends ConsumerState<VerifyPassScreen> {
   Future<void> _verify([String? value]) async {
     final code = value ?? _code.text;
     if (code.length != 6) {
-      setState(() => _error = 'Enter the 6-digit invite code');
+      setState(() => _error = context.l10n.verifyCodeError);
       return;
     }
     setState(() {
@@ -67,17 +68,17 @@ class _VerifyPassScreenState extends ConsumerState<VerifyPassScreen> {
   Widget build(BuildContext context) {
     final visitor = _visitor;
     return Scaffold(
-      appBar: AppBar(title: const Text('Verify invite code')),
+      appBar: AppBar(title: Text(context.l10n.verifyInviteCode)),
       body: FormScaffoldBody(
         bottom: visitor == null
-            ? AppButton(label: 'Verify code', size: AppButtonSize.large, isLoading: _checking, onPressed: _verify)
-            : AppButton.outlined(label: 'Verify another code', size: AppButtonSize.large, onPressed: _reset),
+            ? AppButton(label: context.l10n.verifyCodeButton, size: AppButtonSize.large, isLoading: _checking, onPressed: _verify)
+            : AppButton.outlined(label: context.l10n.verifyAnotherCode, size: AppButtonSize.large, onPressed: _reset),
         children: [
-          Text('Ask the visitor for the 6-digit code shared by the resident.', style: Theme.of(context).textTheme.bodyLarge),
+          Text(context.l10n.verifyCodeInstructions, style: Theme.of(context).textTheme.bodyLarge),
           Gaps.xl,
           CodeInput(
             controller: _code,
-            semanticLabel: 'Invite code',
+            semanticLabel: context.l10n.inviteCodeLabel,
             hasError: _error != null,
             enabled: !_checking,
             onCompleted: _verify,
@@ -92,11 +93,11 @@ class _VerifyPassScreenState extends ConsumerState<VerifyPassScreen> {
           ),
           Gaps.lg,
           if (_error != null)
-            InlineBanner(message: _error!, tone: StatusTone.danger, icon: Icons.error_outline_rounded, title: 'Not valid'),
+            InlineBanner(message: _error!, tone: StatusTone.danger, icon: Icons.error_outline_rounded, title: context.l10n.notValid),
           if (visitor != null) ...[
-            const InlineBanner(
-              title: 'Valid invite',
-              message: 'Pre-approved by the resident. Check the visitor matches, then mark entry.',
+            InlineBanner(
+              title: context.l10n.validInvite,
+              message: context.l10n.validInviteMessage,
               tone: StatusTone.success,
               icon: Icons.verified_rounded,
             ),

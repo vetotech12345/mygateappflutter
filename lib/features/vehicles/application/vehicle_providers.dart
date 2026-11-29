@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../core/errors/app_exception.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/pagination/paged_notifier.dart';
@@ -14,6 +13,7 @@ import '../data/vehicle_remote_data_source.dart';
 import '../data/vehicle_repository_impl.dart';
 import '../domain/vehicle.dart';
 
+
 final vehicleRepositoryProvider = Provider<VehicleRepository>((ref) {
   return selectParkingImplementation<VehicleRepository>(
     ref,
@@ -21,6 +21,7 @@ final vehicleRepositoryProvider = Provider<VehicleRepository>((ref) {
     live: () => VehicleRepositoryImpl(VehicleRemoteDataSource(ref.watch(apiClientProvider))),
     unavailable: const UnavailableVehicleRepository(),
   );
+  
 });
 
 class VehicleListNotifier extends PagedNotifier<Vehicle> {

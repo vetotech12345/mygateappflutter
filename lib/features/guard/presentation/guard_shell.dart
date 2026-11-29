@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/guard_providers.dart';
 
 /// Bottom navigation for guards: Home | New Entry | History | Profile.
@@ -23,11 +24,11 @@ class GuardShell extends ConsumerWidget {
           NavigationDestination(
             icon: Badge.count(count: pending, isLabelVisible: pending > 0, child: const Icon(Icons.home_outlined)),
             selectedIcon: Badge.count(count: pending, isLabelVisible: pending > 0, child: const Icon(Icons.home_rounded)),
-            label: 'Home',
+            label: context.l10n.navHome,
           ),
-          const NavigationDestination(icon: Icon(Icons.add_box_outlined), selectedIcon: Icon(Icons.add_box_rounded), label: 'New Entry'),
-          const NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'History'),
-          const NavigationDestination(icon: Icon(Icons.badge_outlined), selectedIcon: Icon(Icons.badge_rounded), label: 'Profile'),
+          NavigationDestination(icon: const Icon(Icons.add_box_outlined), selectedIcon: const Icon(Icons.add_box_rounded), label: context.l10n.navNewEntry),
+          NavigationDestination(icon: const Icon(Icons.receipt_long_outlined), selectedIcon: const Icon(Icons.receipt_long_rounded), label: context.l10n.navHistory),
+          NavigationDestination(icon: const Icon(Icons.badge_outlined), selectedIcon: const Icon(Icons.badge_rounded), label: context.l10n.navProfile),
         ],
       ),
     );

@@ -5,11 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../features/alerts/presentation/screens/alert_detail_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/alerts/presentation/screens/raise_alert_screen.dart';
+import '../../features/amenities/presentation/screens/amenities_screen.dart';
+import '../../features/amenities/presentation/screens/amenity_booking_screen.dart';
+import '../../features/amenities/presentation/screens/book_amenity_screen.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_providers.dart';
 import '../../features/auth/application/onboarding_controller.dart';
 import '../../features/auth/presentation/screens/auth_loading_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/billing/presentation/screens/bill_detail_screen.dart';
+import '../../features/billing/presentation/screens/bills_screen.dart';
 import '../../features/auth/presentation/screens/mobile_entry_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/otp_verification_screen.dart';
@@ -198,6 +203,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.residentEvents, builder: (_, _) => const EventsScreen()),
       GoRoute(path: AppRoutes.residentNewEvent, builder: (_, _) => const NewEventScreen()),
       GoRoute(path: '/resident/events/:id', builder: (_, state) => EventDetailScreen(eventId: state.pathParameters['id']!)),
+      GoRoute(
+        path: AppRoutes.residentAmenities,
+        builder: (_, state) => AmenitiesScreen(initialTab: state.uri.queryParameters['tab']),
+      ),
+      GoRoute(path: '/resident/amenities/:id', builder: (_, state) => BookAmenityScreen(amenityId: state.pathParameters['id']!)),
+      GoRoute(
+        path: '/resident/amenity-bookings/:id',
+        builder: (_, state) => AmenityBookingScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.residentBills, builder: (_, _) => const BillsScreen()),
+      GoRoute(path: '/resident/bills/:id', builder: (_, state) => BillDetailScreen(billId: state.pathParameters['id']!)),
 
       // -------------------------------------------- resident: gate passes
       GoRoute(path: AppRoutes.residentGatePasses, builder: (_, _) => const GatePassesScreen()),

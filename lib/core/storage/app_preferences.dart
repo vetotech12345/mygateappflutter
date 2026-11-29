@@ -19,6 +19,12 @@ class AppPreferences {
 
   Future<void> setThemeMode(ThemeMode mode) => _prefs.setString(PreferenceKeys.themeMode, mode.name);
 
+  /// `en` or `hi`; `null` follows the phone's language.
+  String? get languageCode => _prefs.getString(PreferenceKeys.languageCode);
+
+  Future<void> setLanguageCode(String? code) =>
+      code == null ? _prefs.remove(PreferenceKeys.languageCode) : _prefs.setString(PreferenceKeys.languageCode, code);
+
   String? get lastMobile => _prefs.getString(PreferenceKeys.lastMobile);
   Future<void> setLastMobile(String mobile) => _prefs.setString(PreferenceKeys.lastMobile, mobile);
 

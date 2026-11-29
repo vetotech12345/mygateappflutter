@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels, shown in the phone's notification settings. -->
+    <string name="channel_emergency_name">Emergency alerts (SOS)</string>
+    <string name="channel_emergency_description">Rings like an alarm when a resident raises an SOS.</string>
+    <string name="channel_gate_name">Gate updates</string>
+    <string name="channel_gate_description">Visitor approvals, deliveries, passes and notices.</string>
+</resources>

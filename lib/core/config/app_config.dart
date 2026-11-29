@@ -8,6 +8,7 @@ enum AppEnvironment { dev, staging, prod }
 /// ```
 /// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # live backend (default)
 /// flutter run --dart-define=USE_MOCK=true                         # in-memory mock data, no backend
+/// flutter run --dart-define=AMENITY_API=true --dart-define=BILLING_API=true  # once the server has them
 /// flutter build apk --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://api.example.com
 /// ```
 @immutable
@@ -18,6 +19,8 @@ class AppConfig {
     required this.useMockData,
     required this.enablePushNotifications,
     this.parkingApiEnabled = false,
+    this.amenityApiEnabled = false,
+    this.billingApiEnabled = false,
     this.connectTimeout = const Duration(seconds: 15),
     this.receiveTimeout = const Duration(seconds: 20),
     this.mockLatency = const Duration(milliseconds: 450),
@@ -32,6 +35,8 @@ class AppConfig {
     const baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
     const pushFlag = bool.fromEnvironment('ENABLE_PUSH');
     const parkingFlag = bool.fromEnvironment('PARKING_API', defaultValue: true);
+    const amenityFlag = bool.fromEnvironment('AMENITY_API');
+    const billingFlag = bool.fromEnvironment('BILLING_API');
     final environment = parseEnvironment(envName, isReleaseBuild: kReleaseMode);
     return AppConfig(
       environment: environment,
@@ -39,6 +44,8 @@ class AppConfig {
       useMockData: resolveUseMock(requested: mockFlag, environment: environment),
       enablePushNotifications: pushFlag,
       parkingApiEnabled: parkingFlag,
+      amenityApiEnabled: amenityFlag,
+      billingApiEnabled: billingFlag,
     );
   }
 
@@ -77,6 +84,14 @@ class AppConfig {
   /// implements the parking APIs.
   bool get parkingAvailable => useMockData || parkingApiEnabled;
 
+  /// The server implements amenity booking (`--dart-define=AMENITY_API=true`,
+  /// see docs/AMENITY_BILLING_API.md). Ignored in mock mode.
+  final bool amenityApiEnabled;
+
+  /// The server implements maintenance bills (`--dart-define=BILLING_API=true`).
+  /// Ignored in mock mode.
+  final bool billingApiEnabled;
+
   final Duration connectTimeout;
   final Duration receiveTimeout;
 
@@ -100,6 +115,8 @@ class AppConfig {
     bool? useMockData,
     bool? enablePushNotifications,
     bool? parkingApiEnabled,
+    bool? amenityApiEnabled,
+    bool? billingApiEnabled,
     Duration? mockLatency,
     Duration? mockAutoResponseDelay,
     bool clearMockAutoResponse = false,
@@ -113,6 +130,8 @@ class AppConfig {
       useMockData: resolveUseMock(requested: useMockData ?? this.useMockData, environment: env),
       enablePushNotifications: enablePushNotifications ?? this.enablePushNotifications,
       parkingApiEnabled: parkingApiEnabled ?? this.parkingApiEnabled,
+      amenityApiEnabled: amenityApiEnabled ?? this.amenityApiEnabled,
+      billingApiEnabled: billingApiEnabled ?? this.billingApiEnabled,
       connectTimeout: connectTimeout,
       receiveTimeout: receiveTimeout,
       mockLatency: mockLatency ?? this.mockLatency,

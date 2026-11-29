@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -26,7 +27,7 @@ class AlertsScreen extends ConsumerWidget {
     final notifier = ref.read(alertListProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Emergency alerts')),
+      appBar: AppBar(title: Text(context.l10n.emergencyAlertsTitle)),
       floatingActionButton: isGuard
           ? null
           : FloatingActionButton.extended(
@@ -35,7 +36,7 @@ class AlertsScreen extends ConsumerWidget {
               foregroundColor: Theme.of(context).colorScheme.onError,
               onPressed: () => context.push(AppRoutes.residentNewAlert),
               icon: const Icon(Icons.emergency_share_rounded),
-              label: const Text('Raise alert'),
+              label: Text(context.l10n.raiseAlert),
             ),
       body: PagedListView<EmergencyAlert>(
         value: value,
@@ -45,10 +46,10 @@ class AlertsScreen extends ConsumerWidget {
         empty: EmptyState(
           icon: Icons.health_and_safety_outlined,
           tone: StatusTone.success,
-          title: 'No emergency alerts',
+          title: context.l10n.noEmergencyAlerts,
           message: isGuard
-              ? 'Alerts raised by residents appear here and on your home screen.'
-              : 'In an emergency, raise an alert to reach security at every gate instantly.',
+              ? context.l10n.alertsEmptyGuard
+              : context.l10n.alertsEmptyResident,
         ),
         itemBuilder: (context, alert) => AlertCard(
           alert: alert,

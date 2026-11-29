@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_search_field.dart';
@@ -36,31 +37,31 @@ class _GuardStaffScreenState extends ConsumerState<GuardStaffScreen> {
     final canRecord = ref.watch(currentUserProvider)?.guard?.can(GuardPermission.staffAttendance) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Domestic help')),
+      appBar: AppBar(title: Text(context.l10n.domesticHelpTitle)),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
             child: AppSearchField(
-              hint: 'Search name, flat, mobile or pass no.',
+              hint: context.l10n.searchStaffHint,
               onChanged: (value) => setState(() => _search = value),
             ),
           ),
           ChoiceChipBar<StaffPresence>(
             padding: AppSpacing.screenHorizontal,
-            options: const [
-              ChipOption(value: StaffPresence.all, label: 'All staff'),
-              ChipOption(value: StaffPresence.inside, label: 'Inside'),
-              ChipOption(value: StaffPresence.outside, label: 'Outside'),
+            options: [
+              ChipOption(value: StaffPresence.all, label: context.l10n.staffAll),
+              ChipOption(value: StaffPresence.inside, label: context.l10n.staffInside),
+              ChipOption(value: StaffPresence.outside, label: context.l10n.staffOutside),
             ],
             selected: _presence,
             onSelected: (value) => setState(() => _presence = value),
           ),
           if (!canRecord)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
               child: InlineBanner(
-                message: 'You can view staff, but recording their attendance needs permission from your supervisor.',
+                message: context.l10n.staffNoPermission,
                 tone: StatusTone.warning,
                 icon: Icons.lock_outline_rounded,
               ),
@@ -72,8 +73,8 @@ class _GuardStaffScreenState extends ConsumerState<GuardStaffScreen> {
               onRefresh: notifier.refresh,
               empty: EmptyState(
                 icon: Icons.person_search_outlined,
-                title: _search.isEmpty ? 'No staff found' : 'No staff match "$_search"',
-                message: 'Only staff registered by the society office can be checked in.',
+                title: _search.isEmpty ? context.l10n.noStaffFound : context.l10n.noStaffMatch(_search),
+                message: context.l10n.staffRegisteredOnly,
               ),
               itemBuilder: (context, staff) => StaffCard(
                 staff: staff,

@@ -1,7 +1,10 @@
-# API integration guide (proposed contract)
+# API integration guide
 
-This is the REST contract the Flutter app is built against. **None of these endpoints
-are confirmed** — they are a proposal for the Spring Boot team. When the real API
+This is the REST contract the Flutter app is built against. As of 2026-11-29 every
+endpoint in this guide is implemented by the Spring Boot backend (`master` branch,
+migrations up to V10) and checked by the live contract tests in `test/live`.
+Amenity booking and maintenance billing are not built on the backend yet; their
+app-side contract is in `docs/AMENITY_BILLING_API.md`. When the real API
 differs, change the matching `*_dto.dart` / `*_remote_data_source.dart` file in
 `lib/features/<feature>/data/`; screens and providers do not need to change.
 
@@ -513,3 +516,17 @@ Documented separately in [PARKING_API_REQUIREMENTS.md](PARKING_API_REQUIREMENTS.
 society, and reads `GET /flats/{id}` (all three already exist on the backend). Vehicle and parking endpoints are
 proposed there and only called with `--dart-define=PARKING_API=true`. Push type `PARKING_UPDATE` opens the parking
 home of the signed-in role.
+
+## Android notification channels (push)
+
+The app creates two channels on start (`android/app/src/main/kotlin/.../MainActivity.kt`):
+
+| Channel id | Used for | Behaviour |
+| --- | --- | --- |
+| `emergency_alerts` | `EMERGENCY_ALERT` pushes | Alarm sound, long vibration, shown on the lock screen |
+| `gate_updates` | everything else (manifest default) | Default sound, heads-up |
+
+For an SOS to ring the guard's phone like an alarm, the backend must send
+`android.notification.channel_id = "emergency_alerts"` (and `priority = HIGH`, which it
+already does) on `EMERGENCY_ALERT` pushes. Without the channel id the push still arrives,
+on `gate_updates`.

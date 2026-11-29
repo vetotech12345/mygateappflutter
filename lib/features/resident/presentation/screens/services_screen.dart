@@ -11,6 +11,8 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/layout.dart';
 import '../../../../core/widgets/quick_action_tile.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../amenities/application/amenity_providers.dart';
+import '../../../billing/application/bill_providers.dart';
 import '../../../parking/application/parking_providers.dart';
 import '../../../society/application/society_providers.dart';
 
@@ -37,6 +39,8 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
   List<_ServiceGroup> _groups(BuildContext context) {
     String visitorsTab(String tab) => Uri(path: AppRoutes.residentVisitors, queryParameters: {'tab': tab}).toString();
     final parking = ref.watch(parkingAvailableProvider);
+    final amenities = ref.watch(amenitiesAvailableProvider);
+    final bills = ref.watch(billsAvailableProvider);
 
     return [
       _ServiceGroup('Visitors & security', [
@@ -67,6 +71,9 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
               onTap: () => context.push(AppRoutes.residentVehicles)),
         _Service('My Family', Icons.family_restroom_rounded, tone: StatusTone.info, keywords: 'members household spouse parents kids children',
             onTap: () => context.push(AppRoutes.residentFamily)),
+        if (bills)
+          _Service('Maintenance Bills', Icons.receipt_long_rounded, tone: StatusTone.warning, keywords: 'bill dues pay payment society charges invoice',
+              onTap: () => context.push(AppRoutes.residentBills)),
         _Service('My Pets', Icons.pets_outlined, tone: StatusTone.highlight, keywords: 'dog cat animal vaccination',
             onTap: () => context.push(AppRoutes.residentPets)),
       ]),
@@ -92,6 +99,9 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             onTap: () => context.push(AppRoutes.residentComplaints)),
         _Service('Society Info', Icons.apartment_rounded, keywords: 'address office contact towers',
             onTap: () => context.push(AppRoutes.residentSociety)),
+        if (amenities)
+          _Service('Amenities', Icons.event_available_outlined, tone: StatusTone.success, keywords: 'book clubhouse pool gym court hall facility slot',
+              onTap: () => context.push(AppRoutes.residentAmenities)),
         _Service('Polls', Icons.poll_outlined, keywords: 'vote survey opinion',
             onTap: () => context.push(AppRoutes.residentPolls)),
         _Service('Events', Icons.event_outlined, tone: StatusTone.highlight, keywords: 'festival meeting celebration rsvp',

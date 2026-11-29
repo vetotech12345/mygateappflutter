@@ -201,8 +201,13 @@ class AlertProgress extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (i <= reached && detail(_steps[i].$1) != null)
-                    Text(detail(_steps[i].$1)!, style: theme.textTheme.bodySmall),
+                  if (i <= reached && detail(_steps[i].$1) != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    // A long guard name wraps instead of overflowing on small phones.
+                    Flexible(
+                      child: Text(detail(_steps[i].$1)!, style: theme.textTheme.bodySmall, textAlign: TextAlign.end),
+                    ),
+                  ],
                 ],
               ),
             ),

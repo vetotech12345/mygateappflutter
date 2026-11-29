@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -80,7 +81,7 @@ class _GuardKidPassesScreenState extends ConsumerState<GuardKidPassesScreen> {
     final now = DateTime.now();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kid exit')),
+      appBar: AppBar(title: Text(context.l10n.kidExitTitle)),
       body: AsyncValueView<List<KidExitPass>>(
         value: value,
         onRetry: () => ref.invalidate(currentKidPassesProvider),
@@ -116,42 +117,41 @@ class _GuardKidPassesScreenState extends ConsumerState<GuardKidPassesScreen> {
                 padding: AppSpacing.screenPadding,
                 children: [
                   AppSearchField(
-                    hint: 'Search child or flat',
+                    hint: context.l10n.searchChildHint,
                     debounce: Duration.zero,
                     onChanged: (query) => setState(() => _query = query),
                   ),
                   Gaps.md,
-                  const InlineBanner(
+                  InlineBanner(
                     tone: StatusTone.neutral,
                     icon: Icons.child_care_outlined,
-                    message: 'Let a child leave only on a pass that is valid now. '
-                        'No pass? Keep them at the gate and call the flat.',
+                    message: context.l10n.kidPassRule,
                   ),
                   Gaps.xl,
                   if (out.isEmpty && ready.isEmpty && later.isEmpty)
                     EmptyState(
                       compact: true,
                       icon: Icons.child_care_outlined,
-                      title: _query.trim().isEmpty ? 'No kid passes right now' : 'No passes match "${_query.trim()}"',
-                      message: 'Passes created by parents appear here.',
+                      title: _query.trim().isEmpty ? context.l10n.noKidPasses : context.l10n.noKidPassesMatch(_query.trim()),
+                      message: context.l10n.kidPassesFromParents,
                     ),
                   if (out.isNotEmpty)
-                    section('Out now', out, action: (pass) => AppButton.tonal(
+                    section(context.l10n.sectionOutNow, out, action: (pass) => AppButton.tonal(
                           key: ValueKey('kid-return-${pass.id}'),
-                          label: 'Mark return',
+                          label: context.l10n.markReturn,
                           icon: Icons.login_rounded,
                           isLoading: _busy.contains(pass.id),
                           onPressed: () => _record(pass, exit: false),
                         )),
                   if (ready.isNotEmpty)
-                    section('Can leave now', ready, action: (pass) => AppButton(
+                    section(context.l10n.sectionCanLeaveNow, ready, action: (pass) => AppButton(
                           key: ValueKey('kid-exit-${pass.id}'),
-                          label: 'Mark exit',
+                          label: context.l10n.markExit,
                           icon: Icons.logout_rounded,
                           isLoading: _busy.contains(pass.id),
                           onPressed: () => _record(pass, exit: true),
                         )),
-                  if (later.isNotEmpty) section('Later', later),
+                  if (later.isNotEmpty) section(context.l10n.sectionLater, later),
                 ],
               ),
             ),

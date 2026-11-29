@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_spacing.dart';
+import '../../l10n/l10n.dart';
 import 'app_button.dart';
 import 'app_text_field.dart';
 
@@ -10,7 +11,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final result = await showDialog<bool>(
@@ -23,7 +24,7 @@ Future<bool> showConfirmDialog(
         Row(
           children: [
             Expanded(
-              child: AppButton.outlined(label: cancelLabel, onPressed: () => Navigator.of(context).pop(false)),
+              child: AppButton.outlined(label: cancelLabel ?? context.l10n.cancel, onPressed: () => Navigator.of(context).pop(false)),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

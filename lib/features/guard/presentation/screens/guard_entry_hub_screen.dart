@@ -10,6 +10,7 @@ import '../../../../core/widgets/layout.dart';
 import '../../../../core/widgets/quick_action_tile.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/status_tone.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../application/guard_providers.dart';
 import '../widgets/guard_action_grid.dart';
@@ -23,20 +24,21 @@ class GuardEntryHubScreen extends ConsumerWidget {
     final guard = ref.watch(currentUserProvider)?.guard;
     final dashboard = ref.watch(guardDashboardProvider).value;
     final busy = ref.watch(dutyControllerProvider);
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('New entry')),
+      appBar: AppBar(title: Text(l10n.newEntryTitle)),
       body: ContentContainer(
         child: ListView(
           padding: AppSpacing.screenPadding,
           children: [
             if (guard != null && !guard.isOnDuty) ...[
               InlineBanner(
-                title: "You're off duty",
-                message: 'Start your shift before recording entries.',
+                title: l10n.offDutyTitle,
+                message: l10n.offDutyMessage,
                 tone: StatusTone.warning,
                 icon: Icons.do_not_disturb_on_outlined,
                 action: AppButton.tonal(
-                  label: 'Start shift',
+                  label: l10n.startShift,
                   expand: false,
                   isLoading: busy,
                   onPressed: () => ref.read(dutyControllerProvider.notifier).setOnDuty(true),
@@ -44,14 +46,14 @@ class GuardEntryHubScreen extends ConsumerWidget {
               ),
               Gaps.xl,
             ],
-            const SectionHeader(title: 'What are you recording?'),
+            SectionHeader(title: l10n.whatRecording),
             GuardActionGrid(data: dashboard),
             Gaps.xl,
-            const SectionHeader(title: 'Pre-approved visitor?'),
+            SectionHeader(title: l10n.preApprovedQuestion),
             QuickActionTile.large(
               icon: Icons.pin_rounded,
-              label: 'Verify invite code',
-              subtitle: 'Enter the 6-digit code shared by the resident',
+              label: l10n.verifyInviteCode,
+              subtitle: l10n.verifyInviteCodeSub,
               tone: StatusTone.success,
               onTap: () => context.push(AppRoutes.guardVerifyPass),
             ),

@@ -35,6 +35,7 @@ abstract final class AppConstants {
 abstract final class PreferenceKeys {
   static const onboardingSeen = 'onboarding_seen';
   static const themeMode = 'theme_mode';
+  static const languageCode = 'language_code';
   static const lastMobile = 'last_mobile';
 
   /// Society chosen by a user with several memberships (sent as X-Society-Id).
