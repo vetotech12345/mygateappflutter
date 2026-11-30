@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -17,32 +18,41 @@ extension AlertCategoryUi on AlertCategory {
         AlertCategory.other => Icons.warning_amber_rounded,
       };
 
-  /// "Medical emergency", "Lift stuck"...
+  /// "Medical emergency", "Lift stuck"... in the app language.
   String get title => switch (this) {
-        AlertCategory.medical => 'Medical emergency',
-        AlertCategory.fire => 'Fire',
-        AlertCategory.other => 'Emergency',
-        _ => label,
+        AlertCategory.medical => CurrentStrings.value.alertTitleMedical,
+        AlertCategory.fire => CurrentStrings.value.alertTitleFire,
+        AlertCategory.security => CurrentStrings.value.alertTitleSecurity,
+        AlertCategory.liftStuck => CurrentStrings.value.alertTitleLiftStuck,
+        AlertCategory.animal => CurrentStrings.value.alertTitleAnimal,
+        AlertCategory.other => CurrentStrings.value.alertTitleOther,
+      };
+
+  /// Short name for the category picker (`label` stays English for the server).
+  String get displayLabel => switch (this) {
+        AlertCategory.medical => CurrentStrings.value.alertCategoryMedical,
+        AlertCategory.other => CurrentStrings.value.alertCategoryOther,
+        _ => title,
       };
 }
 
 extension AlertStatusUi on AlertStatus {
   /// Resident-facing wording.
   String get label => switch (this) {
-        AlertStatus.raised => 'Waiting for security',
-        AlertStatus.acknowledged => 'Seen by security',
-        AlertStatus.responding => 'Security on the way',
-        AlertStatus.resolved => 'Resolved',
-        AlertStatus.cancelled => 'Cancelled',
+        AlertStatus.raised => CurrentStrings.value.alertStatusWaiting,
+        AlertStatus.acknowledged => CurrentStrings.value.alertStatusSeen,
+        AlertStatus.responding => CurrentStrings.value.alertStatusOnTheWay,
+        AlertStatus.resolved => CurrentStrings.value.alertStatusResolved,
+        AlertStatus.cancelled => CurrentStrings.value.statusCancelled,
       };
 
   /// Security-facing wording.
   String get guardLabel => switch (this) {
-        AlertStatus.raised => 'New · not acknowledged',
-        AlertStatus.acknowledged => 'Acknowledged',
-        AlertStatus.responding => 'Responding',
-        AlertStatus.resolved => 'Resolved',
-        AlertStatus.cancelled => 'Cancelled',
+        AlertStatus.raised => CurrentStrings.value.alertGuardNew,
+        AlertStatus.acknowledged => CurrentStrings.value.alertGuardAcknowledged,
+        AlertStatus.responding => CurrentStrings.value.alertGuardResponding,
+        AlertStatus.resolved => CurrentStrings.value.alertStatusResolved,
+        AlertStatus.cancelled => CurrentStrings.value.statusCancelled,
       };
 
   StatusTone get tone => switch (this) {
@@ -96,7 +106,7 @@ class AlertCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      alert.note ?? 'Raised by ${alert.raisedByName}',
+                      alert.note ?? CurrentStrings.value.raisedBy(alert.raisedByName),
                       style: theme.textTheme.bodySmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -142,12 +152,12 @@ class AlertProgress extends StatelessWidget {
 
   final EmergencyAlert alert;
 
-  static const _steps = [
-    (AlertStatus.raised, 'Alert sent to security'),
-    (AlertStatus.acknowledged, 'Seen by security'),
-    (AlertStatus.responding, 'Security on the way'),
-    (AlertStatus.resolved, 'Resolved'),
-  ];
+  static List<(AlertStatus, String)> get _steps => [
+        (AlertStatus.raised, CurrentStrings.value.alertStepSent),
+        (AlertStatus.acknowledged, CurrentStrings.value.alertStatusSeen),
+        (AlertStatus.responding, CurrentStrings.value.alertStatusOnTheWay),
+        (AlertStatus.resolved, CurrentStrings.value.alertStatusResolved),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +181,7 @@ class AlertProgress extends StatelessWidget {
         };
 
     return Semantics(
-      label: 'Alert status: ${alert.status.label}',
+      label: CurrentStrings.value.alertStatusSemantics(alert.status.label),
       excludeSemantics: true,
       child: Column(
         children: [
@@ -219,7 +229,9 @@ class AlertProgress extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Cancelled by the resident${alert.closedAt == null ? '' : ' at ${Formatters.time(alert.closedAt!)}'}',
+                    alert.closedAt == null
+                        ? CurrentStrings.value.cancelledByResident
+                        : CurrentStrings.value.cancelledByResidentAt(Formatters.time(alert.closedAt!)),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),

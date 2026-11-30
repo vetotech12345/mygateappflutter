@@ -203,7 +203,7 @@ class _NewGatePassScreenState extends ConsumerState<NewGatePassScreen> {
                   wrap: true,
                   options: [
                     for (final purpose in GatePassPurpose.values)
-                      ChipOption(value: purpose, label: purpose.label, icon: purpose.icon),
+                      ChipOption(value: purpose, label: purpose.displayLabel, icon: purpose.icon),
                   ],
                   selected: _purpose,
                   onSelected: (purpose) => setState(() => _purpose = purpose),

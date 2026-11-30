@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -25,7 +26,7 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(context.l10n.notificationsTitle),
         actions: [
           if (hasUnread)
             TextButton(
@@ -36,7 +37,7 @@ class NotificationsScreen extends ConsumerWidget {
                   if (context.mounted) context.showError(error);
                 }
               },
-              child: const Text('Mark all read'),
+              child: Text(context.l10n.markAllRead),
             ),
         ],
       ),
@@ -46,10 +47,10 @@ class NotificationsScreen extends ConsumerWidget {
         onRefresh: notifier.refresh,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         separator: const Divider(indent: AppSpacing.screen + AppSizes.avatarMd + AppSpacing.md),
-        empty: const EmptyState(
+        empty: EmptyState(
           icon: Icons.notifications_off_outlined,
-          title: "You're all caught up",
-          message: 'Visitor requests, deliveries and society updates will show up here.',
+          title: context.l10n.allCaughtUp,
+          message: context.l10n.notificationsEmptyMessage,
         ),
         itemBuilder: (context, notification) => NotificationTile(
           notification: notification,
@@ -77,7 +78,7 @@ class NotificationTile extends StatelessWidget {
     final theme = Theme.of(context);
     final unread = !notification.isRead;
     return Semantics(
-      label: unread ? 'Unread notification' : null,
+      label: unread ? context.l10n.unreadNotification : null,
       child: InkWell(
         onTap: onTap,
         child: Container(

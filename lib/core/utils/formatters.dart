@@ -1,58 +1,65 @@
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../constants/app_constants.dart';
 
-/// Date, time and text formatting used across the app.
+/// Date, time and text formatting used across the app, in the current app
+/// language ([CurrentStrings]).
 abstract final class Formatters {
-  static final _time = DateFormat('h:mm a');
-  static final _date = DateFormat('d MMM yyyy');
-  static final _shortDate = DateFormat('d MMM');
-  static final _dateTime = DateFormat('d MMM, h:mm a');
-  static final _weekday = DateFormat('EEE, d MMM');
+  static final _formats = <String, DateFormat>{};
 
-  static String time(DateTime value) => _time.format(value);
-  static String date(DateTime value) => _date.format(value);
-  static String shortDate(DateTime value) => _shortDate.format(value);
-  static String dateTime(DateTime value) => _dateTime.format(value);
-  static String weekdayDate(DateTime value) => _weekday.format(value);
+  static DateFormat _format(String pattern) {
+    final locale = CurrentStrings.dateLocale;
+    return _formats.putIfAbsent('$pattern|$locale', () => DateFormat(pattern, locale));
+  }
+
+  static String time(DateTime value) => _format('h:mm a').format(value);
+  static String date(DateTime value) => _format('d MMM yyyy').format(value);
+  static String shortDate(DateTime value) => _format('d MMM').format(value);
+  static String dateTime(DateTime value) => _format('d MMM, h:mm a').format(value);
+  static String weekdayDate(DateTime value) => _format('EEE, d MMM').format(value);
 
   /// "Today, 10:30 AM", "Yesterday, 6:05 PM" or "3 Nov, 9:00 AM".
   static String smartDateTime(DateTime value, {DateTime? now}) {
+    final strings = CurrentStrings.value;
     final reference = now ?? DateTime.now();
-    if (isSameDay(value, reference)) return 'Today, ${time(value)}';
-    if (isSameDay(value, reference.subtract(const Duration(days: 1)))) return 'Yesterday, ${time(value)}';
-    if (isSameDay(value, reference.add(const Duration(days: 1)))) return 'Tomorrow, ${time(value)}';
+    if (isSameDay(value, reference)) return strings.todayAt(time(value));
+    if (isSameDay(value, reference.subtract(const Duration(days: 1)))) return strings.yesterdayAt(time(value));
+    if (isSameDay(value, reference.add(const Duration(days: 1)))) return strings.tomorrowAt(time(value));
     return dateTime(value);
   }
 
   /// "Just now", "5 min ago", "3 h ago", "Yesterday", "3 Nov".
   static String relative(DateTime value, {DateTime? now}) {
+    final strings = CurrentStrings.value;
     final reference = now ?? DateTime.now();
     final diff = reference.difference(value);
     if (diff.isNegative) return smartDateTime(value, now: reference);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-    if (diff.inHours < 24 && isSameDay(value, reference)) return '${diff.inHours} h ago';
-    if (isSameDay(value, reference.subtract(const Duration(days: 1)))) return 'Yesterday';
-    if (diff.inDays < 7) return DateFormat('EEEE').format(value);
+    if (diff.inMinutes < 1) return strings.justNow;
+    if (diff.inMinutes < 60) return strings.minutesAgo(diff.inMinutes);
+    if (diff.inHours < 24 && isSameDay(value, reference)) return strings.hoursAgo(diff.inHours);
+    if (isSameDay(value, reference.subtract(const Duration(days: 1)))) return strings.yesterday;
+    if (diff.inDays < 7) return _format('EEEE').format(value);
     return shortDate(value);
   }
 
   /// "1 h 20 min", "45 min".
   static String duration(Duration value) {
-    if (value.inMinutes < 1) return 'under a minute';
+    final strings = CurrentStrings.value;
+    if (value.inMinutes < 1) return strings.durationUnderMinute;
     final hours = value.inHours;
     final minutes = value.inMinutes.remainder(60);
-    if (hours == 0) return '$minutes min';
-    if (minutes == 0) return '$hours h';
-    return '$hours h $minutes min';
+    if (hours == 0) return strings.durationMinutes(minutes);
+    if (minutes == 0) return strings.durationHours(hours);
+    return strings.durationHoursMinutes(hours, minutes);
   }
 
   static String greeting({DateTime? now}) {
+    final strings = CurrentStrings.value;
     final hour = (now ?? DateTime.now()).hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return strings.greetingMorning;
+    if (hour < 17) return strings.greetingAfternoon;
+    return strings.greetingEvening;
   }
 
   /// "+91 98765 43210".
@@ -80,6 +87,8 @@ abstract final class Formatters {
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
+  /// English only ("3 votes"). Translated screens use plural messages from
+  /// the ARB files instead.
   static String plural(int count, String singular, [String? pluralForm]) {
     return '$count ${count == 1 ? singular : (pluralForm ?? '${singular}s')}';
   }

@@ -8,6 +8,22 @@ export 'app_localizations.dart';
 /// English strings, for code that runs outside a localized widget tree.
 final AppLocalizations englishStrings = lookupAppLocalizations(const Locale('en'));
 
+/// Strings and date locale for code that has no BuildContext: formatters,
+/// validators and status labels. The app root sets them on every build (like
+/// `Intl.defaultLocale`), so they follow the language chosen in Settings.
+/// Outside the app (unit tests, mock server) they stay English.
+abstract final class CurrentStrings {
+  static AppLocalizations value = englishStrings;
+
+  /// `intl` locale for dates and times; `null` keeps the default (English).
+  static String? dateLocale;
+
+  static void use(AppLocalizations strings, Locale locale) {
+    value = strings;
+    dateLocale = locale.languageCode == 'en' ? null : locale.languageCode;
+  }
+}
+
 extension AppLocalizationsX on BuildContext {
   /// Strings for the current app language (English or Hindi). Falls back to
   /// English when no [AppLocalizations] delegate is installed (bare widget

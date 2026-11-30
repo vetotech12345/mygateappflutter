@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/formatters.dart';
@@ -71,7 +72,7 @@ class _VisitorDetailScreenState extends ConsumerState<VisitorDetailScreen> {
     final visitor = value.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Visitor details')),
+      appBar: AppBar(title: Text(context.l10n.visitorDetails)),
       body: AsyncValueView<Visitor>(
         value: value,
         onRetry: () => ref.invalidate(visitorDetailProvider(widget.visitorId)),
@@ -138,51 +139,51 @@ class _VisitorDetailBody extends ConsumerWidget {
           InviteCodeCard(visitor: visitor, societyName: societyName, allowCopy: !isGuard),
           Gaps.lg,
         ],
-        const SectionHeader(title: 'Details'),
+        SectionHeader(title: context.l10n.details),
         InfoGroup(
           children: [
-            InfoRow(icon: Icons.tag_rounded, label: 'Visitor ID', value: visitor.id),
+            InfoRow(icon: Icons.tag_rounded, label: context.l10n.visitorId, value: visitor.id),
             if (visitor.mobile.isNotEmpty)
               InfoRow(
                 icon: Icons.phone_outlined,
-                label: 'Mobile number',
+                label: context.l10n.mobileNumber,
                 value: Formatters.mobile(visitor.mobile),
                 trailing: IconButton(
-                  tooltip: 'Call ${visitor.name}',
+                  tooltip: context.l10n.callName(visitor.name),
                   icon: const Icon(Icons.call_outlined),
                   onPressed: () => callNumber(context, visitor.mobile),
                 ),
               ),
-            InfoRow(icon: visitorTypeIcon(visitor.typeCode), label: 'Visitor type', value: typeLabel),
-            InfoRow(icon: Icons.door_front_door_outlined, label: 'Destination flat', value: '${visitor.flat.towerLabel}, Flat ${visitor.flat.number}'),
-            if (visitor.gate != null) InfoRow(icon: Icons.sensor_door_outlined, label: 'Gate', value: visitor.gate!.name),
-            if (visitor.purpose.isNotEmpty) InfoRow(icon: Icons.info_outline_rounded, label: 'Purpose', value: visitor.purpose),
-            if (visitor.vehicleNumber != null) InfoRow(icon: Icons.directions_car_outlined, label: 'Vehicle', value: visitor.vehicleNumber!),
-            if (visitor.guestCount > 1) InfoRow(icon: Icons.groups_outlined, label: 'Guests', value: '${visitor.guestCount}'),
+            InfoRow(icon: visitorTypeIcon(visitor.typeCode), label: context.l10n.visitorType, value: typeLabel),
+            InfoRow(icon: Icons.door_front_door_outlined, label: context.l10n.destinationFlat, value: visitor.flat.towerAndNumber),
+            if (visitor.gate != null) InfoRow(icon: Icons.sensor_door_outlined, label: context.l10n.gateLabel, value: visitor.gate!.name),
+            if (visitor.purpose.isNotEmpty) InfoRow(icon: Icons.info_outline_rounded, label: context.l10n.purpose, value: visitor.purpose),
+            if (visitor.vehicleNumber != null) InfoRow(icon: Icons.directions_car_outlined, label: context.l10n.vehicle, value: visitor.vehicleNumber!),
+            if (visitor.guestCount > 1) InfoRow(icon: Icons.groups_outlined, label: context.l10n.guests, value: '${visitor.guestCount}'),
             InfoRow(
               icon: Icons.schedule_rounded,
-              label: visitor.isInvite ? 'Invited' : 'Requested',
-              value: [Formatters.smartDateTime(visitor.requestedAt), if (visitor.createdBy != null) 'by ${visitor.createdBy}'].join(' '),
+              label: visitor.isInvite ? context.l10n.invited : context.l10n.requested,
+              value: [Formatters.smartDateTime(visitor.requestedAt), if (visitor.createdBy != null) context.l10n.byName(visitor.createdBy!)].join(' '),
             ),
             if (visitor.decidedAt != null)
               InfoRow(
                 icon: visitor.status == VisitorStatus.rejected ? Icons.block_rounded : Icons.verified_outlined,
-                label: visitor.status == VisitorStatus.rejected ? 'Rejected' : 'Approved',
-                value: [Formatters.smartDateTime(visitor.decidedAt!), if (visitor.decidedBy != null) 'by ${visitor.decidedBy}'].join(' '),
+                label: visitor.status == VisitorStatus.rejected ? context.l10n.visitorStatusRejected : context.l10n.visitorStatusApproved,
+                value: [Formatters.smartDateTime(visitor.decidedAt!), if (visitor.decidedBy != null) context.l10n.byName(visitor.decidedBy!)].join(' '),
               ),
-            if (visitor.entryAt != null) InfoRow(icon: Icons.login_rounded, label: 'Entry', value: Formatters.smartDateTime(visitor.entryAt!)),
-            if (visitor.exitAt != null) InfoRow(icon: Icons.logout_rounded, label: 'Exit', value: Formatters.smartDateTime(visitor.exitAt!)),
+            if (visitor.entryAt != null) InfoRow(icon: Icons.login_rounded, label: context.l10n.entry, value: Formatters.smartDateTime(visitor.entryAt!)),
+            if (visitor.exitAt != null) InfoRow(icon: Icons.logout_rounded, label: context.l10n.exit, value: Formatters.smartDateTime(visitor.exitAt!)),
             if (visitor.timeInside != null)
               InfoRow(
                 icon: Icons.timelapse_rounded,
-                label: visitor.exitAt == null ? 'Inside for' : 'Time inside',
+                label: visitor.exitAt == null ? context.l10n.insideFor : context.l10n.timeInside,
                 value: Formatters.duration(visitor.timeInside!),
               ),
           ],
         ),
         if (visitor.history.isNotEmpty) ...[
           Gaps.xl,
-          const SectionHeader(title: 'Activity'),
+          SectionHeader(title: context.l10n.activity),
           Card(child: Padding(padding: AppSpacing.cardPadding, child: TimelineList(events: visitor.history))),
         ],
         Gaps.xl,
@@ -203,38 +204,38 @@ class _StatusBanner extends StatelessWidget {
     final banner = switch (visitor.status) {
       VisitorStatus.pending when isGuard => DateTime.now().difference(visitor.requestedAt) > approvalTimeout
           ? InlineBanner(
-              title: 'No response yet',
-              message: 'Waiting ${Formatters.duration(DateTime.now().difference(visitor.requestedAt))}. You can call the resident or cancel this request.',
+              title: context.l10n.noResponseYet,
+              message: context.l10n.noResponseMessage(Formatters.duration(DateTime.now().difference(visitor.requestedAt))),
               tone: StatusTone.warning,
               icon: Icons.timer_outlined,
             )
           : InlineBanner(
-              title: 'Waiting for ${visitor.flat.label}',
-              message: 'The resident has been notified. This screen updates automatically.',
+              title: context.l10n.waitingForFlat(visitor.flat.label),
+              message: context.l10n.residentNotified,
               tone: StatusTone.info,
               showProgress: true,
             ),
       VisitorStatus.pending => InlineBanner(
-          title: 'Waiting at ${visitor.gate?.name ?? 'the gate'}',
-          message: 'Approve to let security allow entry, or reject to deny it.',
+          title: context.l10n.waitingAtGate(visitor.gate?.name ?? context.l10n.theGate),
+          message: context.l10n.approveOrReject,
           tone: StatusTone.warning,
           icon: Icons.notifications_active_outlined,
         ),
-      VisitorStatus.approved when isGuard => const InlineBanner(
-          title: 'Approved by resident',
-          message: 'Mark entry when the visitor walks in.',
+      VisitorStatus.approved when isGuard => InlineBanner(
+          title: context.l10n.approvedByResident,
+          message: context.l10n.markEntryWhenWalksIn,
           tone: StatusTone.success,
           icon: Icons.verified_outlined,
         ),
       VisitorStatus.rejected => InlineBanner(
-          title: 'Entry not permitted',
-          message: visitor.rejectionReason == null ? 'The resident declined this visitor.' : 'Reason: ${visitor.rejectionReason}',
+          title: context.l10n.entryNotPermitted,
+          message: visitor.rejectionReason == null ? context.l10n.residentDeclined : context.l10n.reasonValue(visitor.rejectionReason!),
           tone: StatusTone.danger,
           icon: Icons.block_rounded,
         ),
       VisitorStatus.checkedIn => InlineBanner(
-          title: 'Currently inside',
-          message: 'Entered ${Formatters.smartDateTime(visitor.entryAt ?? visitor.requestedAt)}.',
+          title: context.l10n.currentlyInside,
+          message: context.l10n.enteredAt(Formatters.smartDateTime(visitor.entryAt ?? visitor.requestedAt)),
           tone: StatusTone.primary,
           icon: Icons.login_rounded,
         ),
@@ -254,19 +255,19 @@ class _VisitorActionBar extends ConsumerWidget {
   Future<void> _cancel(BuildContext context, WidgetRef ref, {required bool isInvite}) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: isInvite ? 'Cancel this invite?' : 'Cancel this request?',
+      title: isInvite ? context.l10n.cancelInviteQuestion : context.l10n.cancelRequestQuestion,
       message: isInvite
-          ? '${visitor.name} will no longer be able to enter with code ${visitor.passCode}.'
-          : 'The request for ${visitor.name} will be withdrawn and the resident will no longer be asked.',
-      confirmLabel: isInvite ? 'Cancel invite' : 'Cancel request',
-      cancelLabel: 'Keep',
+          ? context.l10n.inviteCancelMessage(visitor.name, visitor.passCode ?? '')
+          : context.l10n.requestWithdrawMessage(visitor.name),
+      confirmLabel: isInvite ? context.l10n.cancelInvite : context.l10n.cancelRequest,
+      cancelLabel: context.l10n.keep,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(visitorActionsProvider).cancel(visitor.id);
       if (context.mounted) {
-        context.showMessage(isInvite ? 'Invite cancelled.' : 'Request cancelled.');
+        context.showMessage(isInvite ? context.l10n.inviteCancelled : context.l10n.requestCancelled);
         if (context.canPop()) context.pop();
       }
     } catch (error) {
@@ -287,7 +288,7 @@ class _VisitorActionBar extends ConsumerWidget {
           children: [
             Expanded(
               child: AppButton.outlined(
-                label: 'Cancel invite',
+                label: context.l10n.cancelInvite,
                 isLoading: busy,
                 onPressed: () => _cancel(context, ref, isInvite: true),
               ),
@@ -295,18 +296,18 @@ class _VisitorActionBar extends ConsumerWidget {
             Gaps.hMd,
             Expanded(
               child: AppButton(
-                label: 'Copy invite',
+                label: context.l10n.copyInvite,
                 icon: Icons.copy_rounded,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: InviteCodeCard.shareText(visitor, societyName)));
-                  if (context.mounted) context.showMessage('Invite message copied.');
+                  if (context.mounted) context.showMessage(context.l10n.inviteMessageCopied);
                 },
               ),
             ),
           ],
         ),
       (true, VisitorStatus.pending) => AppButton.outlined(
-          label: 'Cancel request',
+          label: context.l10n.cancelRequest,
           icon: Icons.close_rounded,
           size: AppButtonSize.large,
           isLoading: busy,

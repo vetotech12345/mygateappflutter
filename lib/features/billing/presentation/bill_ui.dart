@@ -74,7 +74,7 @@ class BillCard extends StatelessWidget {
             children: [
               Expanded(child: Text(bill.periodLabel, style: theme.textTheme.titleSmall)),
               Gaps.hSm,
-              BillStatusChip(bill: bill, now: now),
+              Flexible(child: BillStatusChip(bill: bill, now: now)),
             ],
           ),
           Gaps.xs,

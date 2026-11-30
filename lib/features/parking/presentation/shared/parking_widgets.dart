@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -34,7 +35,7 @@ class VehiclePlate extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Semantics(
-      label: 'Vehicle number $text',
+      label: CurrentStrings.value.vehicleNumberSemantics(text),
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(
@@ -78,24 +79,29 @@ class ParkingDemoBanner extends ConsumerWidget {
 class PermissionDeniedView extends StatelessWidget {
   const PermissionDeniedView({
     super.key,
-    this.title = 'Permission required',
-    this.message = 'Vehicle entry and parking need the "Vehicle entry" permission. Ask your supervisor to enable it.',
+    this.title,
+    this.message,
   });
 
-  final String title;
-  final String message;
+  final String? title;
+  final String? message;
 
   @override
   Widget build(BuildContext context) =>
-      EmptyState(icon: Icons.lock_outline_rounded, title: title, message: message, tone: StatusTone.danger);
+      EmptyState(
+        icon: Icons.lock_outline_rounded,
+        title: title ?? context.l10n.permissionRequired,
+        message: message ?? context.l10n.vehiclePermissionMessage,
+        tone: StatusTone.danger,
+      );
 }
 
 /// A charge calculated by the backend, shown line by line.
 class QuoteCard extends StatelessWidget {
-  const QuoteCard({super.key, required this.quote, this.title = 'Fee estimate', this.footnote});
+  const QuoteCard({super.key, required this.quote, this.title, this.footnote});
 
   final ParkingQuote quote;
-  final String title;
+  final String? title;
   final String? footnote;
 
   @override
@@ -127,8 +133,8 @@ class QuoteCard extends StatelessWidget {
             children: [
               const ToneIcon(icon: Icons.calculate_rounded, tone: StatusTone.highlight, size: AppSizes.avatarSm),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-              const StatusChip(label: 'From server', tone: StatusTone.info, icon: Icons.cloud_done_outlined, dense: true),
+              Expanded(child: Text(title ?? context.l10n.feeEstimate, style: theme.textTheme.titleMedium)),
+              StatusChip(label: context.l10n.fromServer, tone: StatusTone.info, icon: Icons.cloud_done_outlined, dense: true),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -142,16 +148,16 @@ class QuoteCard extends StatelessWidget {
             ),
           for (final line in quote.lines) row(line.label, line.amount),
           const Divider(height: AppSpacing.lg),
-          row('Subtotal', quote.subtotal),
-          if (!quote.tax.isZero) row(quote.taxLabel ?? 'Tax', quote.tax),
+          row(context.l10n.subtotal, quote.subtotal),
+          if (!quote.tax.isZero) row(quote.taxLabel ?? context.l10n.tax, quote.tax),
           const SizedBox(height: AppSpacing.xs),
-          row('Total', quote.total, emphasis: true),
+          row(context.l10n.total, quote.total, emphasis: true),
           const SizedBox(height: AppSpacing.sm),
           Text(
             footnote ??
-                'Calculated by the society server at ${Formatters.time(quote.calculatedAt)}'
-                    '${expires == null ? '' : ', valid until ${Formatters.time(expires)}'}. '
-                    'The final amount is confirmed by the server.',
+                (expires == null
+                    ? context.l10n.quoteFootnote(Formatters.time(quote.calculatedAt))
+                    : context.l10n.quoteFootnoteWithExpiry(Formatters.time(quote.calculatedAt), Formatters.time(expires))),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -170,15 +176,15 @@ class AvailabilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final a = availability;
-    final kind = a.usage == ParkingUsage.paid ? 'paid' : a.usage.label.toLowerCase();
+    final kind = a.usage == ParkingUsage.paid ? context.l10n.pkKindPaid : a.usage.label.toLowerCase();
     if (!a.hasCapacity) {
       return InlineBanner(
         key: const ValueKey('availability-none'),
-        title: 'No $kind parking free for this time',
+        title: context.l10n.availabilityNone(kind),
         message: [
-          if (a.nextAvailableAt != null) 'A slot frees up around ${Formatters.smartDateTime(a.nextAvailableAt!)}.',
-          if (a.paidAlternativeAvailable) 'Paid parking is available instead.',
-          if (a.nextAvailableAt == null && !a.paidAlternativeAvailable) 'Try a different time.',
+          if (a.nextAvailableAt != null) context.l10n.slotFreesAround(Formatters.smartDateTime(a.nextAvailableAt!)),
+          if (a.paidAlternativeAvailable) context.l10n.paidAlternative,
+          if (a.nextAvailableAt == null && !a.paidAlternativeAvailable) context.l10n.tryDifferentTime,
         ].join(' '),
         tone: StatusTone.danger,
         icon: Icons.local_parking_rounded,
@@ -196,7 +202,12 @@ class AvailabilityCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
-                  '${a.availableSlots} of ${a.totalSlots} $kind ${a.vehicleType.isTwoWheeler ? 'two-wheeler' : a.vehicleType.label.toLowerCase()} slots free',
+                  context.l10n.slotsFreeOf(
+                    a.availableSlots,
+                    a.totalSlots,
+                    kind,
+                    a.vehicleType.isTwoWheeler ? context.l10n.twoWheeler : a.vehicleType.label.toLowerCase(),
+                  ),
                   style: theme.textTheme.titleSmall,
                 ),
               ),
@@ -239,7 +250,7 @@ class ParkingSessionCard extends StatelessWidget {
       s.category.label,
       if (s.visitorName != null) s.visitorName!,
       if (s.flat != null) s.flat!.label,
-      if (s.slot != null) 'Slot ${s.slot!.number}',
+      if (s.slot != null) CurrentStrings.value.slotNumber(s.slot!.number),
     ].join(' · ');
     final due = s.charges.estimated;
     return AppCard(
@@ -264,7 +275,8 @@ class ParkingSessionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              StatusChip(label: s.status.label, tone: s.status.tone, dense: true),
+              // Shrinks instead of overflowing with long labels or large text.
+              Flexible(child: StatusChip(label: s.status.label, tone: s.status.tone, dense: true)),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

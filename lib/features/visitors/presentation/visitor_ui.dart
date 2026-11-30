@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../core/widgets/status_tone.dart';
 import '../domain/visitor.dart';
 
 extension VisitorStatusUi on VisitorStatus {
   String get label => switch (this) {
-        VisitorStatus.pending => 'Awaiting approval',
-        VisitorStatus.approved => 'Approved',
-        VisitorStatus.rejected => 'Rejected',
-        VisitorStatus.preApproved => 'Pre-approved',
-        VisitorStatus.checkedIn => 'Inside',
-        VisitorStatus.checkedOut => 'Exited',
-        VisitorStatus.cancelled => 'Cancelled',
-        VisitorStatus.expired => 'Expired',
+        VisitorStatus.pending => CurrentStrings.value.visitorStatusPending,
+        VisitorStatus.approved => CurrentStrings.value.visitorStatusApproved,
+        VisitorStatus.rejected => CurrentStrings.value.visitorStatusRejected,
+        VisitorStatus.preApproved => CurrentStrings.value.visitorStatusPreApproved,
+        VisitorStatus.checkedIn => CurrentStrings.value.visitorStatusInside,
+        VisitorStatus.checkedOut => CurrentStrings.value.visitorStatusExited,
+        VisitorStatus.cancelled => CurrentStrings.value.visitorStatusCancelled,
+        VisitorStatus.expired => CurrentStrings.value.visitorStatusExpired,
       };
 
   StatusTone get tone => switch (this) {

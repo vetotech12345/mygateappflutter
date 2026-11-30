@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/theme/app_spacing.dart';
 
 /// Six-box numeric code entry (OTP, invite codes) backed by a single text
@@ -15,7 +16,7 @@ class CodeInput extends StatefulWidget {
     this.enabled = true,
     this.onChanged,
     this.autofocus = true,
-    this.semanticLabel = 'Verification code',
+    this.semanticLabel,
   });
 
   final TextEditingController controller;
@@ -25,7 +26,7 @@ class CodeInput extends StatefulWidget {
   final bool hasError;
   final bool enabled;
   final bool autofocus;
-  final String semanticLabel;
+  final String? semanticLabel;
 
   @override
   State<CodeInput> createState() => _CodeInputState();
@@ -59,7 +60,7 @@ class _CodeInputState extends State<CodeInput> {
     final text = widget.controller.text;
 
     return Semantics(
-      label: '${widget.semanticLabel}, ${widget.length} digits',
+      label: context.l10n.codeInputSemantics(widget.semanticLabel ?? context.l10n.verificationCode, widget.length),
       child: SizedBox(
         height: AppSizes.otpBox,
         child: Stack(

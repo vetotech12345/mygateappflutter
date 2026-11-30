@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../core/widgets/status_tone.dart';
 import '../domain/app_notification.dart';
 
@@ -40,21 +41,21 @@ extension NotificationTypeUi on NotificationType {
       };
 
   String get settingsLabel => switch (this) {
-        NotificationType.visitorApprovalRequest => 'Visitor approval requests',
-        NotificationType.visitorApproved => 'Visitor approved',
-        NotificationType.visitorRejected => 'Visitor rejected',
-        NotificationType.visitorCheckedIn => 'Visitor entered',
-        NotificationType.deliveryArrival => 'Deliveries',
-        NotificationType.domesticHelpArrival => 'Domestic help arrival',
-        NotificationType.complaintUpdate => 'Complaint updates',
-        NotificationType.announcement => 'Society announcements',
-        NotificationType.parkingUpdate => 'Vehicles & parking',
-        NotificationType.emergencyAlert => 'Emergency alerts',
-        NotificationType.emergencyAlertUpdate => 'Emergency alert updates',
-        NotificationType.kidExitUpdate => 'Kids leaving & returning',
-        NotificationType.gatePassUpdate => 'Gate pass checks',
-        NotificationType.poll => 'New polls',
-        NotificationType.event => 'Society events',
-        NotificationType.general => 'Other updates',
+        NotificationType.visitorApprovalRequest => CurrentStrings.value.notifTypeVisitorRequests,
+        NotificationType.visitorApproved => CurrentStrings.value.notifTypeVisitorApproved,
+        NotificationType.visitorRejected => CurrentStrings.value.notifTypeVisitorRejected,
+        NotificationType.visitorCheckedIn => CurrentStrings.value.notifTypeVisitorEntered,
+        NotificationType.deliveryArrival => CurrentStrings.value.notifTypeDeliveries,
+        NotificationType.domesticHelpArrival => CurrentStrings.value.notifTypeDomesticHelp,
+        NotificationType.complaintUpdate => CurrentStrings.value.notifTypeComplaints,
+        NotificationType.announcement => CurrentStrings.value.notifTypeAnnouncements,
+        NotificationType.parkingUpdate => CurrentStrings.value.notifTypeParking,
+        NotificationType.emergencyAlert => CurrentStrings.value.notifTypeEmergency,
+        NotificationType.emergencyAlertUpdate => CurrentStrings.value.notifTypeEmergencyUpdates,
+        NotificationType.kidExitUpdate => CurrentStrings.value.notifTypeKidExit,
+        NotificationType.gatePassUpdate => CurrentStrings.value.notifTypeGatePass,
+        NotificationType.poll => CurrentStrings.value.notifTypePolls,
+        NotificationType.event => CurrentStrings.value.notifTypeEvents,
+        NotificationType.general => CurrentStrings.value.notifTypeOther,
       };
 }

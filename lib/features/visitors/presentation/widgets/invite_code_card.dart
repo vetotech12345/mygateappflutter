@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
@@ -39,13 +40,13 @@ class InviteCodeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Invite code', style: theme.textTheme.labelLarge?.copyWith(color: semantic.onHeroMuted)),
+          Text(context.l10n.inviteCodeLabel, style: theme.textTheme.labelLarge?.copyWith(color: semantic.onHeroMuted)),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: Semantics(
-                  label: 'Invite code ${code.split('').join(' ')}',
+                  label: context.l10n.inviteCodeSemantics(code.split('').join(' ')),
                   excludeSemantics: true,
                   child: Text(
                     code.split('').join(' '),
@@ -55,12 +56,12 @@ class InviteCodeCard extends StatelessWidget {
               ),
               if (allowCopy && visitor.passCode != null)
                 IconButton(
-                  tooltip: 'Copy invite message',
+                  tooltip: context.l10n.copyInviteMessage,
                   color: semantic.onHero,
                   icon: Icon(Icons.copy_rounded, color: semantic.onHero),
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: shareText(visitor, societyName)));
-                    if (context.mounted) context.showMessage('Invite message copied. Paste it in any chat app.');
+                    if (context.mounted) context.showMessage(context.l10n.inviteMessageCopiedPaste);
                   },
                 ),
             ],
@@ -68,13 +69,13 @@ class InviteCodeCard extends StatelessWidget {
           if (from != null && until != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Valid ${Formatters.smartDateTime(from)} – ${Formatters.smartDateTime(until)}',
+              context.l10n.validFromTo(Formatters.smartDateTime(from), Formatters.smartDateTime(until)),
               style: theme.textTheme.bodyMedium?.copyWith(color: semantic.onHero),
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'The guard verifies this code at the gate. No approval call needed.',
+            context.l10n.inviteNoApprovalNeeded,
             style: theme.textTheme.bodySmall?.copyWith(color: semantic.onHeroMuted),
           ),
         ],

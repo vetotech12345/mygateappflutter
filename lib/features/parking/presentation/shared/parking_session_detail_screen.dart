@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -39,7 +40,7 @@ class ParkingSessionDetailScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final isGuard = user?.role == UserRole.guard;
     return Scaffold(
-      appBar: AppBar(title: const Text('Parking session')),
+      appBar: AppBar(title: Text(context.l10n.parkingSession)),
       body: AsyncValueView<ParkingSession>(
         value: value,
         onRetry: () => ref.invalidate(parkingSessionProvider(sessionId)),
@@ -52,10 +53,10 @@ class ParkingSessionDetailScreen extends ConsumerWidget {
                 const ParkingDemoBanner(),
                 _SessionHeader(session: session),
                 Gaps.xl,
-                const SectionHeader(title: 'Details'),
+                SectionHeader(title: context.l10n.details),
                 _SessionInfo(session: session),
                 Gaps.xl,
-                const SectionHeader(title: 'Charges'),
+                SectionHeader(title: context.l10n.charges),
                 _ChargesInfo(session: session, isGuard: isGuard),
                 if (isGuard && session.isInside) ...[
                   Gaps.xl,
@@ -116,29 +117,29 @@ class _SessionInfo extends StatelessWidget {
     final s = session;
     final now = DateTime.now();
     return InfoGroup(children: [
-      if (s.flat != null) InfoRow(icon: Icons.door_front_door_outlined, label: 'Flat', value: s.flat!.label),
-      if (s.visitorName != null) InfoRow(icon: Icons.person_outline_rounded, label: 'Visitor', value: s.visitorName!),
-      InfoRow(icon: Icons.local_parking_rounded, label: 'Parking slot', value: s.slot?.label ?? 'Not assigned'),
-      if (s.permit != null) InfoRow(icon: Icons.confirmation_number_outlined, label: 'Permit', value: s.permit!.permitNumber),
+      if (s.flat != null) InfoRow(icon: Icons.door_front_door_outlined, label: context.l10n.flat, value: s.flat!.label),
+      if (s.visitorName != null) InfoRow(icon: Icons.person_outline_rounded, label: context.l10n.visitorLabel, value: s.visitorName!),
+      InfoRow(icon: Icons.local_parking_rounded, label: context.l10n.parkingSlot, value: s.slot?.label ?? context.l10n.notAssigned),
+      if (s.permit != null) InfoRow(icon: Icons.confirmation_number_outlined, label: context.l10n.permit, value: s.permit!.permitNumber),
       InfoRow(
         icon: Icons.login_rounded,
-        label: 'Entry',
+        label: context.l10n.entry,
         value: [Formatters.smartDateTime(s.entryAt, now: now), if (s.entryGate != null) s.entryGate!.name].join(' · '),
       ),
       if (s.exitAt != null)
         InfoRow(
           icon: Icons.logout_rounded,
-          label: 'Exit',
+          label: context.l10n.exit,
           value: [Formatters.smartDateTime(s.exitAt!, now: now), if (s.exitGate != null) s.exitGate!.name].join(' · '),
         ),
       InfoRow(
         icon: Icons.timelapse_rounded,
-        label: s.isInside ? 'Inside for' : 'Duration',
+        label: s.isInside ? context.l10n.insideFor : context.l10n.duration,
         value: Formatters.duration(s.durationAt(now)),
       ),
       if (s.validUntil != null)
-        InfoRow(icon: Icons.event_busy_rounded, label: 'Authorised until', value: Formatters.smartDateTime(s.validUntil!, now: now)),
-      if (s.recordedBy != null) InfoRow(icon: Icons.badge_outlined, label: 'Recorded by', value: s.recordedBy!),
+        InfoRow(icon: Icons.event_busy_rounded, label: context.l10n.authorisedUntil, value: Formatters.smartDateTime(s.validUntil!, now: now)),
+      if (s.recordedBy != null) InfoRow(icon: Icons.badge_outlined, label: context.l10n.recordedBy, value: s.recordedBy!),
     ]);
   }
 }
@@ -153,8 +154,8 @@ class _ChargesInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = session.charges;
     if (!c.isChargeable) {
-      return const InfoGroup(children: [
-        InfoRow(icon: Icons.money_off_rounded, label: 'Charges', value: 'No charge for this vehicle'),
+      return InfoGroup(children: [
+        InfoRow(icon: Icons.money_off_rounded, label: context.l10n.charges, value: context.l10n.noChargeForVehicle),
       ]);
     }
     final paymentId = c.paymentId;
@@ -165,15 +166,15 @@ class _ChargesInfo extends StatelessWidget {
           if (c.rate != null)
             InfoRow(
               icon: Icons.price_change_outlined,
-              label: 'Rate',
+              label: context.l10n.rate,
               value: '${c.rate!.name} · ${c.rate!.amount.format()} ${c.rate!.billingUnit.label}',
             ),
           if (c.estimated != null && session.isInside)
-            InfoRow(icon: Icons.calculate_outlined, label: 'Due now (server estimate)', value: c.estimated!.format()),
-          if (c.finalAmount != null) InfoRow(icon: Icons.receipt_long_outlined, label: 'Paid so far', value: c.finalAmount!.format()),
+            InfoRow(icon: Icons.calculate_outlined, label: context.l10n.dueNowEstimate, value: c.estimated!.format()),
+          if (c.finalAmount != null) InfoRow(icon: Icons.receipt_long_outlined, label: context.l10n.paidSoFar, value: c.finalAmount!.format()),
           InfoRow(
             icon: Icons.payments_outlined,
-            label: 'Payment status',
+            label: context.l10n.paymentStatus,
             value: c.paymentStatus.label,
             trailing: StatusChip(label: c.paymentStatus.label, tone: c.paymentStatus.tone, dense: true),
           ),
@@ -181,7 +182,7 @@ class _ChargesInfo extends StatelessWidget {
         if (paymentId != null) ...[
           Gaps.md,
           AppButton.outlined(
-            label: 'View receipt',
+            label: context.l10n.viewReceipt,
             icon: Icons.receipt_long_rounded,
             onPressed: () => context.push(AppRoutes.parkingPaymentFor(isGuard ? UserRole.guard : UserRole.resident, paymentId)),
           ),
@@ -237,10 +238,9 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
   Future<void> _recordPayment(ParkingQuote quote) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Record ${quote.total.format()} received?',
-      message: 'Confirm you collected ${quote.total.format()} by ${_method.label.toLowerCase()} from the driver of '
-          '${_session.displayVehicleNumber}. The server issues the receipt.',
-      confirmLabel: 'Record payment',
+      title: context.l10n.recordAmountReceivedQuestion(quote.total.format()),
+      message: context.l10n.confirmCollected(quote.total.format(), _method.label.toLowerCase(), _session.displayVehicleNumber),
+      confirmLabel: context.l10n.recordPayment,
     );
     if (!confirmed || !mounted) return;
     try {
@@ -266,19 +266,19 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
     final s = _session;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Record exit for ${s.displayVehicleNumber}?',
+      title: context.l10n.recordExitForQuestion(s.displayVehicleNumber),
       message: [
-        'The exit time is set by the server.',
-        if (s.visitorName != null && s.visitorId != null) "${s.visitorName}'s visitor exit is recorded too.",
-        if (s.slot != null) 'Slot ${s.slot!.number} becomes free.',
+        context.l10n.exitTimeByServer,
+        if (s.visitorName != null && s.visitorId != null) context.l10n.visitorExitRecordedToo(s.visitorName!),
+        if (s.slot != null) context.l10n.slotBecomesFree(s.slot!.number),
       ].join(' '),
-      confirmLabel: 'Record exit',
+      confirmLabel: context.l10n.recordExit,
     );
     if (!confirmed || !mounted) return;
     try {
       final closed = await ref.read(parkingActionsProvider).closeSession(s.id);
       if (!mounted) return;
-      context.showMessage('Exit recorded at ${Formatters.time(closed.exitAt ?? DateTime.now())}.');
+      context.showMessage(context.l10n.exitRecordedAt(Formatters.time(closed.exitAt ?? DateTime.now())));
     } catch (error) {
       if (!mounted) return;
       final exception = AppException.from(error);
@@ -295,17 +295,17 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
     final exiting = busy.contains('exit-${s.id}');
     final paying = busy.contains('payment-${s.id}');
     if (!widget.guard.can(GuardPermission.vehicleEntry)) {
-      return const InlineBanner(
-        title: 'Permission required',
-        message: 'Recording vehicle exits needs the "Vehicle entry" permission. Ask your supervisor.',
+      return InlineBanner(
+        title: context.l10n.permissionRequired,
+        message: context.l10n.exitPermissionMessage,
         tone: StatusTone.danger,
         icon: Icons.lock_outline_rounded,
       );
     }
     if (!widget.guard.isOnDuty) {
-      return const InlineBanner(
-        title: "You're off duty",
-        message: 'Start your shift before recording exits or payments.',
+      return InlineBanner(
+        title: context.l10n.offDutyTitle,
+        message: context.l10n.offDutyExitMessage,
         tone: StatusTone.warning,
         icon: Icons.do_not_disturb_on_outlined,
       );
@@ -315,18 +315,18 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Exit'),
+        SectionHeader(title: context.l10n.exit),
         if (recorded != null) ...[
           InlineBanner(
             key: const ValueKey('payment-recorded'),
-            title: 'Payment recorded',
+            title: context.l10n.paymentRecorded,
             message: '${recorded.amount.format()}'
                 '${recorded.method == null ? '' : ' by ${recorded.method!.label.toLowerCase()}'}'
                 '${recorded.receipt == null ? '' : ' · receipt ${recorded.receipt!.receiptNumber}'}',
             tone: StatusTone.success,
             icon: Icons.check_circle_rounded,
             action: AppButton.text(
-              label: 'View receipt',
+              label: context.l10n.viewReceipt,
               icon: Icons.receipt_long_rounded,
               onPressed: () => context.push(AppRoutes.guardParkingPayment(recorded.id)),
             ),
@@ -336,8 +336,8 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
         if (!s.exitAllowed) ...[
           InlineBanner(
             key: const ValueKey('exit-blocked'),
-            title: 'Collect charges before exit',
-            message: s.exitBlockedReason ?? 'The server reports outstanding charges for this vehicle.',
+            title: context.l10n.collectChargesBeforeExit,
+            message: s.exitBlockedReason ?? context.l10n.outstandingCharges,
             tone: StatusTone.danger,
             icon: Icons.payments_rounded,
           ),
@@ -345,16 +345,16 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
           if (quote == null)
             AppButton.tonal(
               key: const ValueKey('get-charge'),
-              label: 'Get current charge',
+              label: context.l10n.getCurrentCharge,
               icon: Icons.calculate_rounded,
               size: AppButtonSize.large,
               isLoading: _quoting,
               onPressed: _getCharge,
             )
           else ...[
-            QuoteCard(quote: quote, title: 'Charge to collect'),
+            QuoteCard(quote: quote, title: context.l10n.chargeToCollect),
             Gaps.md,
-            const FieldLabel('Collected by'),
+            FieldLabel(context.l10n.collectedBy),
             ChoiceChipBar<PaymentMethod>(
               wrap: true,
               large: true,
@@ -366,7 +366,7 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
               Gaps.sm,
               AppTextField(
                 fieldKey: const ValueKey('payment-reference'),
-                label: 'Transaction reference (optional)',
+                label: context.l10n.transactionReferenceOptional,
                 controller: _reference,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 40,
@@ -375,7 +375,7 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
             Gaps.md,
             AppButton(
               key: const ValueKey('record-payment'),
-              label: 'Record ${quote.total.format()} payment',
+              label: context.l10n.recordAmountPayment(quote.total.format()),
               icon: Icons.check_circle_rounded,
               size: AppButtonSize.large,
               isLoading: paying,
@@ -383,7 +383,7 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
             ),
             Gaps.xs,
             Text(
-              'Only record money you have received. The app never marks a payment as paid by itself.',
+              context.l10n.onlyRecordReceived,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -391,7 +391,7 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
         ],
         AppButton(
           key: const ValueKey('record-exit'),
-          label: 'Record exit',
+          label: context.l10n.recordExit,
           icon: Icons.logout_rounded,
           size: AppButtonSize.large,
           isLoading: exiting,
@@ -400,7 +400,7 @@ class _GuardExitPanelState extends ConsumerState<_GuardExitPanel> {
         if (!s.exitAllowed)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text('Exit unlocks after the server records the payment.', style: theme.textTheme.bodySmall),
+            child: Text(context.l10n.exitUnlocksAfterPayment, style: theme.textTheme.bodySmall),
           ),
       ],
     );

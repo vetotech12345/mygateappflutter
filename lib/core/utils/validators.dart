@@ -1,6 +1,9 @@
+import '../../l10n/l10n.dart';
 import '../constants/app_constants.dart';
 
 /// Form validators. Each returns an error message or `null` when valid.
+/// Messages are in the current app language ([CurrentStrings]); screens pass
+/// a translated [field] name.
 abstract final class Validators {
   static final _mobile = RegExp(r'^[6-9]\d{9}$');
   static final _otp = RegExp(r'^\d{6}$');
@@ -9,17 +12,19 @@ abstract final class Validators {
   static final _vehicle = RegExp(r'^[A-Z0-9 -]{4,13}$');
   static final _passCode = RegExp(r'^\d{6}$');
 
-  static String? required(String? value, {String field = 'This field'}) {
-    if (value == null || value.trim().isEmpty) return '$field is required';
+  static AppLocalizations get _s => CurrentStrings.value;
+
+  static String? required(String? value, {String? field}) {
+    if (value == null || value.trim().isEmpty) return _s.validationRequired(field ?? _s.validationThisField);
     return null;
   }
 
   /// Indian mobile number: 10 digits starting with 6-9. Spaces are ignored.
   static String? mobile(String? value) {
     final digits = normalizeMobile(value);
-    if (digits.isEmpty) return 'Enter a mobile number';
-    if (digits.length != AppConstants.mobileLength) return 'Mobile number must be 10 digits';
-    if (!_mobile.hasMatch(digits)) return 'Enter a valid Indian mobile number';
+    if (digits.isEmpty) return _s.validationEnterMobile;
+    if (digits.length != AppConstants.mobileLength) return _s.validationMobileDigits;
+    if (!_mobile.hasMatch(digits)) return _s.validationMobileInvalid;
     return null;
   }
 
@@ -30,45 +35,46 @@ abstract final class Validators {
 
   static String? otp(String? value) {
     final code = value?.trim() ?? '';
-    if (code.isEmpty) return 'Enter the 6-digit code';
-    if (!_otp.hasMatch(code)) return 'The code must be 6 digits';
+    if (code.isEmpty) return _s.validationEnterOtp;
+    if (!_otp.hasMatch(code)) return _s.validationOtpDigits;
     return null;
   }
 
   static String? passCode(String? value) {
     final code = value?.trim() ?? '';
-    if (!_passCode.hasMatch(code)) return 'Enter the 6-digit invite code';
+    if (!_passCode.hasMatch(code)) return _s.verifyCodeError;
     return null;
   }
 
-  static String? personName(String? value, {String field = 'Name'}) {
+  static String? personName(String? value, {String? field}) {
+    final label = field ?? _s.validationName;
     final name = value?.trim() ?? '';
-    if (name.isEmpty) return '$field is required';
-    if (name.length < 2) return '$field is too short';
-    if (name.length > AppConstants.nameMaxLength) return '$field is too long';
-    if (!_name.hasMatch(name)) return '$field can only contain letters';
+    if (name.isEmpty) return _s.validationRequired(label);
+    if (name.length < 2) return _s.validationTooShort(label);
+    if (name.length > AppConstants.nameMaxLength) return _s.validationTooLong(label);
+    if (!_name.hasMatch(name)) return _s.validationLettersOnly(label);
     return null;
   }
 
   static String? optionalEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return null;
-    if (!_email.hasMatch(email)) return 'Enter a valid email address';
+    if (!_email.hasMatch(email)) return _s.validationEmail;
     return null;
   }
 
   static String? optionalVehicleNumber(String? value) {
     final vehicle = value?.trim().toUpperCase() ?? '';
     if (vehicle.isEmpty) return null;
-    if (!_vehicle.hasMatch(vehicle)) return 'Enter a valid vehicle number';
+    if (!_vehicle.hasMatch(vehicle)) return _s.validationVehicleNumber;
     return null;
   }
 
   static String? text(String? value, {required String field, int min = 1, required int max}) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return '$field is required';
-    if (text.length < min) return '$field must be at least $min characters';
-    if (text.length > max) return '$field must be under $max characters';
+    if (text.isEmpty) return _s.validationRequired(field);
+    if (text.length < min) return _s.validationMinChars(field, min);
+    if (text.length > max) return _s.validationMaxChars(field, max);
     return null;
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../constants/app_constants.dart';
 import '../utils/debouncer.dart';
 
@@ -8,14 +9,14 @@ class AppSearchField extends StatefulWidget {
   const AppSearchField({
     super.key,
     required this.onChanged,
-    this.hint = 'Search',
+    this.hint,
     this.initialValue = '',
     this.debounce = AppConstants.searchDebounce,
     this.autofocus = false,
   });
 
   final ValueChanged<String> onChanged;
-  final String hint;
+  final String? hint;
   final String initialValue;
   final Duration debounce;
   final bool autofocus;
@@ -59,12 +60,12 @@ class _AppSearchFieldState extends State<AppSearchField> {
         widget.onChanged(value.trim());
       },
       decoration: InputDecoration(
-        hintText: widget.hint,
+        hintText: widget.hint ?? context.l10n.search,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _controller.text.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
+                tooltip: context.l10n.clearSearch,
                 icon: const Icon(Icons.close_rounded),
                 onPressed: _clear,
               ),

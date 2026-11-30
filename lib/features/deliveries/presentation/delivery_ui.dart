@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../core/widgets/status_tone.dart';
 import '../domain/delivery.dart';
 
 extension DeliveryStatusUi on DeliveryStatus {
   String get label => switch (this) {
-        DeliveryStatus.pending => 'Awaiting approval',
-        DeliveryStatus.approved => 'Approved',
-        DeliveryStatus.rejected => 'Rejected',
-        DeliveryStatus.leftAtGate => 'At security desk',
-        DeliveryStatus.entered => 'Agent inside',
-        DeliveryStatus.completed => 'Completed',
-        DeliveryStatus.cancelled => 'Cancelled',
+        DeliveryStatus.pending => CurrentStrings.value.deliveryStatusPending,
+        DeliveryStatus.approved => CurrentStrings.value.deliveryStatusApproved,
+        DeliveryStatus.rejected => CurrentStrings.value.deliveryStatusRejected,
+        DeliveryStatus.leftAtGate => CurrentStrings.value.deliveryStatusLeftAtGate,
+        DeliveryStatus.entered => CurrentStrings.value.deliveryStatusEntered,
+        DeliveryStatus.completed => CurrentStrings.value.deliveryStatusCompleted,
+        DeliveryStatus.cancelled => CurrentStrings.value.deliveryStatusCancelled,
       };
 
   StatusTone get tone => switch (this) {

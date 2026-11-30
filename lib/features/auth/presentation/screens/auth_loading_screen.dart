@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -72,10 +73,10 @@ class _AuthLoadingScreenState extends ConsumerState<AuthLoadingScreen> {
                   const BrandMark(),
                   Gaps.xxl,
                   if (error == null) ...[
-                    Text('Setting things up', style: theme.textTheme.headlineSmall?.copyWith(color: semantic.onHero)),
+                    Text(context.l10n.settingUp, style: theme.textTheme.headlineSmall?.copyWith(color: semantic.onHero)),
                     Gaps.sm,
                     Text(
-                      'Verifying your account and loading your society details…',
+                      context.l10n.verifyingAccount,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(color: semantic.onHeroMuted),
                     ),
@@ -88,7 +89,7 @@ class _AuthLoadingScreenState extends ConsumerState<AuthLoadingScreen> {
                   ] else ...[
                     Icon(Icons.error_outline_rounded, size: AppSizes.iconXl, color: semantic.onHero),
                     Gaps.md,
-                    Text("We couldn't sign you in", style: theme.textTheme.headlineSmall?.copyWith(color: semantic.onHero)),
+                    Text(context.l10n.couldNotSignIn, style: theme.textTheme.headlineSmall?.copyWith(color: semantic.onHero)),
                     Gaps.sm,
                     Text(
                       error.message,
@@ -100,10 +101,10 @@ class _AuthLoadingScreenState extends ConsumerState<AuthLoadingScreen> {
                   const Spacer(),
                   if (error != null) ...[
                     if (canRetry) ...[
-                      AppButton.tonal(label: 'Try again', onPressed: _signIn),
+                      AppButton.tonal(label: context.l10n.tryAgain, onPressed: _signIn),
                       Gaps.md,
                     ],
-                    AppButton.outlined(label: 'Back to login', onPressed: _backToLogin),
+                    AppButton.outlined(label: context.l10n.backToLogin, onPressed: _backToLogin),
                   ],
                 ],
               ),

@@ -121,7 +121,9 @@ class AmenityBookingCard extends StatelessWidget {
             children: [
               Expanded(child: Text(booking.amenityName, style: theme.textTheme.titleSmall)),
               Gaps.hSm,
-              StatusChip(label: booking.status.label, tone: booking.status.tone, icon: booking.status.icon, dense: true),
+              Flexible(
+                child: StatusChip(label: booking.status.label, tone: booking.status.tone, icon: booking.status.icon, dense: true),
+              ),
             ],
           ),
           Gaps.xs,

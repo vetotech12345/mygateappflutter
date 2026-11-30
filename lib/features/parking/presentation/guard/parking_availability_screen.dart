@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../../../core/widgets/layout.dart';
@@ -22,9 +23,9 @@ class ParkingAvailabilityScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return GuardParkingGate(
-      title: 'Parking availability',
+      title: CurrentStrings.value.parkingAvailability,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Parking availability')),
+        appBar: AppBar(title: Text(context.l10n.parkingAvailability)),
         body: AsyncValueView<GuardParkingDashboard>(
           value: ref.watch(guardParkingDashboardProvider),
           onRetry: () => ref.invalidate(guardParkingDashboardProvider),
@@ -81,7 +82,7 @@ class _SlotMapSheet extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
         children: [
           Text(area.name, style: theme.textTheme.titleLarge),
-          Text([area.usage.label, if (area.level != null) 'Level ${area.level}'].join(' · '), style: theme.textTheme.bodySmall),
+          Text([area.usage.label, if (area.level != null) CurrentStrings.value.levelValue('${area.level}')].join(' · '), style: theme.textTheme.bodySmall),
           Gaps.md,
           Wrap(
             spacing: AppSpacing.md,
@@ -141,7 +142,7 @@ class _SlotTile extends StatelessWidget {
     final colors = slot.status.tone.resolve(context);
     final occupant = slot.occupiedBy;
     return Semantics(
-      label: 'Slot ${slot.number}, ${slot.status.label}${occupant == null ? '' : ', ${VehicleNumber.display(occupant)}'}',
+      label: '${CurrentStrings.value.slotNumber(slot.number)}, ${slot.status.label}${occupant == null ? '' : ', ${VehicleNumber.display(occupant)}'}',
       excludeSemantics: true,
       child: Container(
         width: 92,

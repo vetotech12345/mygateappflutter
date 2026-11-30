@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -29,13 +30,13 @@ class GuardParkingDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return GuardParkingGate(
-      title: 'Vehicles & parking',
+      title: CurrentStrings.value.vehiclesAndParking,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Vehicles & parking'),
+          title: Text(context.l10n.vehiclesAndParking),
           actions: [
             IconButton(
-              tooltip: 'Search vehicles',
+              tooltip: context.l10n.searchVehicles,
               icon: const Icon(Icons.search_rounded),
               onPressed: () => context.push(AppRoutes.guardVehicleSearch),
             ),
@@ -49,7 +50,7 @@ class GuardParkingDashboardScreen extends ConsumerWidget {
               children: [
                 const ParkingDemoBanner(),
                 const OffDutyBanner(),
-                const SectionHeader(title: 'Vehicle actions'),
+                SectionHeader(title: context.l10n.vehicleActions),
                 const GuardVehicleActions(),
                 Gaps.xl,
                 AsyncValueView<GuardParkingDashboard>(
@@ -80,53 +81,53 @@ class _DashboardBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(title: 'Today'),
+        SectionHeader(title: context.l10n.rangeToday),
         StatGrid(minTileWidth: AppSizes.statTileMinWidthCompact, children: [
           StatTile(
             icon: Icons.local_parking_rounded,
             value: '${data.vehiclesInside}',
-            label: 'Vehicles inside',
+            label: context.l10n.vehiclesInside,
             tone: StatusTone.primary,
             onTap: () => context.push(sessions(SessionScope.active)),
           ),
           StatTile(
             icon: Icons.login_rounded,
             value: '${data.todayEntries}',
-            label: "Today's entries",
+            label: context.l10n.todaysEntries,
             tone: StatusTone.success,
             onTap: () => context.push(sessions(SessionScope.history)),
           ),
           StatTile(
             icon: Icons.logout_rounded,
             value: '${data.todayExits}',
-            label: "Today's exits",
+            label: context.l10n.todaysExits,
             tone: StatusTone.neutral,
             onTap: () => context.push(sessions(SessionScope.history)),
           ),
           StatTile(
             icon: Icons.people_alt_rounded,
             value: '${data.visitorVehiclesWaiting}',
-            label: 'Visitor vehicles expected',
+            label: context.l10n.visitorVehiclesExpected,
             tone: StatusTone.info,
             onTap: () => context.push(AppRoutes.guardVehicleEntry),
           ),
           StatTile(
             icon: Icons.local_parking_outlined,
             value: '${data.availableSlots}/${data.totalSlots}',
-            label: 'Slots free',
+            label: context.l10n.slotsFree,
             tone: StatusTone.success,
             onTap: () => context.push(AppRoutes.guardParkingAvailability),
           ),
           StatTile(
             icon: Icons.pending_actions_rounded,
             value: '${data.pendingRequests}',
-            label: 'Pending parking requests',
+            label: context.l10n.pendingParkingRequests,
             tone: StatusTone.warning,
           ),
           StatTile(
             icon: Icons.payments_rounded,
             value: '${data.activePaidSessions}',
-            label: 'Paid sessions',
+            label: context.l10n.paidSessions,
             tone: StatusTone.highlight,
             onTap: () => context.push(Uri(
               path: AppRoutes.guardParkingSessions,
@@ -136,15 +137,15 @@ class _DashboardBody extends StatelessWidget {
           StatTile(
             icon: Icons.timer_off_rounded,
             value: '${data.overstayCount}',
-            label: 'Overstays',
+            label: context.l10n.overstays,
             tone: StatusTone.danger,
             onTap: () => context.push(sessions(SessionScope.overstay)),
           ),
         ]),
         Gaps.xxl,
         SectionHeader(
-          title: 'Parking availability',
-          actionLabel: 'Slot map',
+          title: context.l10n.parkingAvailability,
+          actionLabel: context.l10n.slotMap,
           onAction: () => context.push(AppRoutes.guardParkingAvailability),
         ),
         for (final area in data.areas) ...[
@@ -153,12 +154,12 @@ class _DashboardBody extends StatelessWidget {
         ],
         Gaps.xl,
         SectionHeader(
-          title: 'Recent vehicle movements',
-          actionLabel: 'All sessions',
+          title: context.l10n.recentVehicleMovements,
+          actionLabel: context.l10n.allSessions,
           onAction: () => context.push(sessions(SessionScope.history)),
         ),
         if (data.recentSessions.isEmpty)
-          const EmptyState(icon: Icons.local_parking_rounded, title: 'No vehicle movements yet', compact: true)
+          EmptyState(icon: Icons.local_parking_rounded, title: context.l10n.noVehicleMovements, compact: true)
         else
           for (final session in data.recentSessions) ...[
             ParkingSessionCard(
@@ -181,29 +182,29 @@ class GuardVehicleActions extends StatelessWidget {
     final actions = [
       QuickActionTile.large(
         icon: Icons.login_rounded,
-        label: 'Vehicle Entry',
-        subtitle: 'Verify, then record entry',
+        label: context.l10n.actionVehicleEntry,
+        subtitle: context.l10n.verifyThenRecord,
         tone: StatusTone.primary,
         onTap: () => context.push(AppRoutes.guardVehicleEntry),
       ),
       QuickActionTile.large(
         icon: Icons.logout_rounded,
-        label: 'Vehicle Exit',
-        subtitle: 'Charges and exit',
+        label: context.l10n.vehicleExit,
+        subtitle: context.l10n.chargesAndExit,
         tone: StatusTone.success,
         onTap: () => context.push(AppRoutes.guardVehicleExit),
       ),
       QuickActionTile.large(
         icon: Icons.search_rounded,
-        label: 'Search Vehicle',
-        subtitle: 'Number, flat, slot, permit',
+        label: context.l10n.searchVehicle,
+        subtitle: context.l10n.searchVehicleSub,
         tone: StatusTone.info,
         onTap: () => context.push(AppRoutes.guardVehicleSearch),
       ),
       QuickActionTile.large(
         icon: Icons.apartment_rounded,
-        label: 'Society Vehicles',
-        subtitle: 'Society, staff, service',
+        label: context.l10n.societyVehicles,
+        subtitle: context.l10n.societyVehiclesSub,
         tone: StatusTone.neutral,
         onTap: () => context.push(
           Uri(path: AppRoutes.guardVehicleSearch, queryParameters: {'category': VehicleCategory.society.name}).toString(),
@@ -257,14 +258,14 @@ class AreaAvailabilityTile extends StatelessWidget {
                   children: [
                     Text(area.name, style: theme.textTheme.titleSmall),
                     Text(
-                      [area.usage.label, if (area.level != null) 'Level ${area.level}'].join(' · '),
+                      [area.usage.label, if (area.level != null) CurrentStrings.value.levelValue('${area.level}')].join(' · '),
                       style: theme.textTheme.bodySmall,
                     ),
                     if (area.isReserved)
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.xs),
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: StatusChip(
-                          label: 'Reserved',
+                          label: context.l10n.reserved,
                           tone: StatusTone.warning,
                           icon: Icons.lock_outline_rounded,
                           dense: true,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/formatters.dart';
@@ -57,7 +58,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       await ref.read(profileControllerProvider).save(name: _name.text.trim(), email: email.isEmpty ? null : email);
       if (!mounted) return;
       if (widget.isEditing) {
-        context.showMessage('Profile updated');
+        context.showMessage(context.l10n.profileUpdated);
         context.pop();
       }
       // First-time setup: the router redirects to the dashboard.
@@ -81,20 +82,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: widget.isEditing ? const Text('Edit profile') : null,
+        title: widget.isEditing ? Text(context.l10n.editProfile) : null,
         automaticallyImplyLeading: widget.isEditing,
         actions: [
           if (!widget.isEditing)
             TextButton(
               onPressed: () => ref.read(authControllerProvider.notifier).logout(),
-              child: const Text('Log out'),
+              child: Text(context.l10n.logOut),
             ),
         ],
       ),
       body: FormScaffoldBody(
         bottom: AppButton(
           key: const ValueKey('save-profile'),
-          label: widget.isEditing ? 'Save changes' : 'Continue',
+          label: widget.isEditing ? context.l10n.saveChanges : context.l10n.continueLabel,
           isLoading: _saving,
           onPressed: _save,
         ),
@@ -102,8 +103,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           if (!widget.isEditing) ...[
             AuthStepHeader(
               icon: Icons.person_outline_rounded,
-              title: 'Complete your profile',
-              subtitle: 'Signed in as ${Formatters.mobile(user.mobile)}. Tell us your name so security staff and neighbours recognise you.',
+              title: context.l10n.completeProfile,
+              subtitle: context.l10n.profileSetupSubtitle(Formatters.mobile(user.mobile)),
             ),
             Gaps.xxl,
           ],
@@ -113,19 +114,19 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               children: [
                 AppTextField(
                   fieldKey: const ValueKey('name-field'),
-                  label: 'Full name',
-                  hint: 'e.g. Priya Sharma',
+                  label: context.l10n.fullName,
+                  hint: context.l10n.nameExampleHint,
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.name],
                   maxLength: AppConstants.nameMaxLength,
-                  validator: (v) => Validators.personName(v, field: 'Full name'),
+                  validator: (v) => Validators.personName(v, field: context.l10n.fullName),
                   errorText: _fieldErrors['name'],
                 ),
                 Gaps.sm,
                 AppTextField(
-                  label: 'Email address (optional)',
+                  label: context.l10n.emailOptional,
                   hint: 'you@example.com',
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
@@ -142,7 +143,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           SocietyInfoCard(user: user),
           Gaps.md,
           Text(
-            'Society, flat and role details are managed by your society office. Contact them if anything looks wrong.',
+            context.l10n.profileManagedByOffice,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

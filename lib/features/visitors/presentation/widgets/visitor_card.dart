@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_avatar.dart';
@@ -100,15 +101,15 @@ class VisitorCard extends ConsumerWidget {
   static (IconData, String) _timeInfo(Visitor v) {
     switch (v.status) {
       case VisitorStatus.pending:
-        return (Icons.schedule_rounded, 'Waiting since ${Formatters.time(v.requestedAt)}${v.gate == null ? '' : ' · ${v.gate!.name}'}');
+        return (Icons.schedule_rounded, '${CurrentStrings.value.waitingSince(Formatters.time(v.requestedAt))}${v.gate == null ? '' : ' · ${v.gate!.name}'}');
       case VisitorStatus.preApproved:
         final until = v.validUntil;
-        return (Icons.event_available_outlined, until == null ? 'Invite active' : 'Valid until ${Formatters.smartDateTime(until)}');
+        return (Icons.event_available_outlined, until == null ? CurrentStrings.value.inviteActive : CurrentStrings.value.validUntil(Formatters.smartDateTime(until)));
       case VisitorStatus.checkedIn:
         final entry = v.entryAt ?? v.requestedAt;
-        return (Icons.login_rounded, 'Entered ${Formatters.smartDateTime(entry)}');
+        return (Icons.login_rounded, CurrentStrings.value.enteredAt(Formatters.smartDateTime(entry)));
       case VisitorStatus.checkedOut:
-        return (Icons.logout_rounded, 'Exited ${Formatters.smartDateTime(v.exitAt ?? v.requestedAt)}');
+        return (Icons.logout_rounded, CurrentStrings.value.exitedAt(Formatters.smartDateTime(v.exitAt ?? v.requestedAt)));
       case VisitorStatus.approved:
       case VisitorStatus.rejected:
         return (Icons.history_rounded, '${v.status.label} ${Formatters.smartDateTime(v.decidedAt ?? v.requestedAt)}');

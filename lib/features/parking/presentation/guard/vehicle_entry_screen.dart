@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -42,7 +43,7 @@ class VehicleEntryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      GuardParkingGate(title: 'Vehicle entry', child: _VehicleEntryBody(initialVehicle: initialVehicle));
+      GuardParkingGate(title: CurrentStrings.value.vehicleEntryTitle, child: _VehicleEntryBody(initialVehicle: initialVehicle));
 }
 
 class _VehicleEntryBody extends ConsumerStatefulWidget {
@@ -96,16 +97,16 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
   }
 
   Future<void> _confirmEntry(VehicleVerification v, {ParkingRate? paidRate}) async {
-    final gate = ref.read(currentUserProvider)?.guard?.gate.name ?? 'the gate';
+    final gate = ref.read(currentUserProvider)?.guard?.gate.name ?? context.l10n.theGate;
     final confirmed = await showConfirmDialog(
       context,
-      title: paidRate == null ? 'Confirm entry?' : 'Start paid parking?',
+      title: paidRate == null ? context.l10n.confirmEntryQuestion : context.l10n.startPaidParkingQuestion,
       message: [
-        'Confirm ${v.displayVehicleNumber} is entering through $gate now.',
-        if (paidRate == null && v.slot != null) 'Direct it to slot ${v.slot!.label}.',
-        if (paidRate != null) 'Charges at ${paidRate.amount.format()} ${paidRate.billingUnit.label} are calculated by the server at exit.',
+        context.l10n.confirmEnteringThrough(v.displayVehicleNumber, gate),
+        if (paidRate == null && v.slot != null) context.l10n.directToSlot(v.slot!.label),
+        if (paidRate != null) context.l10n.chargesCalculatedAtExit(paidRate.amount.format(), paidRate.billingUnit.label),
       ].join(' '),
-      confirmLabel: paidRate == null ? 'Record entry' : 'Start paid parking',
+      confirmLabel: paidRate == null ? context.l10n.recordEntry : context.l10n.startPaidParking,
     );
     if (!confirmed || !mounted) return;
     try {
@@ -123,7 +124,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
         _entered = session;
         _result = null;
       });
-      context.showMessage('Entry recorded for ${session.displayVehicleNumber}.');
+      context.showMessage(context.l10n.entryRecordedFor(session.displayVehicleNumber));
     } catch (error) {
       if (!mounted) return;
       final exception = AppException.from(error);
@@ -168,7 +169,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
     final entered = _entered;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vehicle entry')),
+      appBar: AppBar(title: Text(context.l10n.vehicleEntryTitle)),
       body: ContentContainer(
         child: ListView(
           padding: AppSpacing.screenPadding,
@@ -181,7 +182,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const FieldLabel('Vehicle number'),
+                    FieldLabel(context.l10n.vehicleNumber),
                     TextFormField(
                       key: const ValueKey('entry-vehicle-number'),
                       controller: _number,
@@ -201,7 +202,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
                     Gaps.md,
                     AppButton(
                       key: const ValueKey('verify-vehicle'),
-                      label: 'Verify vehicle',
+                      label: context.l10n.verifyVehicle,
                       icon: Icons.verified_user_rounded,
                       size: AppButtonSize.large,
                       isLoading: verifying,
@@ -209,7 +210,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
                     ),
                     Gaps.sm,
                     Text(
-                      'The server checks registration, permits, visitor approval and parking capacity before entry.',
+                      context.l10n.serverChecksNote,
                       style: theme.textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
@@ -220,7 +221,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
             Gaps.lg,
             if (_expiredMessage != null) ...[
               InlineBanner(
-                title: 'Verify again',
+                title: context.l10n.verifyAgain,
                 message: _expiredMessage!,
                 tone: StatusTone.warning,
                 icon: Icons.history_toggle_off_rounded,
@@ -249,7 +250,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
       case VerificationDecision.allowed:
         widgets.add(AppButton(
           key: const ValueKey('confirm-entry'),
-          label: 'Confirm entry',
+          label: context.l10n.confirmEntry,
           icon: Icons.login_rounded,
           size: AppButtonSize.large,
           isLoading: entering,
@@ -260,7 +261,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
         if (session != null) {
           widgets.add(AppButton.tonal(
             key: const ValueKey('open-active-session'),
-            label: 'Open session · record exit',
+            label: context.l10n.openSessionRecordExit,
             icon: Icons.logout_rounded,
             size: AppButtonSize.large,
             onPressed: () => context.push(AppRoutes.guardParkingSession(session.id)),
@@ -269,7 +270,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
       case VerificationDecision.needsVisitorApproval:
         final visitor = v.visitor;
         widgets.add(AppButton.tonal(
-          label: visitor == null ? 'Pending approvals' : 'Open visitor request',
+          label: visitor == null ? context.l10n.statPendingApprovals : context.l10n.openVisitorRequest,
           icon: Icons.how_to_reg_rounded,
           size: AppButtonSize.large,
           onPressed: () => context.push(visitor == null
@@ -279,7 +280,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
       case VerificationDecision.notRegistered:
         widgets.add(AppButton.tonal(
           key: const ValueKey('register-visitor-vehicle'),
-          label: 'Register visitor for approval',
+          label: context.l10n.registerVisitorForApproval,
           icon: Icons.person_add_alt_1_rounded,
           size: AppButtonSize.large,
           onPressed: () => context.push(
@@ -287,9 +288,9 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
           ),
         ));
       case VerificationDecision.denied:
-        widgets.add(const InlineBanner(
-          title: 'Do not allow entry',
-          message: 'The server did not authorise this vehicle. Contact your supervisor if the driver disputes it.',
+        widgets.add(InlineBanner(
+          title: context.l10n.doNotAllowEntry,
+          message: context.l10n.serverNotAuthorised,
           tone: StatusTone.danger,
           icon: Icons.gpp_bad_rounded,
         ));
@@ -306,7 +307,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
     final theme = Theme.of(context);
     final rate = v.rates.where((r) => r.id == _rateId).firstOrNull;
     return [
-      const SectionHeader(title: 'Paid parking', subtitle: 'Rates configured by the society'),
+      SectionHeader(title: context.l10n.paidParking, subtitle: context.l10n.ratesBySociety),
       ChoiceChipBar<String>(
         wrap: true,
         large: true,
@@ -324,10 +325,10 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
         Gaps.md,
         if (rate.description != null) Text(rate.description!, style: theme.textTheme.bodySmall),
         if (_estimate != null)
-          QuoteCard(quote: _estimate!, title: 'Estimate for 2 hours')
+          QuoteCard(quote: _estimate!, title: context.l10n.estimateTwoHours)
         else
           AppButton.outlined(
-            label: 'Show estimate for 2 hours',
+            label: context.l10n.showEstimateTwoHours,
             icon: Icons.calculate_rounded,
             isLoading: _estimating,
             onPressed: () => _estimatePaid(rate),
@@ -335,7 +336,7 @@ class _VehicleEntryBodyState extends ConsumerState<_VehicleEntryBody> {
         Gaps.md,
         AppButton(
           key: const ValueKey('start-paid-parking'),
-          label: 'Start paid parking',
+          label: context.l10n.startPaidParking,
           icon: Icons.payments_rounded,
           size: AppButtonSize.large,
           isLoading: entering,
@@ -390,30 +391,30 @@ class _VerificationCard extends StatelessWidget {
           ),
           if (v.flat != null || v.slot != null || v.permit != null || v.validUntil != null || visitor != null) ...[
             const Divider(height: AppSpacing.xl),
-            if (v.flat != null) InfoRow(icon: Icons.door_front_door_outlined, label: 'Flat', value: v.flat!.label),
+            if (v.flat != null) InfoRow(icon: Icons.door_front_door_outlined, label: context.l10n.flat, value: v.flat!.label),
             if (visitor != null)
               InfoRow(
                 icon: Icons.person_outline_rounded,
-                label: 'Visitor',
+                label: context.l10n.visitorLabel,
                 value: visitor.name,
                 trailing: StatusChip(label: visitor.status.label, tone: visitor.status.tone, dense: true),
               ),
-            if (v.slot != null) InfoRow(icon: Icons.local_parking_rounded, label: 'Slot', value: v.slot!.label),
+            if (v.slot != null) InfoRow(icon: Icons.local_parking_rounded, label: context.l10n.slot, value: v.slot!.label),
             if (v.permit != null)
               InfoRow(
                 icon: Icons.confirmation_number_outlined,
-                label: 'Permit',
+                label: context.l10n.permit,
                 value: [v.permit!.permitNumber, if (v.permit!.type != null) v.permit!.type!.label].join(' · '),
               ),
             if (v.validUntil != null)
-              InfoRow(icon: Icons.event_busy_rounded, label: 'Allowed until', value: Formatters.smartDateTime(v.validUntil!)),
+              InfoRow(icon: Icons.event_busy_rounded, label: context.l10n.allowedUntil, value: Formatters.smartDateTime(v.validUntil!)),
           ],
           for (final reason in v.reasons) _Bullet(text: reason, tone: StatusTone.danger, icon: Icons.error_outline_rounded),
           for (final warning in v.warnings) _Bullet(text: warning, tone: StatusTone.warning, icon: Icons.warning_amber_rounded),
           if (v.expiresAt != null && v.canEnter)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text('This check is valid until ${Formatters.time(v.expiresAt!)}.', style: theme.textTheme.bodySmall),
+              child: Text(context.l10n.checkValidUntil(Formatters.time(v.expiresAt!)), style: theme.textTheme.bodySmall),
             ),
         ],
       ),
@@ -469,8 +470,8 @@ class _EntryRecordedCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(liveRegion: true, child: Text('Entry recorded', style: theme.textTheme.titleLarge)),
-                    Text('At ${Formatters.time(s.entryAt)} (server time)', style: theme.textTheme.bodySmall),
+                    Semantics(liveRegion: true, child: Text(context.l10n.entryRecordedTitle, style: theme.textTheme.titleLarge)),
+                    Text(context.l10n.atServerTime(Formatters.time(s.entryAt)), style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -479,21 +480,21 @@ class _EntryRecordedCard extends StatelessWidget {
           Gaps.md,
           Center(child: VehiclePlate(number: s.vehicleNumber, large: true)),
           Gaps.md,
-          InfoRow(icon: Icons.local_parking_rounded, label: 'Assigned slot', value: s.slot?.label ?? 'Any free slot in the area'),
+          InfoRow(icon: Icons.local_parking_rounded, label: context.l10n.assignedSlot, value: s.slot?.label ?? context.l10n.anyFreeSlot),
           if (s.validUntil != null)
-            InfoRow(icon: Icons.event_busy_rounded, label: 'Valid parking period', value: 'Until ${Formatters.smartDateTime(s.validUntil!)}'),
-          InfoRow(icon: s.category.icon, label: 'Type', value: s.category.label),
+            InfoRow(icon: Icons.event_busy_rounded, label: context.l10n.validParkingPeriod, value: context.l10n.untilTime(Formatters.smartDateTime(s.validUntil!))),
+          InfoRow(icon: s.category.icon, label: context.l10n.type, value: s.category.label),
           if (s.visitorId != null)
-            Text('The visitor check-in was recorded with this entry.', style: theme.textTheme.bodySmall),
+            Text(context.l10n.visitorCheckInRecorded, style: theme.textTheme.bodySmall),
           if (s.charges.rate != null)
-            Text('Charges: ${s.charges.rate!.amount.format()} ${s.charges.rate!.billingUnit.label}, collected at exit.',
+            Text(context.l10n.chargesCollectedAtExit(s.charges.rate!.amount.format(), s.charges.rate!.billingUnit.label),
                 style: theme.textTheme.bodySmall),
           Gaps.lg,
           Row(
             children: [
               Expanded(
                 child: AppButton.outlined(
-                  label: 'Open session',
+                  label: context.l10n.openSession,
                   onPressed: () => context.push(AppRoutes.guardParkingSession(s.id)),
                 ),
               ),

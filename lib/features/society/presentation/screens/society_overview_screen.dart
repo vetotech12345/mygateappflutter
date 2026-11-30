@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -42,7 +43,7 @@ class SocietyOverviewScreen extends ConsumerWidget {
     final isGuard = user.role == UserRole.guard;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My society')),
+      appBar: AppBar(title: Text(context.l10n.mySociety)),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(parkingConfigProvider);
@@ -54,16 +55,16 @@ class SocietyOverviewScreen extends ConsumerWidget {
             children: [
               _SocietyHeader(user: user, society: society),
               Gaps.xl,
-              const SectionHeader(title: 'Address & contacts'),
+              SectionHeader(title: context.l10n.addressContacts),
               const _SocietyContacts(),
               Gaps.xl,
               if (isGuard) ...[
-                const SectionHeader(title: 'Your assignment'),
+                SectionHeader(title: context.l10n.yourAssignment),
                 _GuardAssignment(guard: user.guard!),
               ] else ...[
                 SectionHeader(
-                  title: user.resident!.flats.length > 1 ? 'Your flats' : 'Your flat',
-                  subtitle: user.resident!.occupancy == OccupancyType.owner ? 'Owner' : 'Tenant',
+                  title: user.resident!.flats.length > 1 ? context.l10n.yourFlats : context.l10n.yourFlat,
+                  subtitle: user.resident!.occupancy == OccupancyType.owner ? context.l10n.owner : context.l10n.tenant,
                 ),
                 for (final flat in user.resident!.flats) ...[
                   _FlatCard(flat: flat, isPrimary: flat == user.resident!.primaryFlat),
@@ -71,16 +72,16 @@ class SocietyOverviewScreen extends ConsumerWidget {
                 ],
               ],
               Gaps.lg,
-              const SectionHeader(title: 'Society memberships'),
+              SectionHeader(title: context.l10n.societyMemberships),
               SocietyMembershipsCard(user: user),
               if (parkingAvailable) ...[
                 Gaps.xl,
-                const SectionHeader(title: 'Parking rules'),
+                SectionHeader(title: context.l10n.parkingRules),
                 const _ParkingRules(),
                 Gaps.xl,
                 AppButton.tonal(
                   key: const ValueKey('society-parking-action'),
-                  label: isGuard ? 'Open vehicles & parking' : 'Manage parking & vehicles',
+                  label: isGuard ? context.l10n.openVehiclesParking : context.l10n.manageParkingVehicles,
                   icon: Icons.local_parking_rounded,
                   onPressed: () => context.push(isGuard ? AppRoutes.guardParking : AppRoutes.residentParking),
                 ),
@@ -133,12 +134,12 @@ class _SocietyHeader extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               StatusChip(
-                label: user.role == UserRole.guard ? 'Security staff' : 'Resident',
+                label: user.role == UserRole.guard ? context.l10n.securityStaff : context.l10n.residentLabel,
                 tone: StatusTone.info,
                 icon: user.role == UserRole.guard ? Icons.shield_outlined : Icons.home_outlined,
               ),
               StatusChip(
-                label: membership == null || membership.isActive ? 'Active member' : 'Membership pending',
+                label: membership == null || membership.isActive ? context.l10n.activeMember : context.l10n.membershipPendingLabel,
                 tone: membership == null || membership.isActive ? StatusTone.success : StatusTone.warning,
                 icon: Icons.verified_rounded,
               ),
@@ -172,21 +173,21 @@ class _SocietyContacts extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InfoGroup(children: [
-            if (profile.fullAddress != null) InfoRow(icon: Icons.place_outlined, label: 'Address', value: profile.fullAddress!),
+            if (profile.fullAddress != null) InfoRow(icon: Icons.place_outlined, label: context.l10n.address, value: profile.fullAddress!),
             if (profile.contactPhone != null)
               InfoRow(
                 icon: Icons.call_outlined,
-                label: 'Society office',
+                label: context.l10n.societyOffice,
                 value: profile.contactPhone!,
                 trailing: IconButton(
-                  tooltip: 'Call the society office',
+                  tooltip: context.l10n.callSocietyOffice,
                   icon: const Icon(Icons.call_rounded),
                   onPressed: () => callNumber(context, profile.contactPhone!),
                 ),
               ),
-            if (profile.contactEmail != null) InfoRow(icon: Icons.mail_outline_rounded, label: 'Email', value: profile.contactEmail!),
-            if (profile.officeHours != null) InfoRow(icon: Icons.schedule_rounded, label: 'Office hours', value: profile.officeHours!),
-            if (profile.code != null) InfoRow(icon: Icons.tag_rounded, label: 'Society code', value: profile.code!),
+            if (profile.contactEmail != null) InfoRow(icon: Icons.mail_outline_rounded, label: context.l10n.email, value: profile.contactEmail!),
+            if (profile.officeHours != null) InfoRow(icon: Icons.schedule_rounded, label: context.l10n.officeHours, value: profile.officeHours!),
+            if (profile.code != null) InfoRow(icon: Icons.tag_rounded, label: context.l10n.societyCode, value: profile.code!),
           ]),
           if (profile.towers.isNotEmpty) ...[
             Gaps.md,
@@ -198,8 +199,8 @@ class _SocietyContacts extends ConsumerWidget {
                   StatusChip(
                     label: [
                       tower.name,
-                      if (tower.floorCount != null) '${tower.floorCount} floors',
-                      if (tower.wings.isNotEmpty) 'wings ${tower.wings.join(', ')}',
+                      if (tower.floorCount != null) context.l10n.floorsCount(tower.floorCount!),
+                      if (tower.wings.isNotEmpty) context.l10n.wingsList(tower.wings.join(', ')),
                     ].join(' · '),
                     tone: StatusTone.neutral,
                     icon: Icons.domain_rounded,
@@ -232,25 +233,25 @@ class _FlatCard extends ConsumerWidget {
             children: [
               const ToneIcon(icon: Icons.door_front_door_outlined, tone: StatusTone.primary),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text('Flat ${flat.label}', style: theme.textTheme.titleMedium)),
-              if (isPrimary) const StatusChip(label: 'Primary', tone: StatusTone.success, dense: true),
+              Expanded(child: Text(context.l10n.flatValue(flat.label), style: theme.textTheme.titleMedium)),
+              if (isPrimary) StatusChip(label: context.l10n.primary, tone: StatusTone.success, dense: true),
             ],
           ),
           Gaps.sm,
           InfoRow(
             icon: Icons.domain_rounded,
-            label: 'Tower',
+            label: context.l10n.tower,
             value: details?.towerName ?? flat.towerLabel,
           ),
           if ((details?.wing ?? flat.wing) != null)
-            InfoRow(icon: Icons.call_split_rounded, label: 'Wing', value: (details?.wing ?? flat.wing)!),
-          if (details?.floorLabel != null) InfoRow(icon: Icons.stairs_outlined, label: 'Floor', value: details!.floorLabel!),
-          InfoRow(icon: Icons.tag_rounded, label: 'Flat number', value: flat.number),
+            InfoRow(icon: Icons.call_split_rounded, label: context.l10n.wing, value: (details?.wing ?? flat.wing)!),
+          if (details?.floorLabel != null) InfoRow(icon: Icons.stairs_outlined, label: context.l10n.floor, value: details!.floorLabel!),
+          InfoRow(icon: Icons.tag_rounded, label: context.l10n.flatNumber, value: flat.number),
           if (details?.flatType != null || details?.areaSqft != null)
             InfoRow(
               icon: Icons.square_foot_rounded,
-              label: 'Type & size',
-              value: [?details?.flatType, if (details?.areaSqft != null) '${details!.areaSqft} sq ft'].join(' · '),
+              label: context.l10n.typeAndSize,
+              value: [?details?.flatType, if (details?.areaSqft != null) context.l10n.areaSqft('${details!.areaSqft}')].join(' · '),
             ),
         ],
       ),
@@ -266,14 +267,14 @@ class _GuardAssignment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InfoGroup(children: [
-      InfoRow(icon: Icons.sensor_door_outlined, label: 'Assigned gate', value: guard.gate.name),
-      if (guard.shiftLabel != null) InfoRow(icon: Icons.schedule_rounded, label: 'Shift', value: guard.shiftLabel!),
+      InfoRow(icon: Icons.sensor_door_outlined, label: context.l10n.assignedGate, value: guard.gate.name),
+      if (guard.shiftLabel != null) InfoRow(icon: Icons.schedule_rounded, label: context.l10n.shift, value: guard.shiftLabel!),
       InfoRow(
         icon: Icons.verified_user_outlined,
-        label: 'Duty status',
-        value: guard.isOnDuty ? 'On duty' : 'Off duty',
+        label: context.l10n.dutyStatus,
+        value: guard.isOnDuty ? context.l10n.onDuty : context.l10n.offDuty,
         trailing: StatusChip(
-          label: guard.isOnDuty ? 'On duty' : 'Off duty',
+          label: guard.isOnDuty ? context.l10n.onDuty : context.l10n.offDuty,
           tone: guard.isOnDuty ? StatusTone.success : StatusTone.warning,
           dense: true,
         ),
@@ -300,7 +301,7 @@ class _ParkingRules extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (config.rules.isEmpty) Text('No parking rules published yet.', style: theme.textTheme.bodyMedium),
+                if (config.rules.isEmpty) Text(context.l10n.noParkingRules, style: theme.textTheme.bodyMedium),
                 for (final (index, rule) in config.rules.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -318,23 +319,23 @@ class _ParkingRules extends ConsumerWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     StatusChip(
-                      label: config.visitorParkingEnabled ? 'Visitor parking offered' : 'No visitor parking',
+                      label: config.visitorParkingEnabled ? context.l10n.visitorParkingOffered : context.l10n.noVisitorParking,
                       tone: config.visitorParkingEnabled ? StatusTone.success : StatusTone.neutral,
                       dense: true,
                     ),
                     StatusChip(
-                      label: config.paidParkingEnabled ? 'Paid parking offered' : 'No paid parking',
+                      label: config.paidParkingEnabled ? context.l10n.paidParkingOffered : context.l10n.noPaidParking,
                       tone: config.paidParkingEnabled ? StatusTone.highlight : StatusTone.neutral,
                       dense: true,
                     ),
-                    StatusChip(label: 'Up to ${config.maxVehiclesPerFlat} vehicles per flat', tone: StatusTone.info, dense: true),
+                    StatusChip(label: context.l10n.maxVehiclesPerFlat(config.maxVehiclesPerFlat), tone: StatusTone.info, dense: true),
                   ],
                 ),
               ],
             ),
           ),
           Gaps.xl,
-          const SectionHeader(title: 'Parking areas', subtitle: 'Configured by the society office'),
+          SectionHeader(title: context.l10n.parkingAreas, subtitle: context.l10n.configuredByOffice),
           for (final area in config.areas) ...[
             _AreaRow(area: area),
             Gaps.sm,
@@ -368,7 +369,7 @@ class _AreaRow extends StatelessWidget {
                 Text(
                   [
                     area.usage.label,
-                    if (area.level != null) 'Level ${area.level}',
+                    if (area.level != null) context.l10n.levelValue('${area.level}'),
                     if (area.vehicleTypes.isNotEmpty) area.vehicleTypes.map((t) => t.label).join('/'),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
@@ -381,8 +382,8 @@ class _AreaRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('${area.totalSlots} slots', style: theme.textTheme.labelLarge),
-              if (area.isReserved) const StatusChip(label: 'Reserved', tone: StatusTone.warning, dense: true),
+              Text(context.l10n.slotsCount(area.totalSlots), style: theme.textTheme.labelLarge),
+              if (area.isReserved) StatusChip(label: context.l10n.reserved, tone: StatusTone.warning, dense: true),
             ],
           ),
         ],

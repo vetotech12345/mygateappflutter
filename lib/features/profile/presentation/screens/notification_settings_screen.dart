@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -56,10 +57,10 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     if (!mounted) return;
     setState(() => _requesting = false);
     context.showMessage(switch (permission) {
-      PushPermission.granted => 'Push notifications are on for this device.',
-      PushPermission.denied => 'Notifications are blocked. Turn them on in your phone settings.',
-      PushPermission.unsupported => 'Push notifications are not configured for this build.',
-      PushPermission.notDetermined => 'Notification permission was not granted.',
+      PushPermission.granted => CurrentStrings.value.pushOn,
+      PushPermission.denied => CurrentStrings.value.pushBlocked,
+      PushPermission.unsupported => CurrentStrings.value.pushUnsupported,
+      PushPermission.notDetermined => CurrentStrings.value.pushNotGranted,
     });
   }
 
@@ -71,7 +72,7 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     final pushSupported = ref.watch(pushNotificationServiceProvider).isSupported;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(context.l10n.notificationsTitle)),
       body: AsyncValueView<NotificationPreferences>(
         value: prefs,
         onRetry: () => ref.invalidate(notificationPreferencesProvider),
@@ -80,22 +81,22 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
             padding: AppSpacing.screenPadding,
             children: [
               if (!pushSupported)
-                const InlineBanner(
-                  title: 'Push notifications unavailable',
-                  message: 'Firebase is not configured for this build. Notifications still appear in the in-app list.',
+                InlineBanner(
+                  title: context.l10n.pushUnavailable,
+                  message: context.l10n.pushUnavailableMessage,
                   tone: StatusTone.warning,
                   icon: Icons.notifications_paused_outlined,
                 )
               else
                 InlineBanner(
-                  title: 'Device notifications',
-                  message: 'Allow notifications so you never miss someone at the gate.',
+                  title: context.l10n.deviceNotifications,
+                  message: context.l10n.allowNotificationsMessage,
                   tone: StatusTone.info,
                   icon: Icons.notifications_active_outlined,
-                  action: AppButton.tonal(label: 'Allow notifications', expand: false, isLoading: _requesting, onPressed: _enablePush),
+                  action: AppButton.tonal(label: context.l10n.allowNotifications, expand: false, isLoading: _requesting, onPressed: _enablePush),
                 ),
               Gaps.xl,
-              const SectionHeader(title: 'Notify me about'),
+              SectionHeader(title: context.l10n.notifyMeAbout),
               Card(
                 child: Column(
                   children: [
@@ -127,7 +128,7 @@ class _PreferenceTile extends ConsumerWidget {
       secondary: Icon(type.icon),
       title: Text(type.settingsLabel),
       subtitle: mandatory
-          ? Text(type == NotificationType.emergencyAlert ? 'Always on — needed for your safety' : 'Always on — needed for gate approvals')
+          ? Text(type == NotificationType.emergencyAlert ? context.l10n.alwaysOnSafety : context.l10n.alwaysOnApprovals)
           : null,
       value: preferences.isEnabled(type),
       onChanged: mandatory

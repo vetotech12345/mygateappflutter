@@ -1,11 +1,9 @@
 {
   "@@locale": "en",
-
   "navHome": "Home",
   "navNewEntry": "New Entry",
   "navHistory": "History",
   "navProfile": "Profile",
-
   "tryAgain": "Try again",
   "retry": "Retry",
   "cancel": "Cancel",
@@ -13,7 +11,6 @@
   "loadMore": "Load more",
   "search": "Search",
   "clearSearch": "Clear search",
-
   "errorNoInternet": "No internet connection",
   "errorTimeout": "Request timed out",
   "errorAccessDenied": "Access denied",
@@ -31,29 +28,50 @@
   "errorMsgFeatureUnavailable": "This feature isn't enabled on your society's server yet.",
   "errorMsgServer": "Something went wrong on our side. Please try again shortly.",
   "errorMsgUnknown": "Something went wrong. Please try again.",
-
   "offlineShowingSaved": "You're offline. Showing data saved at {time}.",
-  "@offlineShowingSaved": { "placeholders": { "time": { "type": "String" } } },
+  "@offlineShowingSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "offlineNoSaved": "You're offline. New entries need internet; saved lists are shown where available.",
   "serverUnreachableShowingSaved": "Can't reach the server. Showing data saved at {time}.",
-  "@serverUnreachableShowingSaved": { "placeholders": { "time": { "type": "String" } } },
-
+  "@serverUnreachableShowingSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dutyStatus": "Duty status",
   "onDuty": "On duty",
   "offDuty": "Off duty",
   "dutyRecordingAt": "Recording entries at {gate}",
-  "@dutyRecordingAt": { "placeholders": { "gate": { "type": "String" } } },
+  "@dutyRecordingAt": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
   "dutyStartPrompt": "Start your shift to record gate entries.",
   "shiftStarted": "Shift started. Stay alert!",
   "shiftEnded": "Shift ended.",
   "dutySwitchLabel": "On duty",
-
   "actionNewVisitor": "New Visitor Entry",
   "actionNewVisitorSub": "Register and request approval",
   "actionVisitorExit": "Visitor Exit",
   "actionVisitorExitSub": "Record departures",
   "insideNowCount": "{count} inside now",
-  "@insideNowCount": { "placeholders": { "count": { "type": "int" } } },
+  "@insideNowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "actionDelivery": "Delivery Entry",
   "actionDeliverySub": "Food, courier, parcels",
   "actionStaff": "Domestic Help Entry",
@@ -63,27 +81,53 @@
   "actionAlerts": "Emergency Alerts",
   "alertsNoneActive": "None active",
   "alertsActiveNow": "{count} active now",
-  "@alertsActiveNow": { "placeholders": { "count": { "type": "int" } } },
+  "@alertsActiveNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "actionKidExit": "Kid Exit",
   "kidNoPasses": "No passes right now",
   "kidReadyAndOut": "{ready} can leave · {out} out",
-  "@kidReadyAndOut": { "placeholders": { "ready": { "type": "int" }, "out": { "type": "int" } } },
+  "@kidReadyAndOut": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
   "actionGatePass": "Gate Pass",
   "gatePassCheckItems": "Check items going out",
   "gatePassValidNow": "{count} valid now",
-  "@gatePassValidNow": { "placeholders": { "count": { "type": "int" } } },
+  "@gatePassValidNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "actionHistory": "Entry History",
   "actionHistorySub": "Visitors, deliveries, staff",
   "actionVehicleEntry": "Vehicle Entry",
   "actionVehicleEntrySub": "Verify and record vehicles",
   "actionParking": "Vehicles & Parking",
   "actionParkingSub": "Exit, sessions, availability",
-
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
   "societyDetailsLabel": "{society}, society details",
-  "@societyDetailsLabel": { "placeholders": { "society": { "type": "String" } } },
+  "@societyDetailsLabel": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      }
+    }
+  },
   "todayAtGate": "Today at the gate",
   "statTodayVisitors": "Today's visitors",
   "statPendingApprovals": "Pending approvals",
@@ -94,7 +138,6 @@
   "quickActions": "Quick actions",
   "recentActivity": "Recent activity",
   "historyAction": "History",
-
   "newEntryTitle": "New entry",
   "offDutyTitle": "You're off duty",
   "offDutyMessage": "Start your shift before recording entries.",
@@ -103,7 +146,6 @@
   "preApprovedQuestion": "Pre-approved visitor?",
   "verifyInviteCode": "Verify invite code",
   "verifyInviteCodeSub": "Enter the 6-digit code shared by the resident",
-
   "entryHistoryTitle": "Entry history",
   "historyVisitors": "Visitors",
   "historyDeliveries": "Deliveries",
@@ -117,7 +159,6 @@
   "noDeliveryEntries": "No delivery entries",
   "noStaffAttendance": "No staff attendance",
   "tryLongerRange": "Try a longer date range.",
-
   "profileTitle": "Profile",
   "editProfile": "Edit profile",
   "securityStaff": "Security staff",
@@ -127,7 +168,6 @@
   "permDeliveryEntry": "Delivery entry",
   "permStaffAttendance": "Domestic staff attendance",
   "permVehicleEntry": "Vehicle entry, exit & parking",
-
   "settings": "Settings",
   "notificationPreferences": "Notification preferences",
   "helpSupport": "Help & Support",
@@ -142,9 +182,14 @@
   "logOut": "Log out",
   "logOutQuestion": "Log out?",
   "logOutMessage": "You will stop receiving gate notifications on this device until you sign in again.",
-
   "statusSemantics": "Status: {label}",
-  "@statusSemantics": { "placeholders": { "label": { "type": "String" } } },
+  "@statusSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "approvalsTitle": "Approvals",
   "tabWaiting": "Waiting",
   "tabReadyForEntry": "Ready for entry",
@@ -162,7 +207,13 @@
   "validInviteMessage": "Pre-approved by the resident. Check the visitor matches, then mark entry.",
   "visitorExitTitle": "Visitor exit",
   "visitorExitTitleCount": "Visitor exit · {count} inside",
-  "@visitorExitTitleCount": { "placeholders": { "count": { "type": "int" } } },
+  "@visitorExitTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noVisitorsInside": "No visitors inside",
   "noMatchingVisitorsInside": "No matching visitors inside",
   "visitorsInsideEmptyMessage": "Visitors appear here after their entry is recorded.",
@@ -175,7 +226,13 @@
   "staffNoPermission": "You can view staff, but recording their attendance needs permission from your supervisor.",
   "noStaffFound": "No staff found",
   "noStaffMatch": "No staff match \"{query}\"",
-  "@noStaffMatch": { "placeholders": { "query": { "type": "String" } } },
+  "@noStaffMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "staffRegisteredOnly": "Only staff registered by the society office can be checked in.",
   "gatePassCodeError": "Enter the 6-digit gate pass code",
   "gatePassTitle": "Gate pass",
@@ -191,7 +248,13 @@
   "kidPassRule": "Let a child leave only on a pass that is valid now. No pass? Keep them at the gate and call the flat.",
   "noKidPasses": "No kid passes right now",
   "noKidPassesMatch": "No passes match \"{query}\"",
-  "@noKidPassesMatch": { "placeholders": { "query": { "type": "String" } } },
+  "@noKidPassesMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "kidPassesFromParents": "Passes created by parents appear here.",
   "sectionOutNow": "Out now",
   "markReturn": "Mark return",
@@ -202,14 +265,25 @@
   "noEmergencyAlerts": "No emergency alerts",
   "alertsEmptyGuard": "Alerts raised by residents appear here and on your home screen.",
   "alertsEmptyResident": "In an emergency, raise an alert to reach security at every gate instantly.",
-
   "newVisitorTitle": "New visitor entry",
   "sendForApproval": "Send for approval",
   "requestSentTo": "Request sent to {flat}. Waiting for approval.",
-  "@requestSentTo": { "placeholders": { "flat": { "type": "String" } } },
+  "@requestSentTo": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
   "gateLabel": "Gate",
   "yourAssignedGate": "{gate} (your assigned gate)",
-  "@yourAssignedGate": { "placeholders": { "gate": { "type": "String" } } },
+  "@yourAssignedGate": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
   "visitorName": "Visitor name",
   "fullNameHint": "Full name",
   "mobileNumber": "Mobile number",
@@ -221,7 +295,13 @@
   "vehicleNumberOptional": "Vehicle number (optional)",
   "selectDeliveryType": "Select a delivery type",
   "deliverySentForApproval": "Sent to {flat} for approval.",
-  "@deliverySentForApproval": { "placeholders": { "flat": { "type": "String" } } },
+  "@deliverySentForApproval": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
   "deliveryNoApproval": "No approval needed. Mark entry when the agent goes in.",
   "deliveryEntryTitle": "Delivery entry",
   "registerDelivery": "Register delivery",
@@ -234,5 +314,1560 @@
   "packages": "Packages",
   "fewerPackages": "Fewer packages",
   "morePackages": "More packages",
-  "notesOptional": "Notes (optional)"
+  "notesOptional": "Notes (optional)",
+  "todayAt": "Today, {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterdayAt": "Yesterday, {time}",
+  "@yesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Tomorrow, {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{count} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "durationUnderMinute": "under a minute",
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "validationRequired": "{field} is required",
+  "@validationRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationThisField": "This field",
+  "validationEnterMobile": "Enter a mobile number",
+  "validationMobileDigits": "Mobile number must be 10 digits",
+  "validationMobileInvalid": "Enter a valid Indian mobile number",
+  "validationEnterOtp": "Enter the 6-digit code",
+  "validationOtpDigits": "The code must be 6 digits",
+  "validationName": "Name",
+  "validationTooShort": "{field} is too short",
+  "@validationTooShort": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationTooLong": "{field} is too long",
+  "@validationTooLong": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationLettersOnly": "{field} can only contain letters",
+  "@validationLettersOnly": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "validationEmail": "Enter a valid email address",
+  "validationVehicleNumber": "Enter a valid vehicle number",
+  "validationMinChars": "{field} must be at least {min} characters",
+  "@validationMinChars": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "validationMaxChars": "{field} must be under {max} characters",
+  "@validationMaxChars": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "cameraUnavailable": "Could not open the camera or gallery. Check app permissions.",
+  "photoAdded": "Photo added",
+  "tapToAddPhoto": "Tap to add a photo",
+  "remove": "Remove",
+  "selectHint": "Select",
+  "noMatches": "No matches",
+  "verificationCode": "Verification code",
+  "codeInputSemantics": "{label}, {length} digits",
+  "@codeInputSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "addReasonOptional": "Add a reason (optional)",
+  "noActivityToday": "No activity yet today.",
+  "destinationTower": "Destination tower",
+  "towerLabel": "Tower {tower}",
+  "@towerLabel": {
+    "placeholders": {
+      "tower": {
+        "type": "String"
+      }
+    }
+  },
+  "destinationFlat": "Destination flat",
+  "selectFlat": "Select flat",
+  "flatOption": "Flat {number}  ·  {label}",
+  "@flatOption": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDestinationFlat": "Select the destination flat",
+  "pageNotFound": "Page not found",
+  "pageNotFoundMessage": "This page doesn't exist or you don't have access to it.",
+  "goToHome": "Go to home",
+  "loginTagline": "Gate approvals, deliveries, daily help and society updates — all in one app.",
+  "residentsLabel": "Residents",
+  "welcome": "Welcome",
+  "loginPrompt": "Sign in with the mobile number registered with your society.",
+  "continueWithMobile": "Continue with mobile number",
+  "loginRolesNote": "Residents and security staff use the same app. Your access and role are set up by your society office.",
+  "sendVerificationCode": "Send verification code",
+  "enterMobileTitle": "Enter your mobile number",
+  "enterMobileSubtitle": "We'll send a 6-digit code to verify it's you.",
+  "mobileOnRecordNote": "Use the number your society office has on record. Standard SMS charges may apply.",
+  "codeResentTo": "A new code has been sent to {mobile}",
+  "@codeResentTo": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "codeExpired": "Your code has expired",
+  "codeExpiredMessage": "Request a new verification code to continue.",
+  "enterMobileNumber": "Enter mobile number",
+  "verifyAndContinue": "Verify and continue",
+  "verifyYourNumber": "Verify your number",
+  "otpSentTo": "Enter the {length}-digit code sent to {mobile}",
+  "@otpSentTo": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "Change number",
+  "didntGetCode": "Didn't get the code?",
+  "resendIn": "Resend in 0:{seconds}",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "Resend code",
+  "onboarding1Title": "Know who's at your gate",
+  "onboarding1Message": "Approve or decline visitors in a tap, from anywhere. Invite guests in advance with a one-time code.",
+  "chipApproved": "Approved",
+  "onboarding2Title": "Deliveries and daily help, sorted",
+  "onboarding2Message": "Get notified when parcels arrive and see when your domestic staff check in and out.",
+  "chipParcelAtGate": "Parcel at gate",
+  "chipCheckedInSample": "Checked in 8:05 AM",
+  "onboarding3Title": "Your society, in one place",
+  "onboarding3Message": "Read notices from the society office and raise complaints you can track to resolution.",
+  "chipNewNotice": "New notice",
+  "chipInProgress": "In progress",
+  "skip": "Skip",
+  "getStarted": "Get started",
+  "next": "Next",
+  "profileUpdated": "Profile updated",
+  "saveChanges": "Save changes",
+  "continueLabel": "Continue",
+  "completeProfile": "Complete your profile",
+  "profileSetupSubtitle": "Signed in as {mobile}. Tell us your name so security staff and neighbours recognise you.",
+  "@profileSetupSubtitle": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "fullName": "Full name",
+  "nameExampleHint": "e.g. Priya Sharma",
+  "emailOptional": "Email address (optional)",
+  "profileManagedByOffice": "Society, flat and role details are managed by your society office. Contact them if anything looks wrong.",
+  "settingUp": "Setting things up",
+  "verifyingAccount": "Verifying your account and loading your society details…",
+  "couldNotSignIn": "We couldn't sign you in",
+  "backToLogin": "Back to login",
+  "towerFlatValue": "Tower {tower}, Flat {number}",
+  "@towerFlatValue": {
+    "placeholders": {
+      "tower": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorStatusPending": "Awaiting approval",
+  "visitorStatusApproved": "Approved",
+  "visitorStatusRejected": "Rejected",
+  "visitorStatusPreApproved": "Pre-approved",
+  "visitorStatusInside": "Inside",
+  "visitorStatusExited": "Exited",
+  "visitorStatusCancelled": "Cancelled",
+  "visitorStatusExpired": "Expired",
+  "waitingSince": "Waiting since {time}",
+  "@waitingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteActive": "Invite active",
+  "validUntil": "Valid until {time}",
+  "@validUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "enteredAt": "Entered {time}",
+  "@enteredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exitedAt": "Exited {time}",
+  "@exitedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectVisitorQuestion": "Reject {name}?",
+  "@rejectVisitorQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectVisitor": "Reject visitor",
+  "reasonNotExpecting": "Not expecting anyone",
+  "reasonNotAtHome": "Not at home",
+  "reasonUnknownPerson": "Unknown person",
+  "reject": "Reject",
+  "approve": "Approve",
+  "markEntry": "Mark entry",
+  "entryRecordedFor": "Entry recorded for {name}.",
+  "@entryRecordedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordExit": "Record exit",
+  "recordExitQuestion": "Record exit?",
+  "leavingNow": "{name} ({flat}) is leaving the premises now.",
+  "@leavingNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "exitRecordedFor": "Exit recorded for {name}.",
+  "@exitRecordedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCodeSemantics": "Invite code {digits}",
+  "@inviteCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "copyInviteMessage": "Copy invite message",
+  "inviteMessageCopiedPaste": "Invite message copied. Paste it in any chat app.",
+  "validFromTo": "Valid {from} – {until}",
+  "@validFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNoApprovalNeeded": "The guard verifies this code at the gate. No approval call needed.",
+  "visitorDetails": "Visitor details",
+  "details": "Details",
+  "visitorId": "Visitor ID",
+  "callName": "Call {name}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorType": "Visitor type",
+  "purpose": "Purpose",
+  "vehicle": "Vehicle",
+  "guests": "Guests",
+  "invited": "Invited",
+  "requested": "Requested",
+  "byName": "by {name}",
+  "@byName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "entry": "Entry",
+  "exit": "Exit",
+  "insideFor": "Inside for",
+  "timeInside": "Time inside",
+  "activity": "Activity",
+  "noResponseYet": "No response yet",
+  "noResponseMessage": "Waiting {duration}. You can call the resident or cancel this request.",
+  "@noResponseMessage": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingForFlat": "Waiting for {flat}",
+  "@waitingForFlat": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "residentNotified": "The resident has been notified. This screen updates automatically.",
+  "waitingAtGate": "Waiting at {gate}",
+  "@waitingAtGate": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "theGate": "the gate",
+  "approveOrReject": "Approve to let security allow entry, or reject to deny it.",
+  "approvedByResident": "Approved by resident",
+  "markEntryWhenWalksIn": "Mark entry when the visitor walks in.",
+  "entryNotPermitted": "Entry not permitted",
+  "residentDeclined": "The resident declined this visitor.",
+  "reasonValue": "Reason: {reason}",
+  "@reasonValue": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "currentlyInside": "Currently inside",
+  "cancelInviteQuestion": "Cancel this invite?",
+  "cancelRequestQuestion": "Cancel this request?",
+  "inviteCancelMessage": "{name} will no longer be able to enter with code {code}.",
+  "@inviteCancelMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "requestWithdrawMessage": "The request for {name} will be withdrawn and the resident will no longer be asked.",
+  "@requestWithdrawMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelInvite": "Cancel invite",
+  "cancelRequest": "Cancel request",
+  "keep": "Keep",
+  "inviteCancelled": "Invite cancelled.",
+  "requestCancelled": "Request cancelled.",
+  "copyInvite": "Copy invite",
+  "inviteMessageCopied": "Invite message copied.",
+  "deliveryStatusPending": "Awaiting approval",
+  "deliveryStatusApproved": "Approved",
+  "deliveryStatusRejected": "Rejected",
+  "deliveryStatusLeftAtGate": "At security desk",
+  "deliveryStatusEntered": "Agent inside",
+  "deliveryStatusCompleted": "Completed",
+  "deliveryStatusCancelled": "Cancelled",
+  "packagesCount": "{count, plural, =1{1 package} other{{count} packages}}",
+  "@packagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectDeliveryQuestion": "Reject this delivery?",
+  "rejectDeliveryMessage": "Security will turn away the {company} agent.",
+  "@rejectDeliveryMessage": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryRejected": "Delivery rejected.",
+  "atGate": "At gate",
+  "keptAtGateMessage": "Security will keep it at the gate.",
+  "deliveryApproved": "Delivery approved.",
+  "entryRecorded": "Entry recorded.",
+  "exitRecorded": "Exit recorded.",
+  "deliveryDetails": "Delivery details",
+  "deliveryAtGate": "Delivery at the gate",
+  "deliveryApproveOptions": "Approve to let the agent come up, ask security to keep it at the gate, or reject it.",
+  "keptAtSecurityDesk": "Kept at the security desk",
+  "handOverWhenCollected": "Hand it over when the resident collects it.",
+  "collectFromDesk": "Collect it from the security desk at {gate}.",
+  "@collectFromDesk": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "residentRejectedDelivery": "The resident rejected this delivery.",
+  "allowedBySocietyRules": "Allowed by society rules",
+  "markEntryWhenAgentGoesIn": "Mark entry when the agent goes in.",
+  "deliveryId": "Delivery ID",
+  "category": "Category",
+  "deliveryAgent": "Delivery agent",
+  "callAgent": "Call agent",
+  "flat": "Flat",
+  "approval": "Approval",
+  "approvalRequired": "Resident approval required",
+  "approvalNotRequired": "Not required for this category",
+  "notes": "Notes",
+  "arrived": "Arrived",
+  "statusHistory": "Status history",
+  "checkedInAt": "Checked in {time}",
+  "@checkedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leftAt": "Left {time}",
+  "@leftAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecentEntries": "No recent entries",
+  "noStaffPermission": "You do not have permission to record staff attendance.",
+  "checkOut": "Check out",
+  "checkIn": "Check in",
+  "staffCheckedOut": "{name} checked out.",
+  "@staffCheckedOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCheckedIn": "{name} checked in.",
+  "@staffCheckedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowLabel": "now",
+  "staffProfile": "Staff profile",
+  "currentStatus": "Current status",
+  "mobile": "Mobile",
+  "assignedFlats": "Assigned flats",
+  "staffPass": "Staff pass",
+  "workingSince": "Working since",
+  "attendanceHistory": "Attendance history",
+  "attendanceHistorySub": "Entries and exits recorded at the gate",
+  "noAttendanceYet": "No attendance recorded yet.",
+  "loadingEllipsis": "Loading…",
+  "showMore": "Show more",
+  "statusCancelled": "Cancelled",
+  "statusExpired": "Expired",
+  "startsLater": "Starts later",
+  "notValidYet": "Not valid yet",
+  "validFrom": "Valid from {time}.",
+  "@validFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gpPhaseExited": "Items let out",
+  "gpPhaseRejected": "Stopped at gate",
+  "gpPurposeShifting": "Shifting out",
+  "gpPurposeRepair": "Repair / service",
+  "gpPurposeSale": "Sold",
+  "gpPurposeDonation": "Donation",
+  "gpPurposeOther": "Other",
+  "codeValue": "Code {code}",
+  "@codeValue": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "gatePassCodeSemantics": "Gate pass code {digits}",
+  "@gatePassCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "copyMessageFor": "Copy message for {name}",
+  "@copyMessageFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageCopiedSendTo": "Message copied. Send it to {name} in any chat app.",
+  "@messageCopiedSendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gpShareWith": "Share it with {name}. Security checks the code and the items before letting them out.",
+  "@gpShareWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gpCancelQuestion": "Cancel this gate pass?",
+  "gpCancelMessage": "Security will not let the items out with code {code}.",
+  "@gpCancelMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPass": "Cancel pass",
+  "keepIt": "Keep it",
+  "gpCancelled": "Gate pass cancelled.",
+  "gpStopQuestion": "Stop these items?",
+  "stopAtGate": "Stop at gate",
+  "gpStopHint": "Why? The resident will see this.",
+  "gpReasonMismatch": "Items do not match the pass",
+  "gpReasonWrongPerson": "Not the person named on the pass",
+  "gpReasonMoreItems": "More items than listed",
+  "gpAddReason": "Add a reason so the resident knows what to fix.",
+  "gpItemsStopped": "Items stopped. The resident has been told why.",
+  "stop": "Stop",
+  "allowExit": "Allow exit",
+  "gpItemsLetOut": "Items let out. The resident has been notified.",
+  "gpCheckItemsMatch": "Check that the items and the person match the pass, then allow the exit.",
+  "stoppedAtGate": "Stopped at the gate",
+  "noReasonGiven": "No reason given",
+  "gpCreateNewPass": "Create a new pass if the items still need to go out.",
+  "gpNotValidMessage": "Do not let these items out. Call the flat.",
+  "items": "Items",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "valid": "Valid",
+  "carriedBy": "Carried by",
+  "createdBy": "Created by",
+  "stopped": "Stopped",
+  "letOut": "Let out",
+  "kidAlone": "Alone",
+  "kidWith": "With {name}",
+  "@kidWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidOverdue": "Overdue",
+  "kidBackHome": "Back home",
+  "kidLeftBackBy": "Left {time} · back by {back}",
+  "@kidLeftBackBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "back": {
+        "type": "String"
+      }
+    }
+  },
+  "kidNotBackYet": "{name} is not back yet",
+  "@kidNotBackYet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidIsOut": "{name} is out",
+  "@kidIsOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidCancelQuestion": "Cancel this pass?",
+  "kidCancelMessage": "Security will not let {name} leave on it.",
+  "@kidCancelMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passCancelled": "Pass cancelled.",
+  "kidExitPassTitle": "Kid exit pass",
+  "kidExitRecorded": "{name}'s exit recorded. The parents are notified.",
+  "@kidExitRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidReturnRecorded": "{name} is back. The parents are notified.",
+  "@kidReturnRecorded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callParent": "Call parent",
+  "kidCanLeaveNow": "{name} can leave now",
+  "@kidCanLeaveNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidSecurityWillLetOut": "Security will let {name} out until {time}.",
+  "@kidSecurityWillLetOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kidAskToWait": "Ask {name} to wait or call the parent.",
+  "@kidAskToWait": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidLeftAt": "Left at {time}. Expected back by {back}.",
+  "@kidLeftAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "back": {
+        "type": "String"
+      }
+    }
+  },
+  "kidLeftAtThrough": "Left at {time} through {gate}. Expected back by {back}.",
+  "@kidLeftAtThrough": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "gate": {
+        "type": "String"
+      },
+      "back": {
+        "type": "String"
+      }
+    }
+  },
+  "kidOverdueGuard": "Was expected back by {time}. Call the parent.",
+  "@kidOverdueGuard": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kidOverdueParent": "Was expected back by {time}. Call {name} or security.",
+  "@kidOverdueParent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kidNotValidMessage": "Do not let the child leave on this pass. Keep them at the gate and call the flat.",
+  "going": "Going",
+  "whereTo": "Where to",
+  "leftLabel": "Left",
+  "backLabel": "Back",
+  "alertTitleMedical": "Medical emergency",
+  "alertTitleFire": "Fire",
+  "alertTitleSecurity": "Security threat",
+  "alertTitleLiftStuck": "Lift stuck",
+  "alertTitleAnimal": "Animal / pest",
+  "alertTitleOther": "Emergency",
+  "alertCategoryMedical": "Medical",
+  "alertCategoryOther": "Other emergency",
+  "alertStatusWaiting": "Waiting for security",
+  "alertStatusSeen": "Seen by security",
+  "alertStatusOnTheWay": "Security on the way",
+  "alertStatusResolved": "Resolved",
+  "alertGuardNew": "New · not acknowledged",
+  "alertGuardAcknowledged": "Acknowledged",
+  "alertGuardResponding": "Responding",
+  "raisedBy": "Raised by {name}",
+  "@raisedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStepSent": "Alert sent to security",
+  "alertStatusSemantics": "Alert status: {status}",
+  "@alertStatusSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelledByResident": "Cancelled by the resident",
+  "cancelledByResidentAt": "Cancelled by the resident at {time}",
+  "@cancelledByResidentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "activeEmergencies": "{count, plural, =1{Active emergency} other{{count} active emergencies}}",
+  "@activeEmergencies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAll": "View all",
+  "alertAtFlatSemantics": "{title} at {flat}, {detail}",
+  "@alertAtFlatSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "flat": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "alertCancelQuestion": "Cancel this alert?",
+  "cancelAlert": "Cancel alert",
+  "reasonOptional": "Reason (optional)",
+  "alertReasonFalseAlarm": "False alarm",
+  "alertReasonNoLongerNeeded": "Help is no longer needed",
+  "alertReasonMistake": "Sent by mistake",
+  "alertCancelledMsg": "Alert cancelled. Security has been told to stand down.",
+  "closeAlertTitle": "Close this alert",
+  "markResolved": "Mark resolved",
+  "whatWasDone": "What was done? (optional)",
+  "alertNoteUnderControl": "Situation under control",
+  "alertNoteAmbulance": "Ambulance called",
+  "alertNoteLiftTechnician": "Lift technician called",
+  "alertNoteFireBrigade": "Fire brigade called",
+  "alertResolvedMsg": "Alert resolved. The family has been informed.",
+  "alertAcknowledgedMsg": "Acknowledged. The family can see you are on it.",
+  "emergencyAlertTitle": "Emergency alert",
+  "callSecurity": "Call security",
+  "imOnMyWay": "I'm on my way",
+  "familyToldOnWay": "The family has been told you are on the way.",
+  "call": "Call",
+  "alertingSecurity": "Alerting security…",
+  "seenYourAlert": "{name} has seen your alert",
+  "@seenYourAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "isOnTheWay": "{name} is on the way",
+  "@isOnTheWay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "securityLabel": "Security",
+  "stayWhereYouAre": "Stay where you are if it is safe. This screen updates automatically.",
+  "raisedByLabel": "Raised by",
+  "raisedLabel": "Raised",
+  "familyAlerted": "Family alerted",
+  "cancellationReason": "Cancellation reason",
+  "resolution": "Resolution",
+  "acknowledge": "Acknowledge",
+  "notifTypeVisitorRequests": "Visitor approval requests",
+  "notifTypeVisitorApproved": "Visitor approved",
+  "notifTypeVisitorRejected": "Visitor rejected",
+  "notifTypeVisitorEntered": "Visitor entered",
+  "notifTypeDeliveries": "Deliveries",
+  "notifTypeDomesticHelp": "Domestic help arrival",
+  "notifTypeComplaints": "Complaint updates",
+  "notifTypeAnnouncements": "Society announcements",
+  "notifTypeParking": "Vehicles & parking",
+  "notifTypeEmergency": "Emergency alerts",
+  "notifTypeEmergencyUpdates": "Emergency alert updates",
+  "notifTypeKidExit": "Kids leaving & returning",
+  "notifTypeGatePass": "Gate pass checks",
+  "notifTypePolls": "New polls",
+  "notifTypeEvents": "Society events",
+  "notifTypeOther": "Other updates",
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "allCaughtUp": "You're all caught up",
+  "notificationsEmptyMessage": "Visitor requests, deliveries and society updates will show up here.",
+  "unreadNotification": "Unread notification",
+  "notificationsUnread": "Notifications, {count} unread",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newNotification": "New notification",
+  "view": "View",
+  "pushOn": "Push notifications are on for this device.",
+  "pushBlocked": "Notifications are blocked. Turn them on in your phone settings.",
+  "pushUnsupported": "Push notifications are not configured for this build.",
+  "pushNotGranted": "Notification permission was not granted.",
+  "pushUnavailable": "Push notifications unavailable",
+  "pushUnavailableMessage": "Firebase is not configured for this build. Notifications still appear in the in-app list.",
+  "deviceNotifications": "Device notifications",
+  "allowNotificationsMessage": "Allow notifications so you never miss someone at the gate.",
+  "allowNotifications": "Allow notifications",
+  "notifyMeAbout": "Notify me about",
+  "alwaysOnSafety": "Always on — needed for your safety",
+  "alwaysOnApprovals": "Always on — needed for gate approvals",
+  "societyAndFlat": "Society & flat",
+  "assignment": "Assignment",
+  "verified": "Verified",
+  "society": "Society",
+  "towerWing": "Tower / wing",
+  "flats": "Flats",
+  "occupancy": "Occupancy",
+  "owner": "Owner",
+  "tenant": "Tenant",
+  "assignedGate": "Assigned gate",
+  "shift": "Shift",
+  "societyDetailsSwitch": "Society details & switch society",
+  "societyDetailsParking": "Society details & parking rules",
+  "switchToSociety": "Switch to {name}?",
+  "@switchToSociety": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchSocietyMessage": "The app will show your {role} account, flats and parking in {society}.",
+  "@switchSocietyMessage": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "switchSociety": "Switch society",
+  "nowUsingSociety": "Now using {name}.",
+  "@nowUsingSociety": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchingNote": "Switching changes which society the app works in. Your access in each society is decided by its office.",
+  "membershipActive": "Active",
+  "membershipPending": "Awaiting approval",
+  "membershipInactive": "Inactive",
+  "current": "Current",
+  "managedFromAdmin": "Managed from the admin dashboard",
+  "switchLabel": "Switch",
+  "mySociety": "My society",
+  "addressContacts": "Address & contacts",
+  "yourAssignment": "Your assignment",
+  "yourFlats": "Your flats",
+  "yourFlat": "Your flat",
+  "societyMemberships": "Society memberships",
+  "parkingRules": "Parking rules",
+  "openVehiclesParking": "Open vehicles & parking",
+  "manageParkingVehicles": "Manage parking & vehicles",
+  "residentLabel": "Resident",
+  "activeMember": "Active member",
+  "membershipPendingLabel": "Membership pending",
+  "address": "Address",
+  "societyOffice": "Society office",
+  "callSocietyOffice": "Call the society office",
+  "email": "Email",
+  "officeHours": "Office hours",
+  "societyCode": "Society code",
+  "floorsCount": "{count, plural, =1{1 floor} other{{count} floors}}",
+  "@floorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wingsList": "wings {list}",
+  "@wingsList": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "flatValue": "Flat {label}",
+  "@flatValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "primary": "Primary",
+  "tower": "Tower",
+  "wing": "Wing",
+  "floor": "Floor",
+  "flatNumber": "Flat number",
+  "typeAndSize": "Type & size",
+  "areaSqft": "{value} sq ft",
+  "@areaSqft": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "noParkingRules": "No parking rules published yet.",
+  "visitorParkingOffered": "Visitor parking offered",
+  "noVisitorParking": "No visitor parking",
+  "paidParkingOffered": "Paid parking offered",
+  "noPaidParking": "No paid parking",
+  "maxVehiclesPerFlat": "Up to {count} vehicles per flat",
+  "@maxVehiclesPerFlat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parkingAreas": "Parking areas",
+  "configuredByOffice": "Configured by the society office",
+  "levelValue": "Level {level}",
+  "@levelValue": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "reserved": "Reserved",
+  "slotsCount": "{count, plural, =1{1 slot} other{{count} slots}}",
+  "@slotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pkVehicleCar": "Car",
+  "pkVehicleBike": "Bike",
+  "pkVehicleScooter": "Scooter",
+  "pkVehicleOther": "Other",
+  "pkRegNotSubmitted": "Not submitted",
+  "pkRegPending": "Pending approval",
+  "pkRegApproved": "Approved",
+  "pkRegRejected": "Rejected",
+  "pkRegSuspended": "Suspended",
+  "pkUsageResident": "Resident",
+  "pkUsageVisitor": "Visitor",
+  "pkUsagePaid": "Paid",
+  "pkUsageSociety": "Society vehicles",
+  "pkUsageStaff": "Management staff",
+  "pkUsageService": "Service & maintenance",
+  "pkUsageEmergency": "Emergency",
+  "pkUsageCommon": "Common use",
+  "pkUsageReserved": "Reserved",
+  "pkCategoryResident": "Resident",
+  "pkCategoryVisitor": "Visitor",
+  "pkCategoryPaid": "Paid parking",
+  "pkCategorySociety": "Society vehicle",
+  "pkCategoryStaff": "Staff",
+  "pkCategoryService": "Service",
+  "pkCategoryEmergency": "Emergency",
+  "pkAllocPermanent": "Permanent",
+  "pkAllocTemporary": "Temporary",
+  "pkAllocVisitor": "Visitor",
+  "pkAllocPaid": "Paid",
+  "pkAllocSociety": "Society",
+  "pkAllocActive": "Active",
+  "pkAllocPending": "Pending",
+  "pkAllocExpired": "Expired",
+  "pkAllocRevoked": "Revoked",
+  "pkAllocSuspended": "Suspended",
+  "pkPermitResident": "Resident permit",
+  "pkPermitTemporary": "Temporary permit",
+  "pkPermitVisitor": "Visitor permit",
+  "pkPermitPaidMonthly": "Monthly paid permit",
+  "pkPermitSociety": "Society vehicle permit",
+  "pkPermitStaff": "Staff permit",
+  "pkPermitService": "Service permit",
+  "pkPermitEmergency": "Emergency permit",
+  "pkPermitActive": "Active",
+  "pkPermitPendingPayment": "Payment pending",
+  "pkPermitExpired": "Expired",
+  "pkPermitRevoked": "Revoked",
+  "pkPermitSuspended": "Suspended",
+  "pkRequestAdditionalSlot": "Additional permanent slot",
+  "pkRequestTemporaryPermit": "Temporary parking permit",
+  "pkRequestVisitorSlot": "Visitor parking",
+  "pkRequestPaidPermit": "Monthly paid permit",
+  "pkRequestPending": "Pending",
+  "pkRequestApproved": "Approved",
+  "pkRequestRejected": "Rejected",
+  "pkRequestExpired": "Expired",
+  "pkRequestCancelled": "Cancelled",
+  "pkSessionInside": "Inside",
+  "pkSessionOverstay": "Overstay",
+  "pkSessionExited": "Exited",
+  "pkSessionCancelled": "Cancelled",
+  "pkPayNoCharge": "No charge",
+  "pkPayPending": "Payment pending",
+  "pkPayPaid": "Paid",
+  "pkPayFailed": "Failed",
+  "pkPayRefunded": "Refunded",
+  "pkPayWaived": "Waived",
+  "pkMethodCash": "Cash",
+  "pkMethodUpiAtGate": "UPI at the gate",
+  "pkMethodCardAtGate": "Card at the gate",
+  "pkMethodUpi": "UPI",
+  "pkMethodBankTransfer": "Bank transfer",
+  "pkMethodOnline": "Online",
+  "pkMethodWaiver": "Waiver",
+  "pkPerHour": "per hour",
+  "pkPerDay": "per day",
+  "pkPerMonth": "per month",
+  "pkDecisionAllowed": "Entry authorised",
+  "pkDecisionAlreadyInside": "Already inside",
+  "pkDecisionNeedsApproval": "Needs resident approval",
+  "pkDecisionNotRegistered": "Not registered",
+  "pkDecisionDenied": "Entry not allowed",
+  "pkSlotFree": "Free",
+  "pkSlotOccupied": "Occupied",
+  "pkSlotReserved": "Allotted / booked",
+  "pkSlotClosed": "Closed",
+  "vehicleEntryTitle": "Vehicle entry",
+  "confirmEntryQuestion": "Confirm entry?",
+  "startPaidParkingQuestion": "Start paid parking?",
+  "confirmEnteringThrough": "Confirm {vehicle} is entering through {gate} now.",
+  "@confirmEnteringThrough": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "directToSlot": "Direct it to slot {slot}.",
+  "@directToSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "chargesCalculatedAtExit": "Charges at {amount} {unit} are calculated by the server at exit.",
+  "@chargesCalculatedAtExit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "recordEntry": "Record entry",
+  "startPaidParking": "Start paid parking",
+  "vehicleNumber": "Vehicle number",
+  "verifyVehicle": "Verify vehicle",
+  "serverChecksNote": "The server checks registration, permits, visitor approval and parking capacity before entry.",
+  "verifyAgain": "Verify again",
+  "confirmEntry": "Confirm entry",
+  "openSessionRecordExit": "Open session · record exit",
+  "openVisitorRequest": "Open visitor request",
+  "registerVisitorForApproval": "Register visitor for approval",
+  "doNotAllowEntry": "Do not allow entry",
+  "serverNotAuthorised": "The server did not authorise this vehicle. Contact your supervisor if the driver disputes it.",
+  "paidParking": "Paid parking",
+  "ratesBySociety": "Rates configured by the society",
+  "estimateTwoHours": "Estimate for 2 hours",
+  "showEstimateTwoHours": "Show estimate for 2 hours",
+  "visitorLabel": "Visitor",
+  "slot": "Slot",
+  "permit": "Permit",
+  "allowedUntil": "Allowed until",
+  "checkValidUntil": "This check is valid until {time}.",
+  "@checkValidUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "entryRecordedTitle": "Entry recorded",
+  "atServerTime": "At {time} (server time)",
+  "@atServerTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "assignedSlot": "Assigned slot",
+  "anyFreeSlot": "Any free slot in the area",
+  "validParkingPeriod": "Valid parking period",
+  "untilTime": "Until {time}",
+  "@untilTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "type": "Type",
+  "visitorCheckInRecorded": "The visitor check-in was recorded with this entry.",
+  "chargesCollectedAtExit": "Charges: {amount} {unit}, collected at exit.",
+  "@chargesCollectedAtExit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "openSession": "Open session",
+  "vehiclesAndParking": "Vehicles & parking",
+  "searchVehicles": "Search vehicles",
+  "vehicleActions": "Vehicle actions",
+  "vehiclesInside": "Vehicles inside",
+  "todaysEntries": "Today's entries",
+  "todaysExits": "Today's exits",
+  "visitorVehiclesExpected": "Visitor vehicles expected",
+  "slotsFree": "Slots free",
+  "pendingParkingRequests": "Pending parking requests",
+  "paidSessions": "Paid sessions",
+  "overstays": "Overstays",
+  "parkingAvailability": "Parking availability",
+  "slotMap": "Slot map",
+  "recentVehicleMovements": "Recent vehicle movements",
+  "allSessions": "All sessions",
+  "noVehicleMovements": "No vehicle movements yet",
+  "verifyThenRecord": "Verify, then record entry",
+  "vehicleExit": "Vehicle Exit",
+  "chargesAndExit": "Charges and exit",
+  "searchVehicle": "Search Vehicle",
+  "searchVehicleSub": "Number, flat, slot, permit",
+  "societyVehicles": "Society Vehicles",
+  "societyVehiclesSub": "Society, staff, service",
+  "offDutyParkingMessage": "Start your shift before verifying vehicles or recording entries and exits.",
+  "slotNumber": "Slot {number}",
+  "@slotNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHintVehicle": "Vehicle number, e.g. MH12AB",
+  "searchHintFlat": "Flat, e.g. A-1204",
+  "searchHintSlot": "Slot, e.g. B1-012",
+  "searchHintPermit": "Permit number, e.g. GW-RES-0142",
+  "societyStaffVehicles": "Society & staff vehicles",
+  "vehicleNo": "Vehicle no.",
+  "all": "All",
+  "findSocietyVehicle": "Find a society or staff vehicle",
+  "societySearchHelp": "Type part of the number or permit (e.g. \"MH12S\" or \"GW-STF\"). Society, staff, service and emergency vehicles are authorised by their permit.",
+  "searchMinChars": "Type at least 2 characters. Only details security needs are shown.",
+  "noVehicleFound": "No vehicle found",
+  "checkNumberOrVerify": "Check the number, or verify it at Vehicle Entry to see what the server says.",
+  "untilLower": "until {date}",
+  "@untilLower": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "openSessionExit": "Open session · exit",
+  "verifyForEntry": "Verify for entry",
+  "vehicleExitTitle": "Vehicle exit",
+  "parkingSessions": "Parking sessions",
+  "searchSessionsHint": "Search number, flat, slot or visitor",
+  "allTypes": "All types",
+  "chargeableOnly": "Chargeable only",
+  "noVehiclesHere": "No vehicles here",
+  "noMatchingVehicles": "No matching vehicles",
+  "vehiclesAppearAfterEntry": "Vehicles appear here after their entry is recorded.",
+  "tryAnotherFilter": "Try another filter.",
+  "collectChargesExit": "Collect charges · exit",
+  "vehicleNumberSemantics": "Vehicle number {number}",
+  "@vehicleNumberSemantics": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionRequired": "Permission required",
+  "vehiclePermissionMessage": "Vehicle entry and parking need the \"Vehicle entry\" permission. Ask your supervisor to enable it.",
+  "feeEstimate": "Fee estimate",
+  "fromServer": "From server",
+  "subtotal": "Subtotal",
+  "tax": "Tax",
+  "total": "Total",
+  "quoteFootnote": "Calculated by the society server at {time}. The final amount is confirmed by the server.",
+  "@quoteFootnote": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteFootnoteWithExpiry": "Calculated by the society server at {time}, valid until {until}. The final amount is confirmed by the server.",
+  "@quoteFootnoteWithExpiry": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "pkKindPaid": "paid",
+  "availabilityNone": "No {kind} parking free for this time",
+  "@availabilityNone": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "slotFreesAround": "A slot frees up around {time}.",
+  "@slotFreesAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paidAlternative": "Paid parking is available instead.",
+  "tryDifferentTime": "Try a different time.",
+  "twoWheeler": "two-wheeler",
+  "slotsFreeOf": "{available} of {total} {kind} {type} slots free",
+  "@slotsFreeOf": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "parkingSession": "Parking session",
+  "charges": "Charges",
+  "parkingSlot": "Parking slot",
+  "notAssigned": "Not assigned",
+  "duration": "Duration",
+  "authorisedUntil": "Authorised until",
+  "recordedBy": "Recorded by",
+  "noChargeForVehicle": "No charge for this vehicle",
+  "rate": "Rate",
+  "dueNowEstimate": "Due now (server estimate)",
+  "paidSoFar": "Paid so far",
+  "paymentStatus": "Payment status",
+  "viewReceipt": "View receipt",
+  "recordAmountReceivedQuestion": "Record {amount} received?",
+  "@recordAmountReceivedQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmCollected": "Confirm you collected {amount} by {method} from the driver of {vehicle}. The server issues the receipt.",
+  "@confirmCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "recordPayment": "Record payment",
+  "recordExitForQuestion": "Record exit for {vehicle}?",
+  "@recordExitForQuestion": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "exitTimeByServer": "The exit time is set by the server.",
+  "visitorExitRecordedToo": "{name}'s visitor exit is recorded too.",
+  "@visitorExitRecordedToo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "slotBecomesFree": "Slot {number} becomes free.",
+  "@slotBecomesFree": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "exitRecordedAt": "Exit recorded at {time}.",
+  "@exitRecordedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exitPermissionMessage": "Recording vehicle exits needs the \"Vehicle entry\" permission. Ask your supervisor.",
+  "offDutyExitMessage": "Start your shift before recording exits or payments.",
+  "paymentRecorded": "Payment recorded",
+  "collectChargesBeforeExit": "Collect charges before exit",
+  "outstandingCharges": "The server reports outstanding charges for this vehicle.",
+  "getCurrentCharge": "Get current charge",
+  "chargeToCollect": "Charge to collect",
+  "collectedBy": "Collected by",
+  "transactionReferenceOptional": "Transaction reference (optional)",
+  "recordAmountPayment": "Record {amount} payment",
+  "@recordAmountPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyRecordReceived": "Only record money you have received. The app never marks a payment as paid by itself.",
+  "exitUnlocksAfterPayment": "Exit unlocks after the server records the payment.",
+  "receipt": "Receipt",
+  "receiptPendingMessage": "A receipt is issued once the payment is recorded by the security desk or society office.",
+  "noReceiptIssued": "No receipt was issued for this payment.",
+  "amount": "Amount",
+  "paymentMethod": "Payment method",
+  "paymentDate": "Payment date",
+  "parkingReceipt": "Parking receipt",
+  "receiptNumber": "Receipt number",
+  "issuedAt": "Issued {time}",
+  "@issuedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "issuedAtBy": "Issued {time} by {name}",
+  "@issuedAtBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedFrom": "Received from {name}",
+  "@receivedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "totalPaid": "Total paid",
+  "receiptKeepNote": "Issued by the society server. Keep this receipt for your records."
 }

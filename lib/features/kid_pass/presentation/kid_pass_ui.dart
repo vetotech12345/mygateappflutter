@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_avatar.dart';
@@ -32,18 +33,18 @@ extension KidExitPassUi on KidExitPass {
 
   String get firstName => Formatters.firstName(childName);
 
-  String get companionLabel => companion == null ? 'Alone' : 'With $companion';
+  String get companionLabel => companion == null ? CurrentStrings.value.kidAlone : CurrentStrings.value.kidWith(companion!);
 }
 
 extension KidPassPhaseUi on KidPassPhase {
   String get label => switch (this) {
-        KidPassPhase.upcoming => 'Starts later',
-        KidPassPhase.validNow => 'Can leave now',
-        KidPassPhase.out => 'Out now',
-        KidPassPhase.overdue => 'Overdue',
-        KidPassPhase.returned => 'Back home',
-        KidPassPhase.cancelled => 'Cancelled',
-        KidPassPhase.expired => 'Expired',
+        KidPassPhase.upcoming => CurrentStrings.value.startsLater,
+        KidPassPhase.validNow => CurrentStrings.value.sectionCanLeaveNow,
+        KidPassPhase.out => CurrentStrings.value.sectionOutNow,
+        KidPassPhase.overdue => CurrentStrings.value.kidOverdue,
+        KidPassPhase.returned => CurrentStrings.value.kidBackHome,
+        KidPassPhase.cancelled => CurrentStrings.value.statusCancelled,
+        KidPassPhase.expired => CurrentStrings.value.statusExpired,
       };
 
   StatusTone get tone => switch (this) {
@@ -121,7 +122,7 @@ class KidPassCard extends StatelessWidget {
               if (pass.exitAt != null && pass.status == KidPassStatus.exited)
                 Expanded(
                   child: Text(
-                    'Left ${Formatters.time(pass.exitAt!)} · back by ${Formatters.time(pass.validUntil)}',
+                    CurrentStrings.value.kidLeftBackBy(Formatters.time(pass.exitAt!), Formatters.time(pass.validUntil)),
                     style: theme.textTheme.bodySmall,
                     textAlign: TextAlign.end,
                     maxLines: 1,

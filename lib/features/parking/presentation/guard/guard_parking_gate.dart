@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/inline_banner.dart';
@@ -47,12 +48,12 @@ class OffDutyBanner extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: InlineBanner(
-        title: "You're off duty",
-        message: 'Start your shift before verifying vehicles or recording entries and exits.',
+        title: context.l10n.offDutyTitle,
+        message: context.l10n.offDutyParkingMessage,
         tone: StatusTone.warning,
         icon: Icons.do_not_disturb_on_outlined,
         action: AppButton.tonal(
-          label: 'Start shift',
+          label: context.l10n.startShift,
           expand: false,
           isLoading: busy,
           onPressed: () => ref.read(dutyControllerProvider.notifier).setOnDuty(true),

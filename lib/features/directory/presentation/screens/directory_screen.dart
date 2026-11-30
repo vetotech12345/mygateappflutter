@@ -185,7 +185,7 @@ class _EntryTile extends StatelessWidget {
           ],
         ),
         subtitle: Text(
-          '${entry.flat.towerLabel}, Flat ${entry.flat.number}${mobile == null ? '' : ' · ${Formatters.mobile(mobile)}'}',
+          '${entry.flat.towerAndNumber}${mobile == null ? '' : ' · ${Formatters.mobile(mobile)}'}',
           style: theme.textTheme.bodySmall,
         ),
         trailing: mobile == null || isYou

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -70,13 +71,13 @@ class _ActiveAlertsBannerState extends ConsumerState<ActiveAlertsBanner> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    alerts.length == 1 ? 'Active emergency' : '${alerts.length} active emergencies',
+                    context.l10n.activeEmergencies(alerts.length),
                     style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
                   ),
                 ),
               ),
               if (alerts.length > shown.length)
-                TextButton(onPressed: () => context.push(AppRoutes.alertsFor(widget.role)), child: const Text('View all')),
+                TextButton(onPressed: () => context.push(AppRoutes.alertsFor(widget.role)), child: Text(context.l10n.viewAll)),
             ],
           ),
           Gaps.sm,
@@ -115,7 +116,7 @@ class _AlertStrip extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${alert.category.title} at ${alert.flat.label}, $subtitle',
+      label: CurrentStrings.value.alertAtFlatSemantics(alert.category.title, alert.flat.label, subtitle),
       excludeSemantics: true,
       child: Material(
         key: ValueKey('active-alert-${alert.id}'),

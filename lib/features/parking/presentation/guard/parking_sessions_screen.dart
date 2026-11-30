@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -28,7 +29,7 @@ class ParkingSessionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = exitMode ? 'Vehicle exit' : 'Parking sessions';
+    final title = exitMode ? CurrentStrings.value.vehicleExitTitle : CurrentStrings.value.parkingSessions;
     return GuardParkingGate(
       title: title,
       child: _SessionsBody(title: title, initialScope: initialScope, paidOnly: paidOnly, exitMode: exitMode),
@@ -82,16 +83,16 @@ class _SessionsBodyState extends ConsumerState<_SessionsBody> {
               children: [
                 const ParkingDemoBanner(bottomSpacing: AppSpacing.sm),
                 AppSearchField(
-                  hint: 'Search number, flat, slot or visitor',
+                  hint: context.l10n.searchSessionsHint,
                   onChanged: (value) => setState(() => _search = value),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (!widget.exitMode)
                   ChoiceChipBar<SessionScope>(
-                    options: const [
-                      ChipOption(value: SessionScope.active, label: 'Inside now', icon: Icons.local_parking_rounded),
-                      ChipOption(value: SessionScope.overstay, label: 'Overstay', icon: Icons.timer_off_rounded),
-                      ChipOption(value: SessionScope.history, label: 'All', icon: Icons.history_rounded),
+                    options: [
+                      ChipOption(value: SessionScope.active, label: context.l10n.statInsideNow, icon: Icons.local_parking_rounded),
+                      ChipOption(value: SessionScope.overstay, label: context.l10n.pkSessionOverstay, icon: Icons.timer_off_rounded),
+                      ChipOption(value: SessionScope.history, label: context.l10n.all, icon: Icons.history_rounded),
                     ],
                     selected: _scope,
                     onSelected: (value) => setState(() => _scope = value),
@@ -99,7 +100,7 @@ class _SessionsBodyState extends ConsumerState<_SessionsBody> {
                 const SizedBox(height: AppSpacing.sm),
                 ChoiceChipBar<VehicleCategory?>(
                   options: [
-                    const ChipOption(value: null, label: 'All types'),
+                    ChipOption(value: null, label: context.l10n.allTypes),
                     for (final c in VehicleCategory.values) ChipOption(value: c, label: c.label, icon: c.icon),
                   ],
                   selected: _category,
@@ -112,7 +113,7 @@ class _SessionsBodyState extends ConsumerState<_SessionsBody> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: InputChip(
-                      label: const Text('Chargeable only'),
+                      label: Text(context.l10n.chargeableOnly),
                       onDeleted: () => setState(() => _paidOnly = false),
                     ),
                   ),
@@ -126,10 +127,10 @@ class _SessionsBodyState extends ConsumerState<_SessionsBody> {
               onRefresh: notifier.refresh,
               empty: EmptyState(
                 icon: Icons.local_parking_rounded,
-                title: _search.isEmpty ? 'No vehicles here' : 'No matching vehicles',
+                title: _search.isEmpty ? context.l10n.noVehiclesHere : context.l10n.noMatchingVehicles,
                 message: widget.exitMode
-                    ? 'Vehicles appear here after their entry is recorded.'
-                    : 'Try another filter.',
+                    ? context.l10n.vehiclesAppearAfterEntry
+                    : context.l10n.tryAnotherFilter,
                 tone: StatusTone.success,
               ),
               itemBuilder: (context, session) => ParkingSessionCard(
@@ -138,7 +139,7 @@ class _SessionsBodyState extends ConsumerState<_SessionsBody> {
                 trailing: session.isInside
                     ? AppButton.tonal(
                         key: ValueKey('exit-${session.id}'),
-                        label: session.exitAllowed ? 'Record exit' : 'Collect charges · exit',
+                        label: session.exitAllowed ? CurrentStrings.value.recordExit : CurrentStrings.value.collectChargesExit,
                         icon: Icons.logout_rounded,
                         onPressed: () => context.push(AppRoutes.guardParkingSession(session.id)),
                       )

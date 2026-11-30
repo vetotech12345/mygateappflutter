@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/utils/json_reader.dart';
 
 @immutable
@@ -41,7 +42,10 @@ class FlatRef {
   /// "A-1204", or "A-East-1204" when the tower has wings (same as the backend).
   String get label => wing == null ? '$tower-$number' : '$tower-$wing-$number';
 
-  String get towerLabel => 'Tower $tower';
+  String get towerLabel => CurrentStrings.value.towerLabel(tower);
+
+  /// "Tower A, Flat 1204" in the app language.
+  String get towerAndNumber => CurrentStrings.value.towerFlatValue(tower, number);
 
   Map<String, dynamic> toJson() => {'id': id, 'tower': tower, 'number': number, if (wing != null) 'wing': wing};
 

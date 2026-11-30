@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -92,7 +93,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     try {
       await ref.read(loginFlowProvider.notifier).requestOtp(mobile);
       _otp.clear();
-      if (mounted) context.showMessage('A new code has been sent to ${Formatters.maskedMobile(mobile)}');
+      if (mounted) context.showMessage(context.l10n.codeResentTo(Formatters.maskedMobile(mobile)));
     } catch (error) {
       if (mounted) setState(() => _error = AppException.from(error).message);
     } finally {
@@ -111,9 +112,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
         appBar: AppBar(),
         body: EmptyState(
           icon: Icons.timer_off_outlined,
-          title: 'Your code has expired',
-          message: 'Request a new verification code to continue.',
-          actionLabel: 'Enter mobile number',
+          title: context.l10n.codeExpired,
+          message: context.l10n.codeExpiredMessage,
+          actionLabel: context.l10n.enterMobileNumber,
           onAction: () => context.go(AppRoutes.loginMobile),
         ),
       );
@@ -127,18 +128,18 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       body: FormScaffoldBody(
         bottom: AppButton(
           key: const ValueKey('verify-otp'),
-          label: 'Verify and continue',
+          label: context.l10n.verifyAndContinue,
           isLoading: _verifying,
           onPressed: () => _verify(),
         ),
         children: [
           AuthStepHeader(
             icon: Icons.sms_outlined,
-            title: 'Verify your number',
-            subtitle: 'Enter the ${AppConstants.otpLength}-digit code sent to ${Formatters.maskedMobile(challenge.mobile)}',
+            title: context.l10n.verifyYourNumber,
+            subtitle: context.l10n.otpSentTo(AppConstants.otpLength, Formatters.maskedMobile(challenge.mobile)),
             trailing: Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: AppButton.text(label: 'Change number', onPressed: () => context.pop()),
+              child: AppButton.text(label: context.l10n.changeNumber, onPressed: () => context.pop()),
             ),
           ),
           Gaps.xl,
@@ -160,12 +161,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
             spacing: AppSpacing.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text("Didn't get the code?", style: theme.textTheme.bodyMedium),
+              Text(context.l10n.didntGetCode, style: theme.textTheme.bodyMedium),
               if (resendIn > Duration.zero)
-                Text('Resend in 0:$seconds', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+                Text(context.l10n.resendIn(seconds), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant))
               else
                 AppButton.text(
-                  label: 'Resend code',
+                  label: context.l10n.resendCode,
                   isLoading: _resending,
                   onPressed: () => _resend(challenge.mobile),
                 ),

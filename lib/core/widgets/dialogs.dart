@@ -46,7 +46,7 @@ Future<String?> showReasonSheet(
   BuildContext context, {
   required String title,
   required String confirmLabel,
-  String hint = 'Add a reason (optional)',
+  String? hint,
   List<String> suggestions = const [],
   int maxLength = 200,
 }) {
@@ -67,14 +67,14 @@ class _ReasonSheet extends StatefulWidget {
   const _ReasonSheet({
     required this.title,
     required this.confirmLabel,
-    required this.hint,
+    this.hint,
     required this.suggestions,
     required this.maxLength,
   });
 
   final String title;
   final String confirmLabel;
-  final String hint;
+  final String? hint;
   final List<String> suggestions;
   final int maxLength;
 
@@ -123,7 +123,7 @@ class _ReasonSheetState extends State<_ReasonSheet> {
           ],
           AppTextField(
             controller: _controller,
-            hint: widget.hint,
+            hint: widget.hint ?? context.l10n.addReasonOptional,
             maxLines: 3,
             maxLength: widget.maxLength,
             textCapitalization: TextCapitalization.sentences,

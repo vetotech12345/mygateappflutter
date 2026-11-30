@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/formatters.dart';
@@ -68,7 +69,7 @@ class _DeliveryDetailScreenState extends ConsumerState<DeliveryDetailScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Delivery details')),
+      appBar: AppBar(title: Text(context.l10n.deliveryDetails)),
       body: AsyncValueView<Delivery>(
         value: value,
         onRetry: () => ref.invalidate(deliveryDetailProvider(widget.deliveryId)),
@@ -95,32 +96,32 @@ class _DeliveryBody extends ConsumerWidget {
 
     final banner = switch (delivery.status) {
       DeliveryStatus.pending when isGuard => InlineBanner(
-          title: 'Waiting for ${delivery.flat.label}',
-          message: 'The resident has been notified. This screen updates automatically.',
+          title: context.l10n.waitingForFlat(delivery.flat.label),
+          message: context.l10n.residentNotified,
           tone: StatusTone.info,
           showProgress: true,
         ),
-      DeliveryStatus.pending => const InlineBanner(
-          title: 'Delivery at the gate',
-          message: 'Approve to let the agent come up, ask security to keep it at the gate, or reject it.',
+      DeliveryStatus.pending => InlineBanner(
+          title: context.l10n.deliveryAtGate,
+          message: context.l10n.deliveryApproveOptions,
           tone: StatusTone.warning,
           icon: Icons.notifications_active_outlined,
         ),
       DeliveryStatus.leftAtGate => InlineBanner(
-          title: 'Kept at the security desk',
-          message: isGuard ? 'Hand it over when the resident collects it.' : 'Collect it from the security desk at ${delivery.gate?.name ?? 'the gate'}.',
+          title: context.l10n.keptAtSecurityDesk,
+          message: isGuard ? context.l10n.handOverWhenCollected : context.l10n.collectFromDesk(delivery.gate?.name ?? context.l10n.theGate),
           tone: StatusTone.info,
           icon: Icons.inventory_2_outlined,
         ),
-      DeliveryStatus.rejected => const InlineBanner(
-          title: 'Entry not permitted',
-          message: 'The resident rejected this delivery.',
+      DeliveryStatus.rejected => InlineBanner(
+          title: context.l10n.entryNotPermitted,
+          message: context.l10n.residentRejectedDelivery,
           tone: StatusTone.danger,
           icon: Icons.block_rounded,
         ),
       DeliveryStatus.approved when isGuard => InlineBanner(
-          title: delivery.requiresApproval ? 'Approved by resident' : 'Allowed by society rules',
-          message: 'Mark entry when the agent goes in.',
+          title: delivery.requiresApproval ? context.l10n.approvedByResident : context.l10n.allowedBySocietyRules,
+          message: context.l10n.markEntryWhenAgentGoesIn,
           tone: StatusTone.success,
           icon: Icons.verified_outlined,
         ),
@@ -156,38 +157,38 @@ class _DeliveryBody extends ConsumerWidget {
         ),
         Gaps.lg,
         if (banner != null) ...[banner, Gaps.lg],
-        const SectionHeader(title: 'Details'),
+        SectionHeader(title: context.l10n.details),
         InfoGroup(children: [
-          InfoRow(icon: Icons.tag_rounded, label: 'Delivery ID', value: delivery.id),
-          InfoRow(icon: deliveryCategoryIcon(delivery.categoryCode), label: 'Category', value: category),
+          InfoRow(icon: Icons.tag_rounded, label: context.l10n.deliveryId, value: delivery.id),
+          InfoRow(icon: deliveryCategoryIcon(delivery.categoryCode), label: context.l10n.category, value: category),
           InfoRow(
             icon: Icons.person_outline_rounded,
-            label: 'Delivery agent',
+            label: context.l10n.deliveryAgent,
             value: delivery.agentMobile == null ? delivery.agentName : '${delivery.agentName} · ${Formatters.mobile(delivery.agentMobile!)}',
             trailing: delivery.agentMobile == null
                 ? null
                 : IconButton(
-                    tooltip: 'Call agent',
+                    tooltip: context.l10n.callAgent,
                     icon: const Icon(Icons.call_outlined),
                     onPressed: () => callNumber(context, delivery.agentMobile!),
                   ),
           ),
-          InfoRow(icon: Icons.door_front_door_outlined, label: 'Flat', value: '${delivery.flat.towerLabel}, Flat ${delivery.flat.number}'),
-          if (delivery.gate != null) InfoRow(icon: Icons.sensor_door_outlined, label: 'Gate', value: delivery.gate!.name),
-          InfoRow(icon: Icons.inventory_2_outlined, label: 'Packages', value: '${delivery.packageCount}'),
+          InfoRow(icon: Icons.door_front_door_outlined, label: context.l10n.flat, value: delivery.flat.towerAndNumber),
+          if (delivery.gate != null) InfoRow(icon: Icons.sensor_door_outlined, label: context.l10n.gateLabel, value: delivery.gate!.name),
+          InfoRow(icon: Icons.inventory_2_outlined, label: context.l10n.packages, value: '${delivery.packageCount}'),
           InfoRow(
             icon: Icons.rule_rounded,
-            label: 'Approval',
-            value: delivery.requiresApproval ? 'Resident approval required' : 'Not required for this category',
+            label: context.l10n.approval,
+            value: delivery.requiresApproval ? context.l10n.approvalRequired : context.l10n.approvalNotRequired,
           ),
-          if (delivery.notes != null) InfoRow(icon: Icons.notes_rounded, label: 'Notes', value: delivery.notes!),
-          InfoRow(icon: Icons.schedule_rounded, label: 'Arrived', value: Formatters.smartDateTime(delivery.requestedAt)),
-          if (delivery.entryAt != null) InfoRow(icon: Icons.login_rounded, label: 'Entry', value: Formatters.smartDateTime(delivery.entryAt!)),
-          if (delivery.exitAt != null) InfoRow(icon: Icons.logout_rounded, label: 'Exit', value: Formatters.smartDateTime(delivery.exitAt!)),
+          if (delivery.notes != null) InfoRow(icon: Icons.notes_rounded, label: context.l10n.notes, value: delivery.notes!),
+          InfoRow(icon: Icons.schedule_rounded, label: context.l10n.arrived, value: Formatters.smartDateTime(delivery.requestedAt)),
+          if (delivery.entryAt != null) InfoRow(icon: Icons.login_rounded, label: context.l10n.entry, value: Formatters.smartDateTime(delivery.entryAt!)),
+          if (delivery.exitAt != null) InfoRow(icon: Icons.logout_rounded, label: context.l10n.exit, value: Formatters.smartDateTime(delivery.exitAt!)),
         ]),
         if (delivery.history.isNotEmpty) ...[
           Gaps.xl,
-          const SectionHeader(title: 'Status history'),
+          SectionHeader(title: context.l10n.statusHistory),
           Card(child: Padding(padding: AppSpacing.cardPadding, child: TimelineList(events: delivery.history))),
         ],
         Gaps.xl,

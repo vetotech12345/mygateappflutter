@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
@@ -75,11 +76,11 @@ class _KidsOutBannerState extends ConsumerState<KidsOutBanner> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          pass.isOverdueAt(now) ? '${pass.firstName} is not back yet' : '${pass.firstName} is out',
+                          pass.isOverdueAt(now) ? CurrentStrings.value.kidNotBackYet(pass.firstName) : CurrentStrings.value.kidIsOut(pass.firstName),
                           style: theme.textTheme.titleSmall,
                         ),
                         Text(
-                          'Left ${Formatters.time(pass.exitAt ?? pass.validFrom)} · back by ${Formatters.time(pass.validUntil)}',
+                          CurrentStrings.value.kidLeftBackBy(Formatters.time(pass.exitAt ?? pass.validFrom), Formatters.time(pass.validUntil)),
                           style: theme.textTheme.bodySmall,
                         ),
                       ],

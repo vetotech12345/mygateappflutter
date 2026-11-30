@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -42,16 +43,16 @@ class LoginScreen extends ConsumerWidget {
                     Text(AppConstants.appName, style: theme.textTheme.displaySmall?.copyWith(color: semantic.onHero)),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Gate approvals, deliveries, daily help and society updates — all in one app.',
+                      context.l10n.loginTagline,
                       style: theme.textTheme.bodyLarge?.copyWith(color: semantic.onHeroMuted),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    const Wrap(
+                    Wrap(
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.sm,
                       children: [
-                        HeroPill(label: 'Residents', icon: Icons.home_outlined),
-                        HeroPill(label: 'Security staff', icon: Icons.shield_outlined),
+                        HeroPill(label: context.l10n.residentsLabel, icon: Icons.home_outlined),
+                        HeroPill(label: context.l10n.securityStaff, icon: Icons.shield_outlined),
                       ],
                     ),
                   ],
@@ -68,16 +69,16 @@ class LoginScreen extends ConsumerWidget {
                       InlineBanner(message: message, tone: StatusTone.warning, icon: Icons.info_outline_rounded),
                       Gaps.xl,
                     ],
-                    Text('Welcome', style: theme.textTheme.headlineSmall),
+                    Text(context.l10n.welcome, style: theme.textTheme.headlineSmall),
                     Gaps.xs,
                     Text(
-                      'Sign in with the mobile number registered with your society.',
+                      context.l10n.loginPrompt,
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     Gaps.xl,
                     AppButton(
                       key: const ValueKey('continue-with-mobile'),
-                      label: 'Continue with mobile number',
+                      label: context.l10n.continueWithMobile,
                       icon: Icons.phone_iphone_rounded,
                       onPressed: () => context.push(AppRoutes.loginMobile),
                     ),
@@ -89,7 +90,7 @@ class LoginScreen extends ConsumerWidget {
                         Gaps.hSm,
                         Expanded(
                           child: Text(
-                            'Residents and security staff use the same app. Your access and role are set up by your society office.',
+                            context.l10n.loginRolesNote,
                             style: theme.textTheme.bodySmall,
                           ),
                         ),

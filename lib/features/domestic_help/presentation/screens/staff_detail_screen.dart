@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/formatters.dart';
@@ -33,7 +34,7 @@ class StaffDetailScreen extends ConsumerWidget {
     final staff = value.value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Staff profile')),
+      appBar: AppBar(title: Text(context.l10n.staffProfile)),
       body: AsyncValueView<DomesticStaff>(
         value: value,
         onRetry: () => ref.invalidate(staffDetailProvider(staffId)),
@@ -104,29 +105,29 @@ class _StaffBody extends ConsumerWidget {
           ),
           Gaps.lg,
           InfoGroup(children: [
-            InfoRow(icon: Icons.access_time_rounded, label: 'Current status', value: staffLastSeen(staff)),
+            InfoRow(icon: Icons.access_time_rounded, label: context.l10n.currentStatus, value: staffLastSeen(staff)),
             if (staff.mobile.isNotEmpty)
               InfoRow(
                 icon: Icons.phone_outlined,
-                label: 'Mobile',
+                label: context.l10n.mobile,
                 value: Formatters.mobile(staff.mobile),
                 trailing: IconButton(
-                  tooltip: 'Call ${staff.name}',
+                  tooltip: context.l10n.callName(staff.name),
                   icon: const Icon(Icons.call_outlined),
                   onPressed: () => callNumber(context, staff.mobile),
                 ),
               ),
             InfoRow(
               icon: Icons.door_front_door_outlined,
-              label: 'Assigned flats',
+              label: context.l10n.assignedFlats,
               value: staff.assignedFlats.map((f) => f.label).join(', '),
             ),
-            if (staff.passNumber != null) InfoRow(icon: Icons.badge_outlined, label: 'Staff pass', value: staff.passNumber!),
+            if (staff.passNumber != null) InfoRow(icon: Icons.badge_outlined, label: context.l10n.staffPass, value: staff.passNumber!),
             if (staff.workingSince != null)
-              InfoRow(icon: Icons.event_outlined, label: 'Working since', value: Formatters.date(staff.workingSince!)),
+              InfoRow(icon: Icons.event_outlined, label: context.l10n.workingSince, value: Formatters.date(staff.workingSince!)),
           ]),
           Gaps.xl,
-          const SectionHeader(title: 'Attendance history', subtitle: 'Entries and exits recorded at the gate'),
+          SectionHeader(title: context.l10n.attendanceHistory, subtitle: context.l10n.attendanceHistorySub),
           Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
@@ -144,7 +145,7 @@ class _StaffBody extends ConsumerWidget {
                   if (state.items.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Text('No attendance recorded yet.', style: theme.textTheme.bodyMedium),
+                      child: Text(context.l10n.noAttendanceYet, style: theme.textTheme.bodyMedium),
                     );
                   }
                   return Column(
@@ -156,7 +157,7 @@ class _StaffBody extends ConsumerWidget {
                       if (state.hasMore)
                         TextButton(
                           onPressed: state.isLoadingMore ? null : attendanceNotifier.loadMore,
-                          child: Text(state.isLoadingMore ? 'Loading…' : 'Show more'),
+                          child: Text(state.isLoadingMore ? context.l10n.loadingEllipsis : context.l10n.showMore),
                         ),
                     ],
                   );

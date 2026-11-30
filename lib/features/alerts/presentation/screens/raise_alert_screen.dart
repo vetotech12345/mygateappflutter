@@ -196,7 +196,7 @@ class _CategoryTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: category.label,
+      label: category.displayLabel,
       excludeSemantics: true,
       child: Material(
         key: ValueKey('alert-category-${category.name}'),
@@ -218,7 +218,7 @@ class _CategoryTile extends StatelessWidget {
                 Icon(category.icon, size: AppSizes.iconLg, color: selected ? scheme.onErrorContainer : scheme.error),
                 Gaps.sm,
                 Text(
-                  category.label,
+                  category.displayLabel,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

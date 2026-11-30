@@ -1,5 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/theme/app_spacing.dart';
 import 'app_search_field.dart';
 import 'app_text_field.dart';
@@ -15,7 +16,7 @@ class SelectField<T> extends FormField<T> {
     required String Function(T option) labelOf,
     required ValueChanged<T> onChanged,
     T? value,
-    String hint = 'Select',
+    String? hint,
     String? sheetTitle,
     IconData? prefixIcon,
     super.enabled = true,
@@ -56,7 +57,7 @@ class SelectField<T> extends FormField<T> {
                   child: InputDecorator(
                     isEmpty: current == null,
                     decoration: InputDecoration(
-                      hintText: hint,
+                      hintText: hint ?? context.l10n.selectHint,
                       errorText: field.errorText,
                       enabled: enabled,
                       prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: AppSizes.iconMd),
@@ -112,7 +113,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
                 child: AppSearchField(
-                  hint: 'Search',
+                  hint: context.l10n.search,
                   debounce: Duration.zero,
                   onChanged: (value) => setState(() => _query = value),
                 ),
@@ -120,7 +121,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
             const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: filtered.isEmpty
-                  ? const EmptyState(icon: Icons.search_off_rounded, title: 'No matches', compact: true)
+                  ? EmptyState(icon: Icons.search_off_rounded, title: context.l10n.noMatches, compact: true)
                   : ListView.builder(
                       controller: controller,
                       itemCount: filtered.length,

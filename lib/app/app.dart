@@ -34,10 +34,20 @@ class SocietyApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      builder: (context, child) => PushNotificationHandler(
-        messengerKey: scaffoldMessengerKey,
-        child: NetworkStatusBanner(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: (context, child) {
+        // Formatters, validators and status labels have no BuildContext:
+        // point them at the resolved language before anything below builds.
+        final locale = Localizations.localeOf(context);
+        CurrentStrings.use(context.l10n, locale);
+        return PushNotificationHandler(
+          messengerKey: scaffoldMessengerKey,
+          child: NetworkStatusBanner(
+            // A language change rebuilds every screen, so no text keeps the
+            // old language. Navigation survives (the router owns the stack).
+            child: KeyedSubtree(key: ValueKey(locale.languageCode), child: child ?? const SizedBox.shrink()),
+          ),
+        );
+      },
     );
   }
 }

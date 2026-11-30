@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -65,22 +66,22 @@ class _MobileEntryScreenState extends ConsumerState<MobileEntryScreen> {
       body: FormScaffoldBody(
         bottom: AppButton(
           key: const ValueKey('send-otp'),
-          label: 'Send verification code',
+          label: context.l10n.sendVerificationCode,
           isLoading: _submitting,
           onPressed: _submit,
         ),
         children: [
-          const AuthStepHeader(
+          AuthStepHeader(
             icon: Icons.phone_iphone_rounded,
-            title: 'Enter your mobile number',
-            subtitle: "We'll send a 6-digit code to verify it's you.",
+            title: context.l10n.enterMobileTitle,
+            subtitle: context.l10n.enterMobileSubtitle,
           ),
           Gaps.xxl,
           Form(
             key: _formKey,
             child: AppTextField(
               fieldKey: const ValueKey('mobile-field'),
-              label: 'Mobile number',
+              label: context.l10n.mobileNumber,
               hint: '98765 43210',
               controller: _mobile,
               prefixText: '${AppConstants.countryCode}  ',
@@ -102,7 +103,7 @@ class _MobileEntryScreenState extends ConsumerState<MobileEntryScreen> {
           ),
           Gaps.md,
           Text(
-            'Use the number your society office has on record. Standard SMS charges may apply.',
+            context.l10n.mobileOnRecordNote,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

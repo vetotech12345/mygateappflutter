@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/widgets/empty_state.dart';
 import 'app_routes.dart';
 
@@ -13,9 +14,9 @@ class NotFoundScreen extends StatelessWidget {
       appBar: AppBar(),
       body: EmptyState(
         icon: Icons.explore_off_outlined,
-        title: 'Page not found',
-        message: "This page doesn't exist or you don't have access to it.",
-        actionLabel: 'Go to home',
+        title: context.l10n.pageNotFound,
+        message: context.l10n.pageNotFoundMessage,
+        actionLabel: context.l10n.goToHome,
         // The redirect sends signed-in users to their own dashboard.
         onAction: () => context.go(AppRoutes.splash),
       ),

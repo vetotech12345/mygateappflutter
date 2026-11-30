@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_avatar.dart';
@@ -32,16 +33,16 @@ class PresenceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StatusChip(
-        label: isInside ? 'Inside' : 'Outside',
+        label: isInside ? CurrentStrings.value.staffInside : CurrentStrings.value.staffOutside,
         tone: isInside ? StatusTone.success : StatusTone.neutral,
         dense: dense,
       );
 }
 
 String staffLastSeen(DomesticStaff staff) {
-  if (staff.isInside && staff.lastCheckInAt != null) return 'Checked in ${Formatters.smartDateTime(staff.lastCheckInAt!)}';
-  if (staff.lastCheckOutAt != null) return 'Left ${Formatters.smartDateTime(staff.lastCheckOutAt!)}';
-  return 'No recent entries';
+  if (staff.isInside && staff.lastCheckInAt != null) return CurrentStrings.value.checkedInAt(Formatters.smartDateTime(staff.lastCheckInAt!));
+  if (staff.lastCheckOutAt != null) return CurrentStrings.value.leftAt(Formatters.smartDateTime(staff.lastCheckOutAt!));
+  return CurrentStrings.value.noRecentEntries;
 }
 
 class StaffCard extends ConsumerWidget {
@@ -119,14 +120,14 @@ class StaffAttendanceButton extends ConsumerWidget {
 
     if (!allowed) {
       return Text(
-        'You do not have permission to record staff attendance.',
+        CurrentStrings.value.noStaffPermission,
         style: Theme.of(context).textTheme.bodySmall,
       );
     }
     return AppButton(
       key: ValueKey('attendance-${staff.id}'),
       variant: checkingOut ? AppButtonVariant.tonal : AppButtonVariant.primary,
-      label: checkingOut ? 'Check out' : 'Check in',
+      label: checkingOut ? CurrentStrings.value.checkOut : CurrentStrings.value.checkIn,
       icon: checkingOut ? Icons.logout_rounded : Icons.login_rounded,
       size: large ? AppButtonSize.large : AppButtonSize.regular,
       isLoading: busy,
@@ -134,7 +135,7 @@ class StaffAttendanceButton extends ConsumerWidget {
         try {
           final actions = ref.read(staffActionsProvider);
           await (checkingOut ? actions.checkOut(staff.id) : actions.checkIn(staff.id));
-          if (context.mounted) context.showMessage('${staff.name} ${checkingOut ? 'checked out' : 'checked in'}.');
+          if (context.mounted) context.showMessage(checkingOut ? CurrentStrings.value.staffCheckedOut(staff.name) : CurrentStrings.value.staffCheckedIn(staff.name));
         } catch (error) {
           if (context.mounted) context.showError(error);
         }
@@ -153,7 +154,7 @@ class AttendanceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final out = record.checkOutAt;
-    final times = '${Formatters.time(record.checkInAt)} – ${out == null ? 'now' : Formatters.time(out)}';
+    final times = '${Formatters.time(record.checkInAt)} – ${out == null ? CurrentStrings.value.nowLabel : Formatters.time(out)}';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
@@ -180,7 +181,7 @@ class AttendanceTile extends StatelessWidget {
             ),
           ),
           Text(
-            out == null ? 'Inside' : Formatters.duration(record.duration),
+            out == null ? CurrentStrings.value.staffInside : Formatters.duration(record.duration),
             style: theme.textTheme.labelMedium?.copyWith(color: out == null ? context.successColor : theme.colorScheme.onSurfaceVariant),
           ),
         ],

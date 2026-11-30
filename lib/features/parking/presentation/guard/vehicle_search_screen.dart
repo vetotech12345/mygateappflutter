@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
@@ -30,7 +31,7 @@ class VehicleSearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      GuardParkingGate(title: 'Search vehicles', child: _SearchBody(initialCategory: initialCategory));
+      GuardParkingGate(title: CurrentStrings.value.searchVehicles, child: _SearchBody(initialCategory: initialCategory));
 }
 
 class _SearchBody extends ConsumerStatefulWidget {
@@ -54,10 +55,10 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
       _category == VehicleCategory.emergency;
 
   String get _hint => switch (_by) {
-        VehicleSearchField.vehicle => 'Vehicle number, e.g. MH12AB',
-        VehicleSearchField.flat => 'Flat, e.g. A-1204',
-        VehicleSearchField.slot => 'Slot, e.g. B1-012',
-        VehicleSearchField.permit => 'Permit number, e.g. GW-RES-0142',
+        VehicleSearchField.vehicle => CurrentStrings.value.searchHintVehicle,
+        VehicleSearchField.flat => CurrentStrings.value.searchHintFlat,
+        VehicleSearchField.slot => CurrentStrings.value.searchHintSlot,
+        VehicleSearchField.permit => CurrentStrings.value.searchHintPermit,
       };
 
   @override
@@ -65,7 +66,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
     final args = (query: _query, by: _by, category: _category);
     final results = ref.watch(vehicleSearchProvider(args));
     return Scaffold(
-      appBar: AppBar(title: Text(_societyMode ? 'Society & staff vehicles' : 'Search vehicles')),
+      appBar: AppBar(title: Text(_societyMode ? context.l10n.societyStaffVehicles : context.l10n.searchVehicles)),
       body: Column(
         children: [
           Padding(
@@ -75,11 +76,11 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
               children: [
                 const ParkingDemoBanner(bottomSpacing: AppSpacing.sm),
                 ChoiceChipBar<VehicleSearchField>(
-                  options: const [
-                    ChipOption(value: VehicleSearchField.vehicle, label: 'Vehicle no.', icon: Icons.pin_rounded),
-                    ChipOption(value: VehicleSearchField.flat, label: 'Flat', icon: Icons.door_front_door_outlined),
-                    ChipOption(value: VehicleSearchField.slot, label: 'Slot', icon: Icons.local_parking_rounded),
-                    ChipOption(value: VehicleSearchField.permit, label: 'Permit', icon: Icons.confirmation_number_outlined),
+                  options: [
+                    ChipOption(value: VehicleSearchField.vehicle, label: context.l10n.vehicleNo, icon: Icons.pin_rounded),
+                    ChipOption(value: VehicleSearchField.flat, label: context.l10n.flat, icon: Icons.door_front_door_outlined),
+                    ChipOption(value: VehicleSearchField.slot, label: context.l10n.slot, icon: Icons.local_parking_rounded),
+                    ChipOption(value: VehicleSearchField.permit, label: context.l10n.permit, icon: Icons.confirmation_number_outlined),
                   ],
                   selected: _by,
                   onSelected: (value) => setState(() => _by = value),
@@ -94,7 +95,7 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                 const SizedBox(height: AppSpacing.sm),
                 ChoiceChipBar<VehicleCategory?>(
                   options: [
-                    const ChipOption(value: null, label: 'All'),
+                    ChipOption(value: null, label: context.l10n.all),
                     for (final c in VehicleCategory.values) ChipOption(value: c, label: c.label, icon: c.icon),
                   ],
                   selected: _category,
@@ -107,11 +108,8 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
             child: _query.trim().length < 2
                 ? EmptyState(
                     icon: _societyMode ? Icons.apartment_rounded : Icons.search_rounded,
-                    title: _societyMode ? 'Find a society or staff vehicle' : 'Search vehicles',
-                    message: _societyMode
-                        ? 'Type part of the number or permit (e.g. "MH12S" or "GW-STF"). Society, staff, service and '
-                            'emergency vehicles are authorised by their permit.'
-                        : 'Type at least 2 characters. Only details security needs are shown.',
+                    title: _societyMode ? context.l10n.findSocietyVehicle : context.l10n.searchVehicles,
+                    message: _societyMode ? context.l10n.societySearchHelp : context.l10n.searchMinChars,
                     tone: StatusTone.info,
                   )
                 : results.when(
@@ -119,10 +117,10 @@ class _SearchBodyState extends ConsumerState<_SearchBody> {
                     loading: () => const SkeletonList(),
                     error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(vehicleSearchProvider(args))),
                     data: (items) => items.isEmpty
-                        ? const EmptyState(
+                        ? EmptyState(
                             icon: Icons.search_off_rounded,
-                            title: 'No vehicle found',
-                            message: 'Check the number, or verify it at Vehicle Entry to see what the server says.',
+                            title: context.l10n.noVehicleFound,
+                            message: context.l10n.checkNumberOrVerify,
                           )
                         : ListView.separated(
                             padding: AppSpacing.screenPadding,
@@ -151,7 +149,7 @@ class _ResultCard extends StatelessWidget {
     final details = [
       if (r.description.isNotEmpty) r.description,
       if (r.ownerLabel != null) r.ownerLabel!,
-      if (r.slot != null) 'Slot ${r.slot!.number}',
+      if (r.slot != null) CurrentStrings.value.slotNumber(r.slot!.number),
     ].join(' · ');
     return AppCard(
       key: ValueKey('search-${r.vehicleNumber}'),
@@ -186,14 +184,14 @@ class _ResultCard extends StatelessWidget {
                 StatusChip(
                   label: [
                     permit.permitNumber,
-                    if (permit.validUntil != null) 'until ${Formatters.shortDate(permit.validUntil!)}',
+                    if (permit.validUntil != null) CurrentStrings.value.untilLower(Formatters.shortDate(permit.validUntil!)),
                   ].join(' · '),
                   tone: permit.status?.tone ?? StatusTone.info,
                   icon: Icons.confirmation_number_outlined,
                   dense: true,
                 ),
               StatusChip(
-                label: r.insideNow ? 'Inside now' : 'Outside',
+                label: r.insideNow ? CurrentStrings.value.statInsideNow : CurrentStrings.value.staffOutside,
                 tone: r.insideNow ? StatusTone.success : StatusTone.neutral,
                 dense: true,
               ),
@@ -202,14 +200,14 @@ class _ResultCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           if (r.insideNow && r.activeSessionId != null)
             AppButton.tonal(
-              label: 'Open session · exit',
+              label: CurrentStrings.value.openSessionExit,
               icon: Icons.logout_rounded,
               onPressed: () => context.push(AppRoutes.guardParkingSession(r.activeSessionId!)),
             )
           else
             AppButton.tonal(
               key: ValueKey('verify-${r.vehicleNumber}'),
-              label: 'Verify for entry',
+              label: CurrentStrings.value.verifyForEntry,
               icon: Icons.verified_user_rounded,
               onPressed: () => context.push(
                 Uri(path: AppRoutes.guardVehicleEntry, queryParameters: {'vehicle': r.vehicleNumber}).toString(),

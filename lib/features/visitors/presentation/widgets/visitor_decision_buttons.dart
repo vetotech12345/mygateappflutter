@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -28,9 +29,9 @@ class VisitorDecisionButtons extends ConsumerWidget {
   Future<void> _reject(BuildContext context, WidgetRef ref) async {
     final reason = await showReasonSheet(
       context,
-      title: 'Reject ${visitor.name}?',
-      confirmLabel: 'Reject visitor',
-      suggestions: const ['Not expecting anyone', 'Not at home', 'Unknown person'],
+      title: context.l10n.rejectVisitorQuestion(visitor.name),
+      confirmLabel: context.l10n.rejectVisitor,
+      suggestions: [context.l10n.reasonNotExpecting, context.l10n.reasonNotAtHome, context.l10n.reasonUnknownPerson],
       maxLength: AppConstants.rejectReasonMaxLength,
     );
     if (reason == null || !context.mounted) return;
@@ -51,7 +52,7 @@ class VisitorDecisionButtons extends ConsumerWidget {
         Expanded(
           child: AppButton.outlined(
             key: ValueKey('reject-${visitor.id}'),
-            label: 'Reject',
+            label: context.l10n.reject,
             icon: Icons.close_rounded,
             size: size,
             onPressed: busy ? null : () => _reject(context, ref),
@@ -61,7 +62,7 @@ class VisitorDecisionButtons extends ConsumerWidget {
         Expanded(
           child: AppButton(
             key: ValueKey('approve-${visitor.id}'),
-            label: 'Approve',
+            label: context.l10n.approve,
             icon: Icons.check_rounded,
             size: size,
             isLoading: busy,
@@ -86,14 +87,14 @@ class MarkEntryButton extends ConsumerWidget {
     final busy = ref.watch(visitorBusyProvider).contains(visitor.id);
     return AppButton(
       key: ValueKey('entry-${visitor.id}'),
-      label: 'Mark entry',
+      label: context.l10n.markEntry,
       icon: Icons.login_rounded,
       size: large ? AppButtonSize.large : AppButtonSize.regular,
       isLoading: busy,
       onPressed: () async {
         try {
           final updated = await ref.read(visitorActionsProvider).markEntry(visitor.id);
-          if (context.mounted) context.showMessage('Entry recorded for ${visitor.name}.');
+          if (context.mounted) context.showMessage(context.l10n.entryRecordedFor(visitor.name));
           onDone?.call(updated);
         } catch (error) {
           if (context.mounted) context.showError(error);
@@ -116,21 +117,21 @@ class RecordExitButton extends ConsumerWidget {
     final busy = ref.watch(visitorBusyProvider).contains(visitor.id);
     return AppButton.tonal(
       key: ValueKey('exit-${visitor.id}'),
-      label: 'Record exit',
+      label: context.l10n.recordExit,
       icon: Icons.logout_rounded,
       size: large ? AppButtonSize.large : AppButtonSize.regular,
       isLoading: busy,
       onPressed: () async {
         final confirmed = await showConfirmDialog(
           context,
-          title: 'Record exit?',
-          message: '${visitor.name} (${visitor.flat.label}) is leaving the premises now.',
-          confirmLabel: 'Record exit',
+          title: context.l10n.recordExitQuestion,
+          message: context.l10n.leavingNow(visitor.name, visitor.flat.label),
+          confirmLabel: context.l10n.recordExit,
         );
         if (!confirmed || !context.mounted) return;
         try {
           await ref.read(visitorActionsProvider).markExit(visitor.id);
-          if (context.mounted) context.showMessage('Exit recorded for ${visitor.name}.');
+          if (context.mounted) context.showMessage(context.l10n.exitRecordedFor(visitor.name));
         } catch (error) {
           if (context.mounted) context.showError(error);
         }

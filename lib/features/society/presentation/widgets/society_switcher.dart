@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -22,15 +23,14 @@ class SocietyMembershipsCard extends ConsumerWidget {
   Future<void> _switch(BuildContext context, WidgetRef ref, SocietyMembership membership) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Switch to ${membership.societyName}?',
-      message: 'The app will show your ${membership.roleLabel.toLowerCase()} account, flats and parking in '
-          '${membership.societyName}.',
-      confirmLabel: 'Switch society',
+      title: context.l10n.switchToSociety(membership.societyName),
+      message: context.l10n.switchSocietyMessage(membership.roleLabel.toLowerCase(), membership.societyName),
+      confirmLabel: context.l10n.switchSociety,
     );
     if (!confirmed || !context.mounted) return;
     try {
       final updated = await ref.read(societySwitchControllerProvider.notifier).switchTo(membership.societyId);
-      if (context.mounted) context.showMessage('Now using ${updated.society?.name ?? membership.societyName}.');
+      if (context.mounted) context.showMessage(context.l10n.nowUsingSociety(updated.society?.name ?? membership.societyName));
     } catch (error) {
       if (context.mounted) context.showError(error);
     }
@@ -71,8 +71,7 @@ class SocietyMembershipsCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
               child: Text(
-                'Switching changes which society the app works in. Your access in each society is decided by '
-                'its office.',
+                context.l10n.switchingNote,
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -102,9 +101,9 @@ class _MembershipTile extends StatelessWidget {
     final theme = Theme.of(context);
     final m = membership;
     final (statusLabel, tone) = switch (m.status) {
-      MembershipStatus.active => ('Active', StatusTone.success),
-      MembershipStatus.pending => ('Awaiting approval', StatusTone.warning),
-      MembershipStatus.inactive => ('Inactive', StatusTone.neutral),
+      MembershipStatus.active => (CurrentStrings.value.membershipActive, StatusTone.success),
+      MembershipStatus.pending => (CurrentStrings.value.membershipPending, StatusTone.warning),
+      MembershipStatus.inactive => (CurrentStrings.value.membershipInactive, StatusTone.neutral),
     };
     return Padding(
       key: ValueKey('membership-${m.societyId}'),
@@ -129,18 +128,18 @@ class _MembershipTile extends StatelessWidget {
                   children: [
                     StatusChip(label: m.roleLabel, tone: StatusTone.info, dense: true),
                     StatusChip(label: statusLabel, tone: tone, dense: true),
-                    if (isActive) const StatusChip(label: 'Current', tone: StatusTone.primary, icon: Icons.check_rounded, dense: true),
+                    if (isActive) StatusChip(label: context.l10n.current, tone: StatusTone.primary, icon: Icons.check_rounded, dense: true),
                   ],
                 ),
                 if (!m.isSupportedInApp)
-                  Text('Managed from the admin dashboard', style: theme.textTheme.bodySmall),
+                  Text(context.l10n.managedFromAdmin, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
           if (canSwitch || isSwitching)
             AppButton.tonal(
               key: ValueKey('switch-${m.societyId}'),
-              label: 'Switch',
+              label: context.l10n.switchLabel,
               expand: false,
               isLoading: isSwitching,
               onPressed: canSwitch ? onSwitch : null,

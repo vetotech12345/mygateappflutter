@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -18,27 +19,27 @@ class _OnboardingPage {
   final List<(IconData, String)> chips;
 }
 
-const _pages = [
+List<_OnboardingPage> get _pages => [
   _OnboardingPage(
     icon: Icons.how_to_reg_rounded,
-    title: "Know who's at your gate",
-    message: 'Approve or decline visitors in a tap, from anywhere. Invite guests in advance with a one-time code.',
+    title: CurrentStrings.value.onboarding1Title,
+    message: CurrentStrings.value.onboarding1Message,
     tone: StatusTone.primary,
-    chips: [(Icons.check_circle_rounded, 'Approved'), (Icons.qr_code_rounded, 'Invite code')],
+    chips: [(Icons.check_circle_rounded, CurrentStrings.value.chipApproved), (Icons.qr_code_rounded, CurrentStrings.value.inviteCodeLabel)],
   ),
   _OnboardingPage(
     icon: Icons.local_shipping_rounded,
-    title: 'Deliveries and daily help, sorted',
-    message: 'Get notified when parcels arrive and see when your domestic staff check in and out.',
+    title: CurrentStrings.value.onboarding2Title,
+    message: CurrentStrings.value.onboarding2Message,
     tone: StatusTone.info,
-    chips: [(Icons.inventory_2_rounded, 'Parcel at gate'), (Icons.schedule_rounded, 'Checked in 8:05 AM')],
+    chips: [(Icons.inventory_2_rounded, CurrentStrings.value.chipParcelAtGate), (Icons.schedule_rounded, CurrentStrings.value.chipCheckedInSample)],
   ),
   _OnboardingPage(
     icon: Icons.apartment_rounded,
-    title: 'Your society, in one place',
-    message: 'Read notices from the society office and raise complaints you can track to resolution.',
+    title: CurrentStrings.value.onboarding3Title,
+    message: CurrentStrings.value.onboarding3Message,
     tone: StatusTone.highlight,
-    chips: [(Icons.campaign_rounded, 'New notice'), (Icons.build_circle_rounded, 'In progress')],
+    chips: [(Icons.campaign_rounded, CurrentStrings.value.chipNewNotice), (Icons.build_circle_rounded, CurrentStrings.value.chipInProgress)],
   ),
 ];
 
@@ -85,7 +86,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: AnimatedOpacity(
                     opacity: isLast ? 0 : 1,
                     duration: AppDurations.fast,
-                    child: TextButton(onPressed: isLast ? null : _finish, child: const Text('Skip')),
+                    child: TextButton(onPressed: isLast ? null : _finish, child: Text(context.l10n.skip)),
                   ),
                 ),
               ),
@@ -117,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xxl, AppSpacing.xl, AppSpacing.xl),
                 child: AppButton(
                   key: const ValueKey('onboarding-next'),
-                  label: isLast ? 'Get started' : 'Next',
+                  label: isLast ? context.l10n.getStarted : context.l10n.next,
                   icon: isLast ? Icons.arrow_forward_rounded : null,
                   onPressed: _next,
                 ),

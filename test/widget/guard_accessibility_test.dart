@@ -62,6 +62,19 @@ Future<void> _visitGuardScreens(WidgetTester tester, {required double scale, Loc
     AppRoutes.guardGatePasses,
     AppRoutes.guardKidPasses,
     AppRoutes.guardAlerts,
+    AppRoutes.notifications,
+    AppRoutes.notificationSettings,
+    AppRoutes.editProfile,
+    AppRoutes.guardSociety,
+    AppRoutes.guardParking,
+    AppRoutes.guardVehicleEntry,
+    '${AppRoutes.guardVehicleEntry}?vehicle=MH12SR8080',
+    AppRoutes.guardVehicleExit,
+    AppRoutes.guardParkingSessions,
+    AppRoutes.guardParkingSession('pss_2005'),
+    AppRoutes.guardVehicleSearch,
+    AppRoutes.guardParkingAvailability,
+    AppRoutes.guardParkingPayment('pay_1900'),
     AppRoutes.guardVisitor(backend.visitors.first.id),
     AppRoutes.guardDelivery(backend.deliveries.first.id),
     AppRoutes.guardStaffMember(backend.staff.first.id),
@@ -90,6 +103,27 @@ void main() {
       await _visitGuardScreens(tester, scale: scale, locale: const Locale('hi'));
     });
   }
+
+  testWidgets('sign-in screens are in Hindi and fit at text scale 1.3', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final container = await pumpApp(tester);
+    await container.read(localeProvider.notifier).setLocale(const Locale('hi'));
+    await tester.pumpAndSettle();
+    expect(find.text('स्वागत है'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'login');
+
+    await tester.tap(find.byKey(const ValueKey('continue-with-mobile')));
+    await tester.pumpAndSettle();
+    expect(find.text('अपना मोबाइल नंबर डालें'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'mobile entry');
+
+    await tester.enterText(find.byKey(const ValueKey('mobile-field')), '9876500001');
+    await tester.tap(find.byKey(const ValueKey('send-otp')));
+    await tester.pumpAndSettle();
+    expect(find.text('अपना नंबर वेरिफ़ाई करें'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'OTP');
+  });
 
   testWidgets('guard home tap targets are labelled and at least 48 dp', (tester) async {
     final handle = tester.ensureSemantics();

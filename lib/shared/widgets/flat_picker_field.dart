@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/choice_chip_bar.dart';
@@ -41,11 +42,11 @@ class _FlatPickerFieldState extends ConsumerState<FlatPickerField> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const FieldLabel('Destination tower'),
+            FieldLabel(context.l10n.destinationTower),
             ChoiceChipBar<String>(
               large: true,
               wrap: true,
-              options: [for (final t in towers) ChipOption(value: t, label: 'Tower $t')],
+              options: [for (final t in towers) ChipOption(value: t, label: context.l10n.towerLabel(t))],
               selected: tower,
               onSelected: (value) {
                 setState(() => _tower = value);
@@ -55,15 +56,15 @@ class _FlatPickerFieldState extends ConsumerState<FlatPickerField> {
             const SizedBox(height: AppSpacing.lg),
             SelectField<FlatRef>(
               key: ValueKey('flat-select-$tower-${widget.value?.id}'),
-              label: 'Destination flat',
-              hint: 'Select flat',
-              sheetTitle: 'Tower $tower',
+              label: context.l10n.destinationFlat,
+              hint: context.l10n.selectFlat,
+              sheetTitle: tower == null ? null : context.l10n.towerLabel(tower),
               prefixIcon: Icons.door_front_door_outlined,
               options: options,
               value: widget.value,
-              labelOf: (flat) => 'Flat ${flat.number}  ·  ${flat.label}',
+              labelOf: (flat) => context.l10n.flatOption(flat.number, flat.label),
               onChanged: widget.onChanged,
-              validator: (value) => value == null ? 'Select the destination flat' : null,
+              validator: (value) => value == null ? context.l10n.selectDestinationFlat : null,
             ),
           ],
         );

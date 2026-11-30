@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/theme/app_spacing.dart';
 import '../constants/app_constants.dart';
 import 'app_snackbar.dart';
@@ -38,12 +39,12 @@ class PhotoPickerField extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take photo'),
+                title: Text(context.l10n.takePhoto),
                 onTap: () => Navigator.of(context).pop(ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Choose from gallery'),
+                title: Text(context.l10n.chooseFromGallery),
                 onTap: () => Navigator.of(context).pop(ImageSource.gallery),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -63,7 +64,7 @@ class PhotoPickerField extends StatelessWidget {
       if (file != null) onChanged(file.path);
     } catch (_) {
       if (context.mounted) {
-        context.showMessage('Could not open the camera or gallery. Check app permissions.');
+        context.showMessage(context.l10n.cameraUnavailable);
       }
     }
   }
@@ -104,14 +105,14 @@ class PhotoPickerField extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    hasPhoto ? 'Photo added' : (helper ?? 'Tap to add a photo'),
+                    hasPhoto ? context.l10n.photoAdded : (helper ?? context.l10n.tapToAddPhoto),
                     style: theme.textTheme.bodyMedium,
                   ),
                   if (hasPhoto)
                     TextButton.icon(
                       onPressed: () => onChanged(null),
                       icon: const Icon(Icons.delete_outline_rounded, size: AppSizes.iconSm),
-                      label: const Text('Remove'),
+                      label: Text(context.l10n.remove),
                     ),
                 ],
               ),

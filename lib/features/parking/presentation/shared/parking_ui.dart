@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../vehicles/domain/vehicle.dart';
 import '../../../vehicles/domain/vehicle_type.dart';
@@ -12,10 +13,10 @@ import '../../domain/parking_models.dart';
 
 extension VehicleTypeUi on VehicleType {
   String get label => switch (this) {
-        VehicleType.car => 'Car',
-        VehicleType.bike => 'Bike',
-        VehicleType.scooter => 'Scooter',
-        VehicleType.other => 'Other',
+        VehicleType.car => CurrentStrings.value.pkVehicleCar,
+        VehicleType.bike => CurrentStrings.value.pkVehicleBike,
+        VehicleType.scooter => CurrentStrings.value.pkVehicleScooter,
+        VehicleType.other => CurrentStrings.value.pkVehicleOther,
       };
 
   IconData get icon => switch (this) {
@@ -30,11 +31,11 @@ IconData vehicleTypeIcon(VehicleType? type) => type?.icon ?? Icons.directions_ca
 
 extension VehicleRegistrationStatusUi on VehicleRegistrationStatus {
   String get label => switch (this) {
-        VehicleRegistrationStatus.notSubmitted => 'Not submitted',
-        VehicleRegistrationStatus.pending => 'Pending approval',
-        VehicleRegistrationStatus.approved => 'Approved',
-        VehicleRegistrationStatus.rejected => 'Rejected',
-        VehicleRegistrationStatus.suspended => 'Suspended',
+        VehicleRegistrationStatus.notSubmitted => CurrentStrings.value.pkRegNotSubmitted,
+        VehicleRegistrationStatus.pending => CurrentStrings.value.pkRegPending,
+        VehicleRegistrationStatus.approved => CurrentStrings.value.pkRegApproved,
+        VehicleRegistrationStatus.rejected => CurrentStrings.value.pkRegRejected,
+        VehicleRegistrationStatus.suspended => CurrentStrings.value.pkRegSuspended,
       };
 
   StatusTone get tone => switch (this) {
@@ -55,15 +56,15 @@ extension VehicleRegistrationStatusUi on VehicleRegistrationStatus {
 
 extension ParkingUsageUi on ParkingUsage {
   String get label => switch (this) {
-        ParkingUsage.resident => 'Resident',
-        ParkingUsage.visitor => 'Visitor',
-        ParkingUsage.paid => 'Paid',
-        ParkingUsage.society => 'Society vehicles',
-        ParkingUsage.staff => 'Management staff',
-        ParkingUsage.service => 'Service & maintenance',
-        ParkingUsage.emergency => 'Emergency',
-        ParkingUsage.common => 'Common use',
-        ParkingUsage.reserved => 'Reserved',
+        ParkingUsage.resident => CurrentStrings.value.pkUsageResident,
+        ParkingUsage.visitor => CurrentStrings.value.pkUsageVisitor,
+        ParkingUsage.paid => CurrentStrings.value.pkUsagePaid,
+        ParkingUsage.society => CurrentStrings.value.pkUsageSociety,
+        ParkingUsage.staff => CurrentStrings.value.pkUsageStaff,
+        ParkingUsage.service => CurrentStrings.value.pkUsageService,
+        ParkingUsage.emergency => CurrentStrings.value.pkUsageEmergency,
+        ParkingUsage.common => CurrentStrings.value.pkUsageCommon,
+        ParkingUsage.reserved => CurrentStrings.value.pkUsageReserved,
       };
 
   IconData get icon => switch (this) {
@@ -91,13 +92,13 @@ extension ParkingUsageUi on ParkingUsage {
 
 extension VehicleCategoryUi on VehicleCategory {
   String get label => switch (this) {
-        VehicleCategory.resident => 'Resident',
-        VehicleCategory.visitor => 'Visitor',
-        VehicleCategory.paid => 'Paid parking',
-        VehicleCategory.society => 'Society vehicle',
-        VehicleCategory.staff => 'Staff',
-        VehicleCategory.service => 'Service',
-        VehicleCategory.emergency => 'Emergency',
+        VehicleCategory.resident => CurrentStrings.value.pkCategoryResident,
+        VehicleCategory.visitor => CurrentStrings.value.pkCategoryVisitor,
+        VehicleCategory.paid => CurrentStrings.value.pkCategoryPaid,
+        VehicleCategory.society => CurrentStrings.value.pkCategorySociety,
+        VehicleCategory.staff => CurrentStrings.value.pkCategoryStaff,
+        VehicleCategory.service => CurrentStrings.value.pkCategoryService,
+        VehicleCategory.emergency => CurrentStrings.value.pkCategoryEmergency,
       };
 
   IconData get icon => switch (this) {
@@ -121,21 +122,21 @@ extension VehicleCategoryUi on VehicleCategory {
 
 extension AllocationTypeUi on AllocationType {
   String get label => switch (this) {
-        AllocationType.permanent => 'Permanent',
-        AllocationType.temporary => 'Temporary',
-        AllocationType.visitor => 'Visitor',
-        AllocationType.paid => 'Paid',
-        AllocationType.society => 'Society',
+        AllocationType.permanent => CurrentStrings.value.pkAllocPermanent,
+        AllocationType.temporary => CurrentStrings.value.pkAllocTemporary,
+        AllocationType.visitor => CurrentStrings.value.pkAllocVisitor,
+        AllocationType.paid => CurrentStrings.value.pkAllocPaid,
+        AllocationType.society => CurrentStrings.value.pkAllocSociety,
       };
 }
 
 extension AllocationStatusUi on AllocationStatus {
   String get label => switch (this) {
-        AllocationStatus.active => 'Active',
-        AllocationStatus.pending => 'Pending',
-        AllocationStatus.expired => 'Expired',
-        AllocationStatus.revoked => 'Revoked',
-        AllocationStatus.suspended => 'Suspended',
+        AllocationStatus.active => CurrentStrings.value.pkAllocActive,
+        AllocationStatus.pending => CurrentStrings.value.pkAllocPending,
+        AllocationStatus.expired => CurrentStrings.value.pkAllocExpired,
+        AllocationStatus.revoked => CurrentStrings.value.pkAllocRevoked,
+        AllocationStatus.suspended => CurrentStrings.value.pkAllocSuspended,
       };
 
   StatusTone get tone => switch (this) {
@@ -148,24 +149,24 @@ extension AllocationStatusUi on AllocationStatus {
 
 extension PermitTypeUi on PermitType {
   String get label => switch (this) {
-        PermitType.resident => 'Resident permit',
-        PermitType.temporary => 'Temporary permit',
-        PermitType.visitor => 'Visitor permit',
-        PermitType.paidMonthly => 'Monthly paid permit',
-        PermitType.society => 'Society vehicle permit',
-        PermitType.staff => 'Staff permit',
-        PermitType.service => 'Service permit',
-        PermitType.emergency => 'Emergency permit',
+        PermitType.resident => CurrentStrings.value.pkPermitResident,
+        PermitType.temporary => CurrentStrings.value.pkPermitTemporary,
+        PermitType.visitor => CurrentStrings.value.pkPermitVisitor,
+        PermitType.paidMonthly => CurrentStrings.value.pkPermitPaidMonthly,
+        PermitType.society => CurrentStrings.value.pkPermitSociety,
+        PermitType.staff => CurrentStrings.value.pkPermitStaff,
+        PermitType.service => CurrentStrings.value.pkPermitService,
+        PermitType.emergency => CurrentStrings.value.pkPermitEmergency,
       };
 }
 
 extension PermitStatusUi on PermitStatus {
   String get label => switch (this) {
-        PermitStatus.active => 'Active',
-        PermitStatus.pendingPayment => 'Payment pending',
-        PermitStatus.expired => 'Expired',
-        PermitStatus.revoked => 'Revoked',
-        PermitStatus.suspended => 'Suspended',
+        PermitStatus.active => CurrentStrings.value.pkPermitActive,
+        PermitStatus.pendingPayment => CurrentStrings.value.pkPermitPendingPayment,
+        PermitStatus.expired => CurrentStrings.value.pkPermitExpired,
+        PermitStatus.revoked => CurrentStrings.value.pkPermitRevoked,
+        PermitStatus.suspended => CurrentStrings.value.pkPermitSuspended,
       };
 
   StatusTone get tone => switch (this) {
@@ -178,10 +179,10 @@ extension PermitStatusUi on PermitStatus {
 
 extension ParkingRequestTypeUi on ParkingRequestType {
   String get label => switch (this) {
-        ParkingRequestType.additionalSlot => 'Additional permanent slot',
-        ParkingRequestType.temporaryPermit => 'Temporary parking permit',
-        ParkingRequestType.visitorSlot => 'Visitor parking',
-        ParkingRequestType.paidPermit => 'Monthly paid permit',
+        ParkingRequestType.additionalSlot => CurrentStrings.value.pkRequestAdditionalSlot,
+        ParkingRequestType.temporaryPermit => CurrentStrings.value.pkRequestTemporaryPermit,
+        ParkingRequestType.visitorSlot => CurrentStrings.value.pkRequestVisitorSlot,
+        ParkingRequestType.paidPermit => CurrentStrings.value.pkRequestPaidPermit,
       };
 
   IconData get icon => switch (this) {
@@ -194,11 +195,11 @@ extension ParkingRequestTypeUi on ParkingRequestType {
 
 extension ParkingRequestStatusUi on ParkingRequestStatus {
   String get label => switch (this) {
-        ParkingRequestStatus.pending => 'Pending',
-        ParkingRequestStatus.approved => 'Approved',
-        ParkingRequestStatus.rejected => 'Rejected',
-        ParkingRequestStatus.expired => 'Expired',
-        ParkingRequestStatus.cancelled => 'Cancelled',
+        ParkingRequestStatus.pending => CurrentStrings.value.pkRequestPending,
+        ParkingRequestStatus.approved => CurrentStrings.value.pkRequestApproved,
+        ParkingRequestStatus.rejected => CurrentStrings.value.pkRequestRejected,
+        ParkingRequestStatus.expired => CurrentStrings.value.pkRequestExpired,
+        ParkingRequestStatus.cancelled => CurrentStrings.value.pkRequestCancelled,
       };
 
   StatusTone get tone => switch (this) {
@@ -211,10 +212,10 @@ extension ParkingRequestStatusUi on ParkingRequestStatus {
 
 extension ParkingSessionStatusUi on ParkingSessionStatus {
   String get label => switch (this) {
-        ParkingSessionStatus.active => 'Inside',
-        ParkingSessionStatus.overstay => 'Overstay',
-        ParkingSessionStatus.completed => 'Exited',
-        ParkingSessionStatus.cancelled => 'Cancelled',
+        ParkingSessionStatus.active => CurrentStrings.value.pkSessionInside,
+        ParkingSessionStatus.overstay => CurrentStrings.value.pkSessionOverstay,
+        ParkingSessionStatus.completed => CurrentStrings.value.pkSessionExited,
+        ParkingSessionStatus.cancelled => CurrentStrings.value.pkSessionCancelled,
       };
 
   StatusTone get tone => switch (this) {
@@ -226,12 +227,12 @@ extension ParkingSessionStatusUi on ParkingSessionStatus {
 
 extension ParkingPaymentStatusUi on ParkingPaymentStatus {
   String get label => switch (this) {
-        ParkingPaymentStatus.notApplicable => 'No charge',
-        ParkingPaymentStatus.pending => 'Payment pending',
-        ParkingPaymentStatus.paid => 'Paid',
-        ParkingPaymentStatus.failed => 'Failed',
-        ParkingPaymentStatus.refunded => 'Refunded',
-        ParkingPaymentStatus.waived => 'Waived',
+        ParkingPaymentStatus.notApplicable => CurrentStrings.value.pkPayNoCharge,
+        ParkingPaymentStatus.pending => CurrentStrings.value.pkPayPending,
+        ParkingPaymentStatus.paid => CurrentStrings.value.pkPayPaid,
+        ParkingPaymentStatus.failed => CurrentStrings.value.pkPayFailed,
+        ParkingPaymentStatus.refunded => CurrentStrings.value.pkPayRefunded,
+        ParkingPaymentStatus.waived => CurrentStrings.value.pkPayWaived,
       };
 
   StatusTone get tone => switch (this) {
@@ -245,13 +246,13 @@ extension ParkingPaymentStatusUi on ParkingPaymentStatus {
 
 extension PaymentMethodUi on PaymentMethod {
   String get label => switch (this) {
-        PaymentMethod.cash => 'Cash',
-        PaymentMethod.upiAtGate => 'UPI at the gate',
-        PaymentMethod.cardAtGate => 'Card at the gate',
-        PaymentMethod.upi => 'UPI',
-        PaymentMethod.bankTransfer => 'Bank transfer',
-        PaymentMethod.online => 'Online',
-        PaymentMethod.waiver => 'Waiver',
+        PaymentMethod.cash => CurrentStrings.value.pkMethodCash,
+        PaymentMethod.upiAtGate => CurrentStrings.value.pkMethodUpiAtGate,
+        PaymentMethod.cardAtGate => CurrentStrings.value.pkMethodCardAtGate,
+        PaymentMethod.upi => CurrentStrings.value.pkMethodUpi,
+        PaymentMethod.bankTransfer => CurrentStrings.value.pkMethodBankTransfer,
+        PaymentMethod.online => CurrentStrings.value.pkMethodOnline,
+        PaymentMethod.waiver => CurrentStrings.value.pkMethodWaiver,
       };
 
   IconData get icon => switch (this) {
@@ -266,9 +267,9 @@ extension PaymentMethodUi on PaymentMethod {
 
 extension BillingUnitUi on BillingUnit {
   String get label => switch (this) {
-        BillingUnit.hourly => 'per hour',
-        BillingUnit.daily => 'per day',
-        BillingUnit.monthly => 'per month',
+        BillingUnit.hourly => CurrentStrings.value.pkPerHour,
+        BillingUnit.daily => CurrentStrings.value.pkPerDay,
+        BillingUnit.monthly => CurrentStrings.value.pkPerMonth,
       };
 }
 
@@ -293,11 +294,11 @@ extension ParkingAlertTypeUi on ParkingAlertType {
 
 extension VerificationDecisionUi on VerificationDecision {
   String get label => switch (this) {
-        VerificationDecision.allowed => 'Entry authorised',
-        VerificationDecision.alreadyInside => 'Already inside',
-        VerificationDecision.needsVisitorApproval => 'Needs resident approval',
-        VerificationDecision.notRegistered => 'Not registered',
-        VerificationDecision.denied => 'Entry not allowed',
+        VerificationDecision.allowed => CurrentStrings.value.pkDecisionAllowed,
+        VerificationDecision.alreadyInside => CurrentStrings.value.pkDecisionAlreadyInside,
+        VerificationDecision.needsVisitorApproval => CurrentStrings.value.pkDecisionNeedsApproval,
+        VerificationDecision.notRegistered => CurrentStrings.value.pkDecisionNotRegistered,
+        VerificationDecision.denied => CurrentStrings.value.pkDecisionDenied,
       };
 
   StatusTone get tone => switch (this) {
@@ -319,10 +320,10 @@ extension VerificationDecisionUi on VerificationDecision {
 
 extension ParkingSlotStatusUi on ParkingSlotStatus {
   String get label => switch (this) {
-        ParkingSlotStatus.available => 'Free',
-        ParkingSlotStatus.occupied => 'Occupied',
-        ParkingSlotStatus.reserved => 'Allotted / booked',
-        ParkingSlotStatus.blocked => 'Closed',
+        ParkingSlotStatus.available => CurrentStrings.value.pkSlotFree,
+        ParkingSlotStatus.occupied => CurrentStrings.value.pkSlotOccupied,
+        ParkingSlotStatus.reserved => CurrentStrings.value.pkSlotReserved,
+        ParkingSlotStatus.blocked => CurrentStrings.value.pkSlotClosed,
       };
 
   StatusTone get tone => switch (this) {

@@ -143,7 +143,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                   hint: context.l10n.orTypeCompany,
                   controller: _company,
                   textCapitalization: TextCapitalization.words,
-                  validator: (v) => Validators.text(v, field: 'Company', max: AppConstants.nameMaxLength),
+                  validator: (v) => Validators.text(v, field: context.l10n.company, max: AppConstants.nameMaxLength),
                   onChanged: (_) => setState(() {}),
                 ),
                 Gaps.md,
@@ -153,7 +153,7 @@ class _GuardNewDeliveryScreenState extends ConsumerState<GuardNewDeliveryScreen>
                   hint: context.l10n.agentNameHint,
                   controller: _agent,
                   textCapitalization: TextCapitalization.words,
-                  validator: (v) => Validators.personName(v, field: 'Agent name'),
+                  validator: (v) => Validators.personName(v, field: context.l10n.agentName),
                 ),
                 Gaps.md,
                 AppTextField(

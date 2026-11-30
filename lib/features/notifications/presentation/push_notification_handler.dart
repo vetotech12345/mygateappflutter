@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../shared/services/live_refresh.dart';
@@ -94,14 +95,14 @@ class _PushNotificationHandlerState extends ConsumerState<PushNotificationHandle
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              message.title ?? 'New notification',
+              message.title ?? context.l10n.newNotification,
               style: theme.snackBarTheme.contentTextStyle?.copyWith(fontWeight: FontWeight.w600),
             ),
             if (message.body != null && message.body!.isNotEmpty)
               Text(message.body!, maxLines: 2, overflow: TextOverflow.ellipsis),
           ],
         ),
-        action: SnackBarAction(label: 'View', onPressed: () => _openMessage(message)),
+        action: SnackBarAction(label: context.l10n.view, onPressed: () => _openMessage(message)),
       ));
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/formatters.dart';
@@ -79,25 +80,30 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
   Future<void> _cancel(EmergencyAlert alert) async {
     final reason = await showReasonSheet(
       context,
-      title: 'Cancel this alert?',
-      confirmLabel: 'Cancel alert',
-      hint: 'Reason (optional)',
-      suggestions: const ['False alarm', 'Help is no longer needed', 'Sent by mistake'],
+      title: context.l10n.alertCancelQuestion,
+      confirmLabel: context.l10n.cancelAlert,
+      hint: context.l10n.reasonOptional,
+      suggestions: [context.l10n.alertReasonFalseAlarm, context.l10n.alertReasonNoLongerNeeded, context.l10n.alertReasonMistake],
     );
     if (reason == null || !mounted) return;
-    await _run((a) => a.cancel(alert.id, reason: reason), 'Alert cancelled. Security has been told to stand down.');
+    await _run((a) => a.cancel(alert.id, reason: reason), context.l10n.alertCancelledMsg);
   }
 
   Future<void> _resolve(EmergencyAlert alert) async {
     final note = await showReasonSheet(
       context,
-      title: 'Close this alert',
-      confirmLabel: 'Mark resolved',
-      hint: 'What was done? (optional)',
-      suggestions: const ['Situation under control', 'Ambulance called', 'Lift technician called', 'Fire brigade called'],
+      title: context.l10n.closeAlertTitle,
+      confirmLabel: context.l10n.markResolved,
+      hint: context.l10n.whatWasDone,
+      suggestions: [
+        context.l10n.alertNoteUnderControl,
+        context.l10n.alertNoteAmbulance,
+        context.l10n.alertNoteLiftTechnician,
+        context.l10n.alertNoteFireBrigade,
+      ],
     );
     if (note == null || !mounted) return;
-    await _run((a) => a.resolve(alert.id, note: note), 'Alert resolved. The family has been informed.');
+    await _run((a) => a.resolve(alert.id, note: note), context.l10n.alertResolvedMsg);
   }
 
   /// Plays the alarm cue once, the first time a guard sees a new alert.
@@ -119,12 +125,12 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
       return _GuardTakeover(
         alert: alert,
         busy: _busy,
-        onAcknowledge: () => _run((a) => a.acknowledge(alert.id), 'Acknowledged. The family can see you are on it.'),
+        onAcknowledge: () => _run((a) => a.acknowledge(alert.id), context.l10n.alertAcknowledgedMsg),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Emergency alert')),
+      appBar: AppBar(title: Text(context.l10n.emergencyAlertTitle)),
       body: AsyncValueView<EmergencyAlert>(
         value: value,
         onRetry: () => ref.invalidate(alertDetailProvider(widget.alertId)),
@@ -149,7 +155,7 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
         Expanded(
           child: AppButton.outlined(
             key: const ValueKey('cancel-alert'),
-            label: 'Cancel alert',
+            label: context.l10n.cancelAlert,
             onPressed: _busy ? null : () => _cancel(alert),
           ),
         ),
@@ -157,7 +163,7 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
         Expanded(
           child: AppButton(
             key: const ValueKey('call-security'),
-            label: 'Call security',
+            label: context.l10n.callSecurity,
             icon: Icons.call_rounded,
             onPressed: securityPhone == null ? null : () => callNumber(context, securityPhone),
           ),
@@ -171,24 +177,24 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
     final primary = alert.status == AlertStatus.responding
         ? AppButton(
             key: const ValueKey('resolve-alert'),
-            label: 'Mark resolved',
+            label: context.l10n.markResolved,
             icon: Icons.task_alt_rounded,
             isLoading: _busy,
             onPressed: () => _resolve(alert),
           )
         : AppButton.destructive(
             key: const ValueKey('respond-alert'),
-            label: "I'm on my way",
+            label: context.l10n.imOnMyWay,
             icon: Icons.directions_run_rounded,
             isLoading: _busy,
-            onPressed: () => _run((a) => a.markResponding(alert.id), 'The family has been told you are on the way.'),
+            onPressed: () => _run((a) => a.markResponding(alert.id), context.l10n.familyToldOnWay),
           );
     return Row(
       children: [
         if (mobile != null) ...[
           Expanded(
             child: AppButton.outlined(
-              label: 'Call',
+              label: context.l10n.call,
               icon: Icons.call_rounded,
               onPressed: () => callNumber(context, mobile),
             ),
@@ -228,7 +234,7 @@ class _AlertBody extends StatelessWidget {
                     children: [
                       Text(alert.category.title, style: theme.textTheme.titleLarge),
                       Gaps.xs,
-                      Text('${alert.flat.towerLabel}, Flat ${alert.flat.number}', style: theme.textTheme.bodyMedium),
+                      Text(alert.flat.towerAndNumber, style: theme.textTheme.bodyMedium),
                       Gaps.sm,
                       StatusChip(label: isGuard ? status.guardLabel : status.label, tone: status.tone, icon: status.icon),
                     ],
@@ -245,59 +251,59 @@ class _AlertBody extends StatelessWidget {
             showProgress: status == AlertStatus.raised,
             icon: Icons.directions_run_rounded,
             title: switch (status) {
-              AlertStatus.raised => 'Alerting security…',
-              AlertStatus.acknowledged => '${alert.acknowledgedBy ?? 'Security'} has seen your alert',
-              _ => '${alert.acknowledgedBy ?? 'Security'} is on the way',
+              AlertStatus.raised => context.l10n.alertingSecurity,
+              AlertStatus.acknowledged => context.l10n.seenYourAlert(alert.acknowledgedBy ?? context.l10n.securityLabel),
+              _ => context.l10n.isOnTheWay(alert.acknowledgedBy ?? context.l10n.securityLabel),
             },
-            message: 'Stay where you are if it is safe. This screen updates automatically.',
+            message: context.l10n.stayWhereYouAre,
           ),
           Gaps.lg,
         ],
         Card(child: Padding(padding: AppSpacing.cardPadding, child: AlertProgress(alert: alert))),
         Gaps.xl,
-        const SectionHeader(title: 'Details'),
+        SectionHeader(title: context.l10n.details),
         InfoGroup(
           children: [
             InfoRow(
               icon: Icons.person_outline_rounded,
-              label: 'Raised by',
+              label: context.l10n.raisedByLabel,
               value: alert.raisedByName,
               trailing: isGuard && alert.raisedByMobile != null
                   ? IconButton(
-                      tooltip: 'Call ${alert.raisedByName}',
+                      tooltip: context.l10n.callName(alert.raisedByName),
                       icon: const Icon(Icons.call_outlined),
                       onPressed: () => callNumber(context, alert.raisedByMobile!),
                     )
                   : null,
             ),
-            InfoRow(icon: Icons.schedule_rounded, label: 'Raised', value: Formatters.smartDateTime(alert.raisedAt)),
-            if (alert.note != null) InfoRow(icon: Icons.notes_rounded, label: 'Details', value: alert.note!),
+            InfoRow(icon: Icons.schedule_rounded, label: context.l10n.raisedLabel, value: Formatters.smartDateTime(alert.raisedAt)),
+            if (alert.note != null) InfoRow(icon: Icons.notes_rounded, label: context.l10n.details, value: alert.note!),
             if (alert.acknowledgedBy != null)
               InfoRow(
                 icon: Icons.shield_outlined,
-                label: 'Security',
+                label: context.l10n.securityLabel,
                 value: alert.acknowledgedBy!,
                 trailing: !isGuard && alert.acknowledgedByMobile != null && alert.isOpen
                     ? IconButton(
-                        tooltip: 'Call ${alert.acknowledgedBy}',
+                        tooltip: context.l10n.callName(alert.acknowledgedBy ?? ''),
                         icon: const Icon(Icons.call_outlined),
                         onPressed: () => callNumber(context, alert.acknowledgedByMobile!),
                       )
                     : null,
               ),
             if (alert.notifiedFamily.isNotEmpty)
-              InfoRow(icon: Icons.family_restroom_rounded, label: 'Family alerted', value: alert.notifiedFamily.join(', ')),
+              InfoRow(icon: Icons.family_restroom_rounded, label: context.l10n.familyAlerted, value: alert.notifiedFamily.join(', ')),
             if (alert.closingNote != null)
               InfoRow(
                 icon: status == AlertStatus.cancelled ? Icons.block_rounded : Icons.task_alt_rounded,
-                label: status == AlertStatus.cancelled ? 'Cancellation reason' : 'Resolution',
+                label: status == AlertStatus.cancelled ? context.l10n.cancellationReason : context.l10n.resolution,
                 value: alert.closingNote!,
               ),
           ],
         ),
         if (alert.history.isNotEmpty) ...[
           Gaps.xl,
-          const SectionHeader(title: 'Activity'),
+          SectionHeader(title: context.l10n.activity),
           Card(child: Padding(padding: AppSpacing.cardPadding, child: TimelineList(events: alert.history))),
         ],
         Gaps.xl,
@@ -326,7 +332,7 @@ class _GuardTakeover extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: scheme.error,
         foregroundColor: onAlarm,
-        title: const Text('EMERGENCY ALERT'),
+        title: Text(context.l10n.emergencyAlertTitle.toUpperCase()),
       ),
       body: SafeArea(
         child: ContentContainer(
@@ -343,7 +349,7 @@ class _GuardTakeover extends StatelessWidget {
                     Text(alert.category.title.toUpperCase(), style: theme.textTheme.headlineMedium?.copyWith(color: onAlarm)),
                     Gaps.sm,
                     Text(
-                      '${alert.flat.towerLabel} · Flat ${alert.flat.number}',
+                      alert.flat.towerAndNumber,
                       style: theme.textTheme.headlineSmall?.copyWith(color: onAlarm),
                     ),
                   ],
@@ -389,7 +395,7 @@ class _GuardTakeover extends StatelessWidget {
                       ),
                       onPressed: () => callNumber(context, mobile),
                       icon: const Icon(Icons.call_rounded),
-                      label: const Text('Call'),
+                      label: Text(context.l10n.call),
                     ),
                   ),
                   Gaps.hMd,
@@ -410,7 +416,7 @@ class _GuardTakeover extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: AppSizes.progressStroke, color: scheme.error),
                           )
                         : const Icon(Icons.check_circle_outline_rounded),
-                    label: const Text('Acknowledge'),
+                    label: Text(context.l10n.acknowledge),
                   ),
                 ),
               ],

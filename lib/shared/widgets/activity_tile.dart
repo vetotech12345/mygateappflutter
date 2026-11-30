@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
@@ -75,11 +76,11 @@ class ActivityTile extends StatelessWidget {
 
 /// Card containing a short list of activity rows.
 class ActivityCard extends StatelessWidget {
-  const ActivityCard({super.key, required this.items, required this.role, this.emptyMessage = 'No activity yet today.'});
+  const ActivityCard({super.key, required this.items, required this.role, this.emptyMessage});
 
   final List<ActivityItem> items;
   final UserRole role;
-  final String emptyMessage;
+  final String? emptyMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +90,7 @@ class ActivityCard extends StatelessWidget {
         child: items.isEmpty
             ? Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Text(emptyMessage, style: Theme.of(context).textTheme.bodyMedium),
+                child: Text(emptyMessage ?? context.l10n.noActivityToday, style: Theme.of(context).textTheme.bodyMedium),
               )
             : Column(
                 children: [

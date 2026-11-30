@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
@@ -43,6 +44,15 @@ extension GatePassUi on GatePass {
 }
 
 extension GatePassPurposeUi on GatePassPurpose {
+  /// The purpose in the app language (`label` stays English for the server log).
+  String get displayLabel => switch (this) {
+        GatePassPurpose.shifting => CurrentStrings.value.gpPurposeShifting,
+        GatePassPurpose.repair => CurrentStrings.value.gpPurposeRepair,
+        GatePassPurpose.sale => CurrentStrings.value.gpPurposeSale,
+        GatePassPurpose.donation => CurrentStrings.value.gpPurposeDonation,
+        GatePassPurpose.other => CurrentStrings.value.gpPurposeOther,
+      };
+
   IconData get icon => switch (this) {
         GatePassPurpose.shifting => Icons.local_shipping_outlined,
         GatePassPurpose.repair => Icons.build_outlined,
@@ -54,12 +64,12 @@ extension GatePassPurposeUi on GatePassPurpose {
 
 extension GatePassPhaseUi on GatePassPhase {
   String get label => switch (this) {
-        GatePassPhase.upcoming => 'Starts later',
-        GatePassPhase.validNow => 'Valid now',
-        GatePassPhase.exited => 'Items let out',
-        GatePassPhase.rejected => 'Stopped at gate',
-        GatePassPhase.cancelled => 'Cancelled',
-        GatePassPhase.expired => 'Expired',
+        GatePassPhase.upcoming => CurrentStrings.value.startsLater,
+        GatePassPhase.validNow => CurrentStrings.value.sectionValidNow,
+        GatePassPhase.exited => CurrentStrings.value.gpPhaseExited,
+        GatePassPhase.rejected => CurrentStrings.value.gpPhaseRejected,
+        GatePassPhase.cancelled => CurrentStrings.value.statusCancelled,
+        GatePassPhase.expired => CurrentStrings.value.statusExpired,
       };
 
   StatusTone get tone => switch (this) {
@@ -108,7 +118,7 @@ class GatePassCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      showFlat ? '${pass.purpose.label} · ${pass.flat.label}' : pass.purpose.label,
+                      showFlat ? '${pass.purpose.displayLabel} · ${pass.flat.label}' : pass.purpose.displayLabel,
                       style: theme.textTheme.titleSmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -127,7 +137,7 @@ class GatePassCard extends StatelessWidget {
               StatusChip(label: phase.label, tone: phase.tone, icon: phase.icon, dense: true),
               const Spacer(),
               if (!showFlat && pass.isCurrent)
-                Text('Code ${pass.code}', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                Text(context.l10n.codeValue(pass.code), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
             ],
           ),
         ],
@@ -153,13 +163,13 @@ class GatePassCodeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Gate pass code', style: theme.textTheme.labelLarge?.copyWith(color: semantic.onHeroMuted)),
+          Text(context.l10n.gatePassCodeLabel, style: theme.textTheme.labelLarge?.copyWith(color: semantic.onHeroMuted)),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: Semantics(
-                  label: 'Gate pass code ${pass.code.split('').join(' ')}',
+                  label: context.l10n.gatePassCodeSemantics(pass.code.split('').join(' ')),
                   excludeSemantics: true,
                   child: Text(
                     pass.code.split('').join(' '),
@@ -169,18 +179,18 @@ class GatePassCodeCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Copy message for ${pass.carrierName}',
+                tooltip: context.l10n.copyMessageFor(pass.carrierName),
                 icon: Icon(Icons.copy_rounded, color: semantic.onHero),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: pass.shareText(societyName: societyName)));
-                  if (context.mounted) context.showMessage('Message copied. Send it to ${pass.carrierName} in any chat app.');
+                  if (context.mounted) context.showMessage(context.l10n.messageCopiedSendTo(pass.carrierName));
                 },
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Share it with ${pass.carrierName}. Security checks the code and the items before letting them out.',
+            context.l10n.gpShareWith(pass.carrierName),
             style: theme.textTheme.bodySmall?.copyWith(color: semantic.onHeroMuted),
           ),
         ],

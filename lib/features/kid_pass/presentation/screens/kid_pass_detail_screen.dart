@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/formatters.dart';
@@ -73,14 +74,14 @@ class _KidPassDetailScreenState extends ConsumerState<KidPassDetailScreen> {
   Future<void> _cancel(KidExitPass pass) async {
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Cancel this pass?',
-      message: 'Security will not let ${pass.firstName} leave on it.',
-      confirmLabel: 'Cancel pass',
-      cancelLabel: 'Keep it',
+      title: context.l10n.kidCancelQuestion,
+      message: context.l10n.kidCancelMessage(pass.firstName),
+      confirmLabel: context.l10n.cancelPass,
+      cancelLabel: context.l10n.keepIt,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
-    await _run((a) => a.cancel(pass.id), (_) => 'Pass cancelled.');
+    await _run((a) => a.cancel(pass.id), (_) => context.l10n.passCancelled);
   }
 
   @override
@@ -91,7 +92,7 @@ class _KidPassDetailScreenState extends ConsumerState<KidPassDetailScreen> {
     final now = DateTime.now();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kid exit pass')),
+      appBar: AppBar(title: Text(context.l10n.kidExitPassTitle)),
       body: AsyncValueView<KidExitPass>(
         value: value,
         onRetry: () => ref.invalidate(kidPassDetailProvider(widget.passId)),
@@ -111,7 +112,7 @@ class _KidPassDetailScreenState extends ConsumerState<KidPassDetailScreen> {
       return BottomActionBar(
         child: AppButton.outlined(
           key: const ValueKey('cancel-kid-pass'),
-          label: 'Cancel pass',
+          label: context.l10n.cancelPass,
           isLoading: _busy,
           onPressed: () => _cancel(pass),
         ),
@@ -121,17 +122,17 @@ class _KidPassDetailScreenState extends ConsumerState<KidPassDetailScreen> {
     final Widget? primary = switch (phase) {
       KidPassPhase.validNow => AppButton(
           key: const ValueKey('kid-mark-exit'),
-          label: 'Mark exit',
+          label: context.l10n.markExit,
           icon: Icons.logout_rounded,
           isLoading: _busy,
-          onPressed: () => _run((a) => a.markExit(pass.id), (p) => '${p.firstName}\'s exit recorded. The parents are notified.'),
+          onPressed: () => _run((a) => a.markExit(pass.id), (p) => context.l10n.kidExitRecorded(p.firstName)),
         ),
       KidPassPhase.out || KidPassPhase.overdue => AppButton(
           key: const ValueKey('kid-mark-return'),
-          label: 'Mark return',
+          label: context.l10n.markReturn,
           icon: Icons.login_rounded,
           isLoading: _busy,
-          onPressed: () => _run((a) => a.markReturn(pass.id), (p) => '${p.firstName} is back. The parents are notified.'),
+          onPressed: () => _run((a) => a.markReturn(pass.id), (p) => context.l10n.kidReturnRecorded(p.firstName)),
         ),
       _ => null,
     };
@@ -142,7 +143,7 @@ class _KidPassDetailScreenState extends ConsumerState<KidPassDetailScreen> {
           if (mobile != null)
             Expanded(
               child: AppButton.outlined(
-                label: 'Call parent',
+                label: context.l10n.callParent,
                 icon: Icons.call_rounded,
                 onPressed: () => callNumber(context, mobile),
               ),
@@ -171,36 +172,37 @@ class _PassBody extends StatelessWidget {
       KidPassPhase.validNow => InlineBanner(
           tone: StatusTone.success,
           icon: Icons.check_circle_outline_rounded,
-          title: isGuard ? '$name can leave now' : 'Valid now',
-          message: 'Security will let $name out until ${Formatters.time(pass.validUntil)}.',
+          title: isGuard ? context.l10n.kidCanLeaveNow(name) : context.l10n.sectionValidNow,
+          message: context.l10n.kidSecurityWillLetOut(name, Formatters.time(pass.validUntil)),
         ),
       KidPassPhase.upcoming => InlineBanner(
           tone: isGuard ? StatusTone.warning : StatusTone.info,
           icon: Icons.schedule_rounded,
-          title: isGuard ? 'Not valid yet' : 'Starts later',
-          message: 'Valid from ${Formatters.smartDateTime(pass.validFrom)}.'
-              '${isGuard ? ' Ask $name to wait or call the parent.' : ''}',
+          title: isGuard ? context.l10n.notValidYet : context.l10n.startsLater,
+          message: '${context.l10n.validFrom(Formatters.smartDateTime(pass.validFrom))}${isGuard ? ' ${context.l10n.kidAskToWait(name)}' : ''}',
         ),
       KidPassPhase.out => InlineBanner(
           tone: StatusTone.warning,
           icon: Icons.directions_walk_rounded,
-          title: '$name is out',
-          message: 'Left at ${Formatters.time(pass.exitAt ?? pass.validFrom)}'
-              '${pass.exitGate == null ? '' : ' through ${pass.exitGate!.name}'}. '
-              'Expected back by ${Formatters.time(pass.validUntil)}.',
+          title: context.l10n.kidIsOut(name),
+          message: pass.exitGate == null
+              ? context.l10n.kidLeftAt(Formatters.time(pass.exitAt ?? pass.validFrom), Formatters.time(pass.validUntil))
+              : context.l10n.kidLeftAtThrough(
+                  Formatters.time(pass.exitAt ?? pass.validFrom), pass.exitGate!.name, Formatters.time(pass.validUntil)),
         ),
       KidPassPhase.overdue => InlineBanner(
           tone: StatusTone.danger,
           icon: Icons.warning_amber_rounded,
-          title: '$name is not back yet',
-          message: 'Was expected back by ${Formatters.time(pass.validUntil)}. '
-              '${isGuard ? 'Call the parent.' : 'Call $name or security.'}',
+          title: context.l10n.kidNotBackYet(name),
+          message: isGuard
+              ? context.l10n.kidOverdueGuard(Formatters.time(pass.validUntil))
+              : context.l10n.kidOverdueParent(Formatters.time(pass.validUntil), name),
         ),
-      KidPassPhase.cancelled || KidPassPhase.expired when isGuard => const InlineBanner(
+      KidPassPhase.cancelled || KidPassPhase.expired when isGuard => InlineBanner(
           tone: StatusTone.danger,
           icon: Icons.block_rounded,
-          title: 'Not valid',
-          message: 'Do not let the child leave on this pass. Keep them at the gate and call the flat.',
+          title: context.l10n.notValid,
+          message: context.l10n.kidNotValidMessage,
         ),
       _ => null,
     };
@@ -222,7 +224,7 @@ class _PassBody extends StatelessWidget {
                     children: [
                       Text(pass.childName, style: theme.textTheme.titleLarge),
                       Gaps.xs,
-                      Text('${pass.flat.towerLabel}, Flat ${pass.flat.number}', style: theme.textTheme.bodyMedium),
+                      Text(pass.flat.towerAndNumber, style: theme.textTheme.bodyMedium),
                       Gaps.sm,
                       StatusChip(label: phase.label, tone: phase.tone, icon: phase.icon),
                     ],
@@ -234,23 +236,23 @@ class _PassBody extends StatelessWidget {
         ),
         Gaps.lg,
         if (banner != null) ...[banner, Gaps.lg],
-        const SectionHeader(title: 'Details'),
+        SectionHeader(title: context.l10n.details),
         InfoGroup(
           children: [
-            InfoRow(icon: Icons.schedule_rounded, label: 'Valid', value: pass.windowLabel),
+            InfoRow(icon: Icons.schedule_rounded, label: context.l10n.valid, value: pass.windowLabel),
             InfoRow(
               icon: pass.companion == null ? Icons.person_outline_rounded : Icons.people_outline_rounded,
-              label: 'Going',
+              label: context.l10n.going,
               value: pass.companionLabel,
             ),
-            if (pass.note != null) InfoRow(icon: Icons.place_outlined, label: 'Where to', value: pass.note!),
+            if (pass.note != null) InfoRow(icon: Icons.place_outlined, label: context.l10n.whereTo, value: pass.note!),
             InfoRow(
               icon: Icons.family_restroom_rounded,
-              label: 'Created by',
+              label: context.l10n.createdBy,
               value: '${pass.createdByName} · ${Formatters.smartDateTime(pass.createdAt)}',
               trailing: isGuard && pass.createdByMobile != null
                   ? IconButton(
-                      tooltip: 'Call ${pass.createdByName}',
+                      tooltip: context.l10n.callName(pass.createdByName),
                       icon: const Icon(Icons.call_outlined),
                       onPressed: () => callNumber(context, pass.createdByMobile!),
                     )
@@ -259,7 +261,7 @@ class _PassBody extends StatelessWidget {
             if (pass.exitAt != null)
               InfoRow(
                 icon: Icons.logout_rounded,
-                label: 'Left',
+                label: context.l10n.leftLabel,
                 value: [
                   Formatters.smartDateTime(pass.exitAt!),
                   if (pass.exitGate != null) pass.exitGate!.name,
@@ -269,7 +271,7 @@ class _PassBody extends StatelessWidget {
             if (pass.returnAt != null)
               InfoRow(
                 icon: Icons.login_rounded,
-                label: 'Back',
+                label: context.l10n.backLabel,
                 value: [
                   Formatters.smartDateTime(pass.returnAt!),
                   if (pass.returnRecordedBy != null) pass.returnRecordedBy!,
@@ -279,7 +281,7 @@ class _PassBody extends StatelessWidget {
         ),
         if (pass.history.isNotEmpty) ...[
           Gaps.xl,
-          const SectionHeader(title: 'Activity'),
+          SectionHeader(title: context.l10n.activity),
           Card(child: Padding(padding: AppSpacing.cardPadding, child: TimelineList(events: pass.history))),
         ],
         Gaps.xl,

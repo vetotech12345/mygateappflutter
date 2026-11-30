@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -55,7 +56,8 @@ class DeliveryCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              StatusChip(label: delivery.status.label, tone: delivery.status.tone, dense: true),
+              // Shrinks instead of overflowing with long labels or large text.
+              Flexible(child: StatusChip(label: delivery.status.label, tone: delivery.status.tone, dense: true)),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -65,7 +67,7 @@ class DeliveryCard extends ConsumerWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(child: Text(Formatters.smartDateTime(when), style: theme.textTheme.bodySmall)),
               if (delivery.packageCount > 1)
-                Text(Formatters.plural(delivery.packageCount, 'package'), style: theme.textTheme.bodySmall),
+                Text(context.l10n.packagesCount(delivery.packageCount), style: theme.textTheme.bodySmall),
             ],
           ),
           if (actions != null) ...[
@@ -101,19 +103,19 @@ class DeliveryDecisionButtons extends ConsumerWidget {
         Expanded(
           child: AppButton.outlined(
             key: ValueKey('reject-delivery-${delivery.id}'),
-            label: 'Reject',
+            label: context.l10n.reject,
             onPressed: busy
                 ? null
                 : () async {
                     final confirmed = await showConfirmDialog(
                       context,
-                      title: 'Reject this delivery?',
-                      message: 'Security will turn away the ${delivery.company} agent.',
-                      confirmLabel: 'Reject',
+                      title: context.l10n.rejectDeliveryQuestion,
+                      message: context.l10n.rejectDeliveryMessage(delivery.company),
+                      confirmLabel: context.l10n.reject,
                       destructive: true,
                     );
                     if (confirmed && context.mounted) {
-                      await _act(context, ref, (a) => a.reject(delivery.id), 'Delivery rejected.');
+                      await _act(context, ref, (a) => a.reject(delivery.id), context.l10n.deliveryRejected);
                     }
                   },
           ),
@@ -122,17 +124,17 @@ class DeliveryDecisionButtons extends ConsumerWidget {
         Expanded(
           child: AppButton.tonal(
             key: ValueKey('gate-delivery-${delivery.id}'),
-            label: 'At gate',
-            onPressed: busy ? null : () => _act(context, ref, (a) => a.leaveAtGate(delivery.id), 'Security will keep it at the gate.'),
+            label: context.l10n.atGate,
+            onPressed: busy ? null : () => _act(context, ref, (a) => a.leaveAtGate(delivery.id), context.l10n.keptAtGateMessage),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: AppButton(
             key: ValueKey('approve-delivery-${delivery.id}'),
-            label: 'Approve',
+            label: context.l10n.approve,
             isLoading: busy,
-            onPressed: () => _act(context, ref, (a) => a.approve(delivery.id), 'Delivery approved.'),
+            onPressed: () => _act(context, ref, (a) => a.approve(delivery.id), context.l10n.deliveryApproved),
           ),
         ),
       ],
@@ -157,7 +159,7 @@ class DeliveryGateAction extends ConsumerWidget {
     if (!appliesTo(delivery)) return const SizedBox.shrink();
     return AppButton(
       variant: isEntry ? AppButtonVariant.primary : AppButtonVariant.tonal,
-      label: isEntry ? 'Mark entry' : 'Mark exit',
+      label: isEntry ? context.l10n.markEntry : context.l10n.markExit,
       icon: isEntry ? Icons.login_rounded : Icons.logout_rounded,
       size: large ? AppButtonSize.large : AppButtonSize.regular,
       isLoading: busy,
@@ -165,7 +167,7 @@ class DeliveryGateAction extends ConsumerWidget {
         try {
           final actions = ref.read(deliveryActionsProvider);
           await (isEntry ? actions.markEntry(delivery.id) : actions.markExit(delivery.id));
-          if (context.mounted) context.showMessage(isEntry ? 'Entry recorded.' : 'Exit recorded.');
+          if (context.mounted) context.showMessage(isEntry ? context.l10n.entryRecorded : context.l10n.exitRecorded);
         } catch (error) {
           if (context.mounted) context.showError(error);
         }

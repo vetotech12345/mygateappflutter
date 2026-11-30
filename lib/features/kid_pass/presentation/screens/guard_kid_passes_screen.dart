@@ -58,8 +58,8 @@ class _GuardKidPassesScreenState extends ConsumerState<GuardKidPassesScreen> {
       final updated = exit ? await actions.markExit(pass.id) : await actions.markReturn(pass.id);
       if (!mounted) return;
       context.showMessage(exit
-          ? '${updated.firstName}\'s exit recorded. The parents are notified.'
-          : '${updated.firstName} is back. The parents are notified.');
+          ? context.l10n.kidExitRecorded(updated.firstName)
+          : context.l10n.kidReturnRecorded(updated.firstName));
     } catch (error) {
       if (mounted) context.showError(error);
     } finally {

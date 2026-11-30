@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../app/theme/app_spacing.dart';
 
 /// Centered progress indicator with an optional message.
@@ -51,7 +52,7 @@ class SkeletonList extends StatelessWidget {
         );
 
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.loading,
       child: ListView.separated(
         padding: padding,
         physics: const NeverScrollableScrollPhysics(),
