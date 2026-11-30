@@ -61,10 +61,13 @@ class ProfileHeaderCard extends StatelessWidget {
 
 /// Theme mode, notification preferences and app info.
 class SettingsSection extends ConsumerWidget {
-  const SettingsSection({super.key, this.helpRoute});
+  const SettingsSection({super.key, this.helpRoute, this.showLanguage = true});
 
   /// Help & Support screen for this role, or `null` to hide the entry.
   final String? helpRoute;
+
+  /// Language choice; hidden for residents, whose app is English only.
+  final bool showLanguage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,20 +99,22 @@ class SettingsSection extends ConsumerWidget {
                 ),
                 const Divider(),
               ],
-              _SettingChoices<String>(
-                key: const ValueKey('language-setting'),
-                icon: Icons.translate_rounded,
-                title: l10n.language,
-                options: [
-                  ChipOption(value: _phoneLanguage, label: l10n.languagePhone, icon: Icons.phone_android_rounded),
-                  ChipOption(value: 'en', label: l10n.languageEnglish),
-                  ChipOption(value: 'hi', label: l10n.languageHindi),
-                ],
-                selected: language,
-                onSelected: (code) =>
-                    ref.read(localeProvider.notifier).setLocale(code == _phoneLanguage ? null : Locale(code)),
-              ),
-              const Divider(),
+              if (showLanguage) ...[
+                _SettingChoices<String>(
+                  key: const ValueKey('language-setting'),
+                  icon: Icons.translate_rounded,
+                  title: l10n.language,
+                  options: [
+                    ChipOption(value: _phoneLanguage, label: l10n.languagePhone, icon: Icons.phone_android_rounded),
+                    ChipOption(value: 'en', label: l10n.languageEnglish),
+                    ChipOption(value: 'hi', label: l10n.languageHindi),
+                  ],
+                  selected: language,
+                  onSelected: (code) =>
+                      ref.read(localeProvider.notifier).setLocale(code == _phoneLanguage ? null : Locale(code)),
+                ),
+                const Divider(),
+              ],
               _SettingChoices<ThemeMode>(
                 icon: Icons.palette_outlined,
                 title: l10n.theme,

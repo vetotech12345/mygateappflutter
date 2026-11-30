@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:society_app/app/locale_controller.dart';
+import 'package:society_app/app/router/app_router.dart';
+import 'package:society_app/app/router/app_routes.dart';
 import 'package:society_app/core/network/network_status.dart';
 import 'package:society_app/core/storage/storage_providers.dart';
 import 'package:society_app/l10n/l10n.dart';
@@ -81,5 +83,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile'), findsWidgets);
     expect(container.read(appPreferencesProvider).languageCode, 'en');
+  });
+
+  testWidgets('resident stays in English with Hindi chosen, and has no language setting', (tester) async {
+    final container = await pumpApp(tester, storage: storageSignedInAs(residentId));
+    await container.read(localeProvider.notifier).setLocale(const Locale('hi'));
+    await tester.pumpAndSettle();
+    expect(Localizations.localeOf(tester.element(find.byType(Scaffold).first)).languageCode, 'en');
+    expect(CurrentStrings.dateLocale, isNull, reason: 'dates and validation messages stay English too');
+    expect(container.read(appPreferencesProvider).languageCode, 'hi', reason: 'a guard on this phone keeps Hindi');
+
+    container.read(routerProvider).go(AppRoutes.residentProfile);
+    await tester.pumpAndSettle();
+    // The language choice would sit right below Help & Support.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('profile-help')),
+      300,
+      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byKey(const ValueKey('language-setting')), findsNothing);
   });
 }

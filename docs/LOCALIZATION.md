@@ -13,6 +13,11 @@ The app uses Flutter's `gen-l10n`. Strings live in two ARB files:
 The language is chosen in **Profile → Settings → Language** (Phone language / English /
 हिन्दी) and saved on the device. "Phone language" gives Hindi on a Hindi phone, else English.
 
+Hindi is for the guard app only. A signed-in resident always gets English (`appLocaleProvider`
+in `lib/app/locale_controller.dart`) and has no Language setting. The saved choice is kept, so
+a guard signing in on the same phone gets Hindi back. The sign-in screens follow the saved
+choice, because the role is not known yet.
+
 ## Using strings
 
 * In widgets: `context.l10n.someKey` (import `lib/l10n/l10n.dart`).
@@ -39,7 +44,7 @@ The language is chosen in **Profile → Settings → Language** (Phone language 
 ## Not translated (on purpose or not yet)
 
 * Resident-only screens (complaints, notices, polls, events, family, pets, directory, help,
-  parking requests, amenities, bills...). Do these next, same pattern.
+  parking requests, amenities, bills...): residents use the app in English only.
 * Text that comes from the server: notification titles/bodies, server error messages,
   activity and timeline entries, society/rate/area names. The backend sends these in English.
 * Share messages residents send to visitors or carriers (invite text, gate pass text):
@@ -55,4 +60,5 @@ respectful plural forms).
 * `test/unit/l10n_test.dart`: both ARB files have the same keys; app errors are translated.
 * `test/widget/guard_accessibility_test.dart`: every guard screen (and sign-in) opens in Hindi
   and English at text scale 1.0 and 1.3 without layout overflow.
-* `test/widget/network_and_language_test.dart`: switching the language from Profile.
+* `test/widget/network_and_language_test.dart`: switching the language from Profile; a
+  resident stays in English and has no Language setting.
