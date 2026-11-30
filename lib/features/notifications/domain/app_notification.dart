@@ -37,6 +37,13 @@ enum NotificationType {
 
   /// A society event was announced or cancelled (`EVENT`).
   event,
+
+  /// The society office confirmed or rejected an amenity booking of the flat
+  /// (`AMENITY_BOOKING`).
+  amenityBooking,
+
+  /// A maintenance bill was issued to the flat (`MAINTENANCE_BILL`).
+  maintenanceBill,
   general,
 }
 

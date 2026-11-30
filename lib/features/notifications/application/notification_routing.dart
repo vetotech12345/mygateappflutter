@@ -26,6 +26,8 @@ String? routeForNotification(NotificationType type, String? referenceId, UserRol
     NotificationType.gatePassUpdate => AppRoutes.gatePassFor(role, id),
     NotificationType.poll => isGuard ? null : AppRoutes.residentPoll(id),
     NotificationType.event => isGuard ? null : AppRoutes.residentEvent(id),
+    NotificationType.amenityBooking => isGuard ? null : AppRoutes.residentAmenityBooking(id),
+    NotificationType.maintenanceBill => isGuard ? null : AppRoutes.residentBill(id),
     NotificationType.general => null,
   };
 }

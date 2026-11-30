@@ -21,6 +21,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.gatePassUpdate => Icons.inventory_2_outlined,
         NotificationType.poll => Icons.poll_outlined,
         NotificationType.event => Icons.event_outlined,
+        NotificationType.amenityBooking => Icons.event_available_outlined,
+        NotificationType.maintenanceBill => Icons.receipt_long_outlined,
         NotificationType.general => Icons.notifications_none_rounded,
       };
 
@@ -36,7 +38,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.emergencyAlert || NotificationType.emergencyAlertUpdate => StatusTone.danger,
         NotificationType.kidExitUpdate => StatusTone.highlight,
         NotificationType.gatePassUpdate => StatusTone.info,
-        NotificationType.poll || NotificationType.event => StatusTone.primary,
+        NotificationType.poll || NotificationType.event || NotificationType.amenityBooking => StatusTone.primary,
+        NotificationType.maintenanceBill => StatusTone.warning,
         NotificationType.general => StatusTone.neutral,
       };
 
@@ -56,6 +59,8 @@ extension NotificationTypeUi on NotificationType {
         NotificationType.gatePassUpdate => CurrentStrings.value.notifTypeGatePass,
         NotificationType.poll => CurrentStrings.value.notifTypePolls,
         NotificationType.event => CurrentStrings.value.notifTypeEvents,
+        NotificationType.amenityBooking => CurrentStrings.value.notifTypeAmenityBookings,
+        NotificationType.maintenanceBill => CurrentStrings.value.notifTypeMaintenanceBills,
         NotificationType.general => CurrentStrings.value.notifTypeOther,
       };
 }

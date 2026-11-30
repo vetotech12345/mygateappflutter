@@ -1,9 +1,15 @@
 # Amenity booking and maintenance bills: API contract
 
-Status (2026-11-29): **built in the app, not on the backend yet.** The app runs these
-features against the mock backend (`--dart-define=USE_MOCK=true`). Live builds hide the
-entry points until the server ships the endpoints below and the build sets
-`--dart-define=AMENITY_API=true` / `--dart-define=BILLING_API=true`.
+Status (2026-11-30): **built in the app and on the backend** (Spring Boot, migration
+`V11__amenities_and_maintenance_bills.sql`), checked by
+`test/live/amenity_billing_live_api_test.dart`. Live builds show both features by default.
+For a server older than V11, build with `--dart-define=AMENITY_API=false` /
+`--dart-define=BILLING_API=false` to hide the entry points.
+
+The backend also has society office endpoints the app does not call (admin panel):
+create and change amenities (opening hours `opensAt`/`closesAt`, slot length, fee, rules,
+`active`), approve or reject pending bookings, issue bills, record payments and waive
+bills. See the backend's `FLUTTER_BACKEND_API_MAPPING.md` §13.
 
 Conventions are those of `docs/API_INTEGRATION.md`: JWT auth, society from the token (or
 `X-Society-Id`), ISO-8601 dates, `UPPER_SNAKE_CASE` enums, Spring `Page` for lists, the
@@ -93,7 +99,8 @@ Rules the app also checks (`validateAmenityBooking` in `lib/features/amenities/d
 Allowed while `PENDING`/`CONFIRMED` and before `startsAt - cancelCutoffMinutes`; else
 409. Returns the cancelled booking.
 
-Suggested pushes: `AMENITY_BOOKING` when the office confirms or rejects a booking.
+Pushes: `AMENITY_BOOKING` when the office confirms or rejects a booking (opens the
+booking).
 
 ## Maintenance bills (resident, read-only)
 
@@ -133,7 +140,9 @@ status. `method`: `UPI`, `CASH`, `CHEQUE`, `BANK_TRANSFER`, `ONLINE`.
 
 `GET /api/v1/maintenance-bills/{id}` returns one bill (403 for another flat's bill).
 
-Generating bills, recording payments and the defaulters report are admin-dashboard work
-(Task 1, week 4) and are not called by the app.
+Issuing a bill, recording payments and waiving are society office endpoints on the backend;
+bulk generation and the defaulters report are admin-dashboard work (Task 1, week 4). None
+of them is called by the app.
 
-Suggested pushes: `MAINTENANCE_BILL` when a bill is issued, and 3 days before the due date.
+Pushes: `MAINTENANCE_BILL` when a bill is issued (opens the bill). Not sent yet: a reminder
+3 days before the due date.

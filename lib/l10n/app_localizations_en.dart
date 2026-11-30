@@ -1971,6 +1971,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifTypeEvents => 'Society events';
 
   @override
+  String get notifTypeAmenityBookings => 'Amenity bookings';
+
+  @override
+  String get notifTypeMaintenanceBills => 'Maintenance bills';
+
+  @override
   String get notifTypeOther => 'Other updates';
 
   @override

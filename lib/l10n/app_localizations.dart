@@ -3524,6 +3524,18 @@ abstract class AppLocalizations {
   /// **'Society events'**
   String get notifTypeEvents;
 
+  /// No description provided for @notifTypeAmenityBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Amenity bookings'**
+  String get notifTypeAmenityBookings;
+
+  /// No description provided for @notifTypeMaintenanceBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance bills'**
+  String get notifTypeMaintenanceBills;
+
   /// No description provided for @notifTypeOther.
   ///
   /// In en, this message translates to:

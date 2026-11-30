@@ -12,8 +12,10 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../../shared/services/push/push_notification_service.dart';
 import '../../../../shared/services/push/push_providers.dart';
+import '../../../amenities/application/amenity_providers.dart';
 import '../../../auth/application/auth_providers.dart';
 import '../../../auth/domain/app_user.dart';
+import '../../../billing/application/bill_providers.dart';
 import '../../../notifications/application/notification_providers.dart';
 import '../../../notifications/domain/app_notification.dart';
 import '../../../notifications/presentation/notification_ui.dart';
@@ -68,7 +70,13 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
   Widget build(BuildContext context) {
     final prefs = ref.watch(notificationPreferencesProvider);
     final role = ref.watch(currentUserProvider)?.role ?? UserRole.resident;
-    final types = role == UserRole.guard ? _guardTypes : _residentTypes;
+    final types = role == UserRole.guard
+        ? _guardTypes
+        : [
+            ..._residentTypes,
+            if (ref.watch(amenitiesAvailableProvider)) NotificationType.amenityBooking,
+            if (ref.watch(billsAvailableProvider)) NotificationType.maintenanceBill,
+          ];
     final pushSupported = ref.watch(pushNotificationServiceProvider).isSupported;
 
     return Scaffold(

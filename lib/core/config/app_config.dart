@@ -8,7 +8,7 @@ enum AppEnvironment { dev, staging, prod }
 /// ```
 /// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # live backend (default)
 /// flutter run --dart-define=USE_MOCK=true                         # in-memory mock data, no backend
-/// flutter run --dart-define=AMENITY_API=true --dart-define=BILLING_API=true  # once the server has them
+/// flutter run --dart-define=AMENITY_API=false --dart-define=BILLING_API=false  # server older than backend V11
 /// flutter build apk --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://api.example.com
 /// ```
 @immutable
@@ -35,8 +35,10 @@ class AppConfig {
     const baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
     const pushFlag = bool.fromEnvironment('ENABLE_PUSH');
     const parkingFlag = bool.fromEnvironment('PARKING_API', defaultValue: true);
-    const amenityFlag = bool.fromEnvironment('AMENITY_API');
-    const billingFlag = bool.fromEnvironment('BILLING_API');
+    // On by default since the backend ships them (migration V11); false hides
+    // the entry points for a server that does not have them yet.
+    const amenityFlag = bool.fromEnvironment('AMENITY_API', defaultValue: true);
+    const billingFlag = bool.fromEnvironment('BILLING_API', defaultValue: true);
     final environment = parseEnvironment(envName, isReleaseBuild: kReleaseMode);
     return AppConfig(
       environment: environment,
@@ -84,12 +86,12 @@ class AppConfig {
   /// implements the parking APIs.
   bool get parkingAvailable => useMockData || parkingApiEnabled;
 
-  /// The server implements amenity booking (`--dart-define=AMENITY_API=true`,
-  /// see docs/AMENITY_BILLING_API.md). Ignored in mock mode.
+  /// The server implements amenity booking (docs/AMENITY_BILLING_API.md;
+  /// on unless `--dart-define=AMENITY_API=false`). Ignored in mock mode.
   final bool amenityApiEnabled;
 
-  /// The server implements maintenance bills (`--dart-define=BILLING_API=true`).
-  /// Ignored in mock mode.
+  /// The server implements maintenance bills (on unless
+  /// `--dart-define=BILLING_API=false`). Ignored in mock mode.
   final bool billingApiEnabled;
 
   final Duration connectTimeout;

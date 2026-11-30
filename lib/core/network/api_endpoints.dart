@@ -1,7 +1,6 @@
 /// REST paths of the Spring Boot backend. Every path here is implemented on
-/// the backend (migrations up to V10) except amenity booking and maintenance
-/// billing, which are app-side contracts the backend has not built yet
-/// (see docs/AMENITY_BILLING_API.md). Request/response shapes are documented
+/// the backend (amenity booking and maintenance billing since migration V11,
+/// see docs/AMENITY_BILLING_API.md). Request/response shapes are documented
 /// next to each DTO and in docs/API_INTEGRATION.md.
 abstract final class ApiEndpoints {
   static const _v1 = '/api/v1';
@@ -109,8 +108,7 @@ abstract final class ApiEndpoints {
   static String respondEmergencyAlert(String id) => '$emergencyAlerts/$id/respond';
   static String resolveEmergencyAlert(String id) => '$emergencyAlerts/$id/resolve';
 
-  // Amenity booking (app-side contract, not on the backend yet; see
-  // docs/AMENITY_BILLING_API.md)
+  // Amenity booking (backend V11; see docs/AMENITY_BILLING_API.md)
   static const amenities = '$_v1/amenities';
   static String amenity(String id) => '$amenities/$id';
   static String amenitySlots(String id) => '$amenities/$id/slots';
@@ -118,8 +116,7 @@ abstract final class ApiEndpoints {
   static String amenityBooking(String id) => '$amenityBookings/$id';
   static String cancelAmenityBooking(String id) => '$amenityBookings/$id/cancel';
 
-  // Maintenance bills (app-side contract, not on the backend yet; see
-  // docs/AMENITY_BILLING_API.md)
+  // Maintenance bills (backend V11; see docs/AMENITY_BILLING_API.md)
   static const maintenanceBills = '$_v1/maintenance-bills';
   static const maintenanceBillSummary = '$_v1/maintenance-bills/summary';
   static String maintenanceBill(String id) => '$maintenanceBills/$id';

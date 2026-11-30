@@ -17,6 +17,15 @@ void main() {
     expect(routeForNotification(NotificationType.announcement, 'n1', UserRole.guard), isNull);
   });
 
+  test('amenity booking and bill notifications open the booking and the bill', () {
+    expect(routeForNotification(NotificationType.amenityBooking, 'ab1', UserRole.resident),
+        AppRoutes.residentAmenityBooking('ab1'));
+    expect(routeForNotification(NotificationType.maintenanceBill, 'b1', UserRole.resident), AppRoutes.residentBill('b1'));
+    expect(routeForNotification(NotificationType.maintenanceBill, 'b1', UserRole.guard), isNull);
+    expect(PushMessage.fromData(data: {'type': 'AMENITY_BOOKING'}).type, NotificationType.amenityBooking);
+    expect(PushMessage.fromData(data: {'type': 'MAINTENANCE_BILL'}).type, NotificationType.maintenanceBill);
+  });
+
   test('missing reference ids fall back to no route', () {
     expect(routeForNotification(NotificationType.deliveryArrival, null, UserRole.resident), isNull);
   });

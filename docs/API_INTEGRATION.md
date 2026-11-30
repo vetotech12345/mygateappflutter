@@ -3,8 +3,8 @@
 This is the REST contract the Flutter app is built against. As of 2026-11-29 every
 endpoint in this guide is implemented by the Spring Boot backend (`master` branch,
 migrations up to V10) and checked by the live contract tests in `test/live`.
-Amenity booking and maintenance billing are not built on the backend yet; their
-app-side contract is in `docs/AMENITY_BILLING_API.md`. When the real API
+Amenity booking and maintenance billing are in `docs/AMENITY_BILLING_API.md`; the
+backend has them since migration V11 (2026-11-30). When the real API
 differs, change the matching `*_dto.dart` / `*_remote_data_source.dart` file in
 `lib/features/<feature>/data/`; screens and providers do not need to change.
 

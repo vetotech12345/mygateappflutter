@@ -1265,6 +1265,8 @@
   "notifTypeGatePass": "Gate pass checks",
   "notifTypePolls": "New polls",
   "notifTypeEvents": "Society events",
+  "notifTypeAmenityBookings": "Amenity bookings",
+  "notifTypeMaintenanceBills": "Maintenance bills",
   "notifTypeOther": "Other updates",
   "notificationsTitle": "Notifications",
   "markAllRead": "Mark all read",

@@ -571,6 +571,8 @@
   "notifTypeGatePass": "गेट पास की जाँच",
   "notifTypePolls": "नए पोल",
   "notifTypeEvents": "सोसाइटी के कार्यक्रम",
+  "notifTypeAmenityBookings": "सुविधा की बुकिंग",
+  "notifTypeMaintenanceBills": "मेंटेनेंस बिल",
   "notifTypeOther": "अन्य अपडेट",
   "notificationsTitle": "नोटिफ़िकेशन",
   "markAllRead": "सब पढ़ा हुआ करें",

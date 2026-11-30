@@ -1963,6 +1963,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifTypeEvents => 'सोसाइटी के कार्यक्रम';
 
   @override
+  String get notifTypeAmenityBookings => 'सुविधा की बुकिंग';
+
+  @override
+  String get notifTypeMaintenanceBills => 'मेंटेनेंस बिल';
+
+  @override
   String get notifTypeOther => 'अन्य अपडेट';
 
   @override
