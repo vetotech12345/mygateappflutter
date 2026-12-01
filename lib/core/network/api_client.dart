@@ -63,10 +63,14 @@ class ApiClient {
 
   /// Multipart request with a JSON `data` part plus file parts, matching a
   /// Spring `@RequestPart("data")` / `@RequestPart("photo")` controller.
+  ///
+  /// [fileList] adds several in-memory files under one part name (a Spring
+  /// `List<MultipartFile>` part), e.g. `('documents', [(name: 'deed.pdf', bytes: …)])`.
   Future<Map<String, dynamic>> postMultipart(
     String path, {
     required Map<String, dynamic> data,
     Map<String, String> files = const {},
+    (String, List<({String name, List<int> bytes})>)? fileList,
   }) async {
     final form = FormData();
     form.files.add(MapEntry(
@@ -75,6 +79,11 @@ class ApiClient {
     ));
     for (final entry in files.entries) {
       form.files.add(MapEntry(entry.key, await MultipartFile.fromFile(entry.value)));
+    }
+    if (fileList != null) {
+      for (final file in fileList.$2) {
+        form.files.add(MapEntry(fileList.$1, MultipartFile.fromBytes(file.bytes, filename: file.name)));
+      }
     }
     final result = await _send(() => _dio.post<dynamic>(path, data: form));
     return result == null ? const {} : asJsonObject(result);

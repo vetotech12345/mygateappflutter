@@ -38,6 +38,7 @@ import 'mock_emergency_alerts.dart';
 import 'mock_events.dart';
 import 'mock_family.dart';
 import 'mock_gate_passes.dart';
+import 'mock_home_setup.dart';
 import 'mock_kid_passes.dart';
 import 'mock_parking_seed.dart';
 import 'mock_pets.dart';
@@ -153,6 +154,9 @@ class MockBackend {
   /// Tower, wing, floor and size of every flat.
   final flatDetails = <String, FlatDetails>{};
 
+  /// "Add Home" requests (see mock_home_setup.dart).
+  final homeRequests = <MockHomeRequest>[];
+
   final parking = MockParkingState();
 
   /// Simulated server-side session: the user the current tokens belong to.
@@ -258,7 +262,15 @@ class MockBackend {
   NotificationPreferences preferencesFor(String userId) =>
       preferences.putIfAbsent(userId, NotificationPreferences.defaults);
 
-  void notify(String userId, {required NotificationType type, required String title, required String body, String? referenceId}) {
+  void notify(
+    String userId, {
+    required NotificationType type,
+    required String title,
+    required String body,
+    String? referenceId,
+    String? referenceType,
+    bool force = false,
+  }) {
     final notification = AppNotification(
       id: nextId('ntf'),
       type: type,
@@ -266,9 +278,10 @@ class MockBackend {
       body: body,
       createdAt: now,
       referenceId: referenceId,
+      referenceType: referenceType,
     );
     notificationsFor(userId).insert(0, notification);
-    final shouldPush = preferencesFor(userId).isEnabled(type);
+    final shouldPush = force || preferencesFor(userId).isEnabled(type);
     if (shouldPush && userId == sessionUserId && !_push.isClosed) _push.add(notification);
   }
 

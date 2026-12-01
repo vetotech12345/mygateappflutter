@@ -8,10 +8,18 @@ enum PushPermission { granted, denied, notDetermined, unsupported }
 /// Platform-neutral push payload.
 ///
 /// Expected FCM data payload (set by the backend):
-/// `{ "type": "VISITOR_APPROVAL_REQUEST", "referenceId": "vis_123", "notificationId": "ntf_9" }`
+/// `{ "type": "VISITOR_APPROVAL_REQUEST", "referenceId": "vis_123", "referenceType": "VISITOR",
+///    "notificationId": "ntf_9" }`
 @immutable
 class PushMessage {
-  const PushMessage({required this.type, this.title, this.body, this.referenceId, this.notificationId});
+  const PushMessage({
+    required this.type,
+    this.title,
+    this.body,
+    this.referenceId,
+    this.referenceType,
+    this.notificationId,
+  });
 
   factory PushMessage.fromData({String? title, String? body, required Map<String, dynamic> data}) {
     return PushMessage(
@@ -19,6 +27,7 @@ class PushMessage {
       title: title ?? data['title']?.toString(),
       body: body ?? data['body']?.toString(),
       referenceId: data['referenceId']?.toString(),
+      referenceType: data['referenceType']?.toString(),
       notificationId: data['notificationId']?.toString(),
     );
   }
@@ -28,6 +37,7 @@ class PushMessage {
         title: notification.title,
         body: notification.body,
         referenceId: notification.referenceId,
+        referenceType: notification.referenceType,
         notificationId: notification.id,
       );
 
@@ -35,7 +45,13 @@ class PushMessage {
   final String? title;
   final String? body;
   final String? referenceId;
+
+  /// `RESIDENCE` when a flat request was approved or not.
+  final String? referenceType;
   final String? notificationId;
+
+  /// A flat request was decided: the user's access may have changed.
+  bool get isResidenceUpdate => referenceType == 'RESIDENCE';
 }
 
 /// Abstraction over Firebase Cloud Messaging so the rest of the app (and the

@@ -111,6 +111,11 @@ class AppUser {
   /// True when the user belongs to more than one society they can use here.
   bool get hasMultipleSocieties => switchableMemberships.map((m) => m.societyId).toSet().length > 1;
 
+  /// No approved flat yet: a new number, someone whose Add Home request is
+  /// still waiting, or an account without a resident or guard role. The app
+  /// shows only Add Home / My homes until the society office approves a flat.
+  bool get needsHome => role == UserRole.unknown || (role == UserRole.resident && resident == null);
+
   String get displayName => name.trim().isEmpty ? 'Resident' : name.trim();
 
   AppUser copyWith({

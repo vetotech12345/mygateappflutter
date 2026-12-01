@@ -57,6 +57,7 @@ class AppNotification {
     required this.createdAt,
     this.isRead = false,
     this.referenceId,
+    this.referenceType,
   });
 
   final String id;
@@ -69,6 +70,10 @@ class AppNotification {
   /// Id of the visitor / delivery / complaint / notice this refers to.
   final String? referenceId;
 
+  /// What [referenceId] is, as the backend sends it (`VISITOR`, `RESIDENCE`…).
+  /// `RESIDENCE`: a flat request was approved or not (opens My homes).
+  final String? referenceType;
+
   AppNotification copyWith({bool? isRead}) => AppNotification(
         id: id,
         type: type,
@@ -77,6 +82,7 @@ class AppNotification {
         createdAt: createdAt,
         isRead: isRead ?? this.isRead,
         referenceId: referenceId,
+        referenceType: referenceType,
       );
 }
 

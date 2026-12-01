@@ -18,9 +18,13 @@ String? resolveRedirect({required AuthState auth, required bool onboardingSeen, 
       return AppRoutes.login;
 
     case AuthAuthenticated(:final user):
-      final home = AppRoutes.homeFor(user.role);
+      final home = AppRoutes.landingFor(user);
       if (!user.isProfileComplete) {
         return location == AppRoutes.profileSetup ? null : AppRoutes.profileSetup;
+      }
+      if (user.needsHome) {
+        // No approved flat yet: only Add Home, My homes and account screens.
+        return AppRoutes.withoutHomeRoutes.contains(location) ? null : home;
       }
       if (AppRoutes.publicRoutes.contains(location) || location == AppRoutes.profileSetup) return home;
       if (_isUnder(location, AppRoutes.residentPrefix) && user.role != UserRole.resident) return home;

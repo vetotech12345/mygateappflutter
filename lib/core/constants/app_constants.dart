@@ -4,6 +4,15 @@ abstract final class AppConstants {
   static const appTagline = 'Your society, simplified';
   static const appVersion = '1.0.0';
 
+  /// Links in the Settings footer; hidden while not set
+  /// (`--dart-define=TERMS_URL=https://…`, `PRIVACY_URL`).
+  static const termsUrl = String.fromEnvironment('TERMS_URL');
+  static const privacyUrl = String.fromEnvironment('PRIVACY_URL');
+
+  /// "Tell a friend": store link shared with the message, when set
+  /// (`--dart-define=APP_SHARE_URL=https://…`).
+  static const shareUrl = String.fromEnvironment('APP_SHARE_URL');
+
   static const countryCode = '+91';
   static const mobileLength = 10;
   static const otpLength = 6;

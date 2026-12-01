@@ -26,6 +26,8 @@ import '../../features/complaints/presentation/screens/new_complaint_screen.dart
 import '../../features/deliveries/presentation/screens/delivery_detail_screen.dart';
 import '../../features/deliveries/presentation/screens/guard_new_delivery_screen.dart';
 import '../../features/deliveries/presentation/screens/resident_deliveries_screen.dart';
+import '../../features/home_setup/presentation/screens/add_home_screen.dart';
+import '../../features/home_setup/presentation/screens/my_homes_screen.dart';
 import '../../features/domestic_help/presentation/screens/guard_staff_screen.dart';
 import '../../features/domestic_help/presentation/screens/resident_staff_screen.dart';
 import '../../features/directory/presentation/screens/directory_screen.dart';
@@ -129,6 +131,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.notifications, builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: AppRoutes.notificationSettings, builder: (_, _) => const NotificationSettingsScreen()),
       GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const ProfileSetupScreen(isEditing: true)),
+
+      // Add Home: the whole app until a flat is approved, then Manage Flats.
+      GoRoute(path: AppRoutes.myHomes, builder: (_, _) => const MyHomesScreen()),
+      GoRoute(path: AppRoutes.addHome, builder: (_, _) => const AddHomeScreen()),
 
       // ------------------------------------------------------- resident
       StatefulShellRoute.indexedStack(

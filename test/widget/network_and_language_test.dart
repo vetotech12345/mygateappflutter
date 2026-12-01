@@ -95,12 +95,15 @@ void main() {
 
     container.read(routerProvider).go(AppRoutes.residentProfile);
     await tester.pumpAndSettle();
-    // The language choice would sit right below Help & Support.
+    // The language choice would sit in the Settings card, between the
+    // notification preferences and the theme.
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('profile-help')),
-      300,
+      find.text('Settings'),
+      150,
       scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byIcon(Icons.palette_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byKey(const ValueKey('language-setting')), findsNothing);

@@ -12,6 +12,7 @@ abstract final class NotificationDto {
         createdAt: json.reqDate('createdAt'),
         isRead: json.boolOr('read', false),
         referenceId: json.optString('referenceId'),
+        referenceType: json.optString('referenceType'),
       );
 
   /// `{ "VISITOR_APPROVED": true, "DELIVERY_ARRIVAL": false, ... }`

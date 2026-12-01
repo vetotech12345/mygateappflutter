@@ -16,6 +16,16 @@ abstract final class ApiEndpoints {
   static const myNotificationPreferences = '$_v1/users/me/notification-preferences';
   static const devices = '$_v1/devices';
 
+  // Add Home (docs/HOME_SETUP_API.md): open to every signed-in user.
+  static const onboardingCountries = '$_v1/onboarding/countries';
+  static const onboardingCities = '$_v1/onboarding/cities';
+  static const onboardingSocieties = '$_v1/onboarding/societies';
+  static String onboardingBuildings(String societyId) => '$_v1/onboarding/societies/$societyId/buildings';
+  static String onboardingFlats(String buildingId) => '$_v1/onboarding/buildings/$buildingId/flats';
+  static const flatRequests = '$_v1/onboarding/flat-requests';
+  static String flatRequest(String id) => '$flatRequests/$id';
+  static const testNotification = '$_v1/notifications/test';
+
   // Reference data
   static const lookups = '$_v1/config/lookups';
   static const societyFlats = '$_v1/society/flats';

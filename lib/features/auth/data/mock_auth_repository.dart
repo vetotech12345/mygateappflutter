@@ -25,13 +25,9 @@ class MockAuthRepository implements AuthRepository {
   Future<OtpChallenge> requestOtp(String mobile) async {
     await _backend.simulateLatency();
     final account = _backend.accountByMobile(mobile);
-    if (account == null) {
-      throw const NotFoundException(
-        'This number is not registered with any society. Please contact your society office.',
-        'USER_NOT_REGISTERED',
-      );
-    }
-    if (!account.user.isActive) {
+    // A new number signs up: its account is created when the code is
+    // verified, and it starts on Add Home (like the backend's self sign-up).
+    if (account != null && !account.user.isActive) {
       throw const ForbiddenException(
         'This account is inactive. Please contact your society office to reactivate it.',
         'USER_INACTIVE',
@@ -58,8 +54,7 @@ class MockAuthRepository implements AuthRepository {
         'OTP_INVALID',
       );
     }
-    final account = _backend.accountByMobile(challenge.mobile);
-    if (account == null) throw const NotFoundException('This number is not registered.');
+    final account = _backend.accountByMobile(challenge.mobile) ?? _signUp(challenge.mobile);
     final issuedAt = _backend.now.millisecondsSinceEpoch;
     await _storage.saveTokens(AuthTokens(
       accessToken: '$_tokenPrefix${account.user.id}.$issuedAt',
@@ -67,6 +62,19 @@ class MockAuthRepository implements AuthRepository {
       accessTokenExpiresAt: _backend.now.add(const Duration(hours: 12)),
     ));
     _backend.sessionUserId = account.user.id;
+  }
+
+  /// New number: an account with no name and no role yet.
+  MockAccount _signUp(String mobile) {
+    final account = MockAccount(AppUser(
+      id: _backend.nextId('usr_new'),
+      name: '',
+      mobile: mobile,
+      role: UserRole.unknown,
+      isProfileComplete: false,
+    ));
+    _backend.accounts.add(account);
+    return account;
   }
 
   @override

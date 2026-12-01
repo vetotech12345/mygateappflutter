@@ -139,13 +139,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               ],
             ),
           ),
-          Gaps.xl,
-          SocietyInfoCard(user: user),
-          Gaps.md,
-          Text(
-            context.l10n.profileManagedByOffice,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          // Someone without an approved flat adds their home next.
+          if (!user.needsHome) ...[
+            Gaps.xl,
+            SocietyInfoCard(user: user),
+            Gaps.md,
+            Text(
+              context.l10n.profileManagedByOffice,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     );

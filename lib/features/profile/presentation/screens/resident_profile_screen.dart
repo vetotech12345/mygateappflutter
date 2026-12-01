@@ -18,6 +18,7 @@ import '../../../family/domain/household_member.dart';
 import '../../../family/presentation/family_ui.dart';
 import '../widgets/demo_tools_card.dart';
 import '../widgets/profile_widgets.dart';
+import '../widgets/resident_settings.dart';
 import '../widgets/society_info_card.dart';
 
 class ResidentProfileScreen extends ConsumerWidget {
@@ -47,11 +48,13 @@ class ResidentProfileScreen extends ConsumerWidget {
             Gaps.xl,
             const _FamilySection(),
             Gaps.xl,
-            const SettingsSection(helpRoute: AppRoutes.residentHelp, showLanguage: false),
+            // Notification preferences and theme; Support & Feedback and
+            // Logout are in General Settings below.
+            const SettingsSection(showLanguage: false),
+            Gaps.xl,
+            const ResidentSettings(),
             Gaps.xl,
             const DemoToolsCard(),
-            Gaps.xl,
-            const LogoutButton(),
             Gaps.xl,
           ],
         ),

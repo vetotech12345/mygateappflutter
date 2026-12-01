@@ -10,12 +10,17 @@ import 'package:society_app/features/auth/domain/app_user.dart';
 import '../helpers/test_harness.dart';
 
 void main() {
-  test('unregistered numbers cannot request an OTP', () async {
+  test('a new number signs up and starts without a flat (Add Home)', () async {
     final container = await createTestContainer();
-    await expectLater(
-      container.read(loginFlowProvider.notifier).requestOtp('9000000000'),
-      throwsA(isA<NotFoundException>()),
-    );
+    final flow = container.read(loginFlowProvider.notifier);
+    await flow.requestOtp('9000000000');
+    await flow.verifyOtp('123456');
+    final user = await container.read(authControllerProvider.notifier).completeSignIn();
+    expect(user.mobile, '9000000000');
+    expect(user.isProfileComplete, isFalse);
+    expect(user.role, UserRole.unknown);
+    expect(user.needsHome, isTrue);
+    expect(container.read(authControllerProvider), isA<AuthAuthenticated>());
   });
 
   test('inactive accounts are blocked', () async {
@@ -88,14 +93,21 @@ void main() {
     expect(storage.tokens, isNull);
   });
 
-  test('accounts without a supported role or flat cannot sign in', () {
+  test('accounts without an approved flat sign in to Add Home; inactive accounts and gateless guards cannot', () {
+    // A new number, or a request still waiting: let in, the router keeps them on My homes.
     const unknown = AppUser(id: 'x', name: 'X', mobile: '9876543210', role: UserRole.unknown);
-    expect(() => AuthController.ensureAllowed(unknown), throwsA(isA<ForbiddenException>()));
+    expect(() => AuthController.ensureAllowed(unknown), returnsNormally);
+    expect(unknown.needsHome, isTrue);
 
     const residentWithoutFlat = AppUser(id: 'y', name: 'Y', mobile: '9876543210', role: UserRole.resident);
-    expect(() => AuthController.ensureAllowed(residentWithoutFlat), throwsA(isA<ForbiddenException>()));
+    expect(() => AuthController.ensureAllowed(residentWithoutFlat), returnsNormally);
+    expect(residentWithoutFlat.needsHome, isTrue);
 
     const inactive = AppUser(id: 'z', name: 'Z', mobile: '9876543210', role: UserRole.guard, isActive: false);
     expect(() => AuthController.ensureAllowed(inactive), throwsA(isA<ForbiddenException>()));
+
+    const guardWithoutGate = AppUser(id: 'g', name: 'G', mobile: '9876543210', role: UserRole.guard);
+    expect(() => AuthController.ensureAllowed(guardWithoutGate), throwsA(isA<ForbiddenException>()));
+    expect(guardWithoutGate.needsHome, isFalse);
   });
 }

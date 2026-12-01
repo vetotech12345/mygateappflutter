@@ -1,4 +1,3 @@
-import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/json_reader.dart';
 import '../../../shared/models/society_refs.dart';
 import '../domain/app_user.dart';
@@ -37,12 +36,12 @@ abstract final class AppUserDto {
     );
   }
 
-  static ResidentProfile _resident(Map<String, dynamic> json) {
+  /// `null` while no flat is approved (an Add Home request is still waiting):
+  /// the user then [AppUser.needsHome].
+  static ResidentProfile? _resident(Map<String, dynamic> json) {
     final flats = json.objectList('flats').map(FlatRef.fromJson).toList();
     final primaryId = json.optString('primaryFlatId');
-    if (flats.isEmpty) {
-      throw const ForbiddenException('No flat is linked to your account yet. Please contact your society office.');
-    }
+    if (flats.isEmpty) return null;
     return ResidentProfile(
       society: SocietyRef.fromJson(json.reqObject('society')),
       flats: flats,

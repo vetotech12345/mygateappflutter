@@ -4,7 +4,11 @@ import '../domain/app_notification.dart';
 
 /// Detail screen to open for a notification, or `null` when there is none
 /// for this role.
-String? routeForNotification(NotificationType type, String? referenceId, UserRole role) {
+///
+/// [referenceType] `RESIDENCE` (a flat request was approved or not) opens My
+/// homes, for every role and for users without a flat.
+String? routeForNotification(NotificationType type, String? referenceId, UserRole role, {String? referenceType}) {
+  if (referenceType == 'RESIDENCE') return AppRoutes.myHomes;
   final id = referenceId;
   if (id == null || id.isEmpty) return null;
   final isGuard = role == UserRole.guard;

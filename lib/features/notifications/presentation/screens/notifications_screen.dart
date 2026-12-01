@@ -58,7 +58,8 @@ class NotificationsScreen extends ConsumerWidget {
             notifier.markRead(notification).ignore();
             final user = ref.read(currentUserProvider);
             if (user == null) return;
-            final route = routeForNotification(notification.type, notification.referenceId, user.role);
+            final route = routeForNotification(notification.type, notification.referenceId, user.role,
+                referenceType: notification.referenceType);
             if (route != null) context.push(route);
           },
         ),

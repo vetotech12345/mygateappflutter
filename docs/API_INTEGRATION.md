@@ -58,7 +58,9 @@ the matching form fields (`name`, `mobile`, `email`, `title`, `description`).
 ### `POST /api/v1/auth/request-otp`
 Request `{ "mobile": "9876543210", "countryCode": "+91" }`
 Response `{ "requestId": "otp_123", "resendAfterSeconds": 30, "expiresInSeconds": 300 }`
-Errors: 404 `USER_NOT_REGISTERED`, 403 `USER_INACTIVE`, 429 for rate limiting.
+Errors: 403 `USER_INACTIVE`, 429 for rate limiting. Any other number gets a code: a new number signs up and starts on
+Add Home (see `docs/HOME_SETUP_API.md`). Only with the backend's `SELF_SIGNUP_ENABLED=false`: 404
+`USER_NOT_REGISTERED`, 403 `NO_ACTIVE_MEMBERSHIP`.
 
 ### `POST /api/v1/auth/verify-otp`
 Request `{ "mobile": "9876543210", "otp": "123456", "requestId": "otp_123" }`
@@ -482,10 +484,14 @@ Neither type can be turned off in notification preferences. Without push the app
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/v1/notifications?page=&size=` | Page of `{ "id", "type", "title", "body", "createdAt", "read", "referenceId" }` |
+| GET | `/api/v1/notifications?page=&size=` | Page of `{ "id", "type", "title", "body", "createdAt", "read", "referenceId", "referenceType" }` |
 | GET | `/api/v1/notifications/unread-count` | `{ "count": 3 }` |
 | POST | `/api/v1/notifications/{id}/read` | |
 | POST | `/api/v1/notifications/read-all` | |
+| POST | `/api/v1/notifications/test` | 204; pushes "Test notification" to the caller's devices (Settings → Test Now) |
+
+`referenceType: RESIDENCE` (an Add Home request was approved or not) opens My homes; on such a push the app reloads
+`/users/me` so an approval opens the resident home at once.
 
 Types: `VISITOR_APPROVAL_REQUEST`, `VISITOR_APPROVED`, `VISITOR_REJECTED`, `VISITOR_CHECKED_IN`,
 `DELIVERY_ARRIVAL`, `DOMESTIC_HELP_ARRIVAL`, `COMPLAINT_UPDATE`, `ANNOUNCEMENT`, `PARKING_UPDATE`,

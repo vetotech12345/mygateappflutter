@@ -30,12 +30,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mobile number must be 10 digits'), findsOneWidget);
 
-    // Backend rejects unknown numbers.
-    await tester.enterText(find.byKey(const ValueKey('mobile-field')), '9000000000');
-    await tester.tap(find.byKey(const ValueKey('send-otp')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('not registered'), findsOneWidget);
-
     await tester.enterText(find.byKey(const ValueKey('mobile-field')), '9876500001');
     await tester.tap(find.byKey(const ValueKey('send-otp')));
     await tester.pumpAndSettle();

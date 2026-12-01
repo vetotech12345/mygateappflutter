@@ -9,6 +9,7 @@ import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/status_tone.dart';
 import '../../../../mock/mock_emergency_alerts.dart';
 import '../../../../mock/mock_gate_passes.dart';
+import '../../../../mock/mock_home_setup.dart';
 import '../../../../mock/mock_kid_passes.dart';
 import '../../../../mock/mock_parking_office.dart';
 import '../../../../mock/mock_providers.dart';
@@ -81,7 +82,18 @@ class DemoToolsCard extends ConsumerWidget {
           }
         }),
       ],
+      if (backend.homeRequests.any((r) => r.userId == user.id && r.request.isPending)) ...[
+        (Icons.verified_outlined, 'Society office approves your flat', 'Approves your waiting Add Home requests', () {
+          run('The society office approved your flat.', () => backend.decideMyHomeRequests(approve: true));
+          ref.read(authControllerProvider.notifier).refreshUser();
+        }),
+        (Icons.block_outlined, 'Society office rejects your flat', 'Rejects your waiting Add Home requests', () {
+          run('The society office did not approve your flat.', () => backend.decideMyHomeRequests(approve: false));
+          ref.read(authControllerProvider.notifier).refreshUser();
+        }),
+      ],
     ];
+    if (tools.isEmpty) return const SizedBox.shrink();
 
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -101,9 +113,9 @@ class DemoToolsCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
             child: Text(
-              user.role == UserRole.resident
-                  ? 'Simulate what security staff and the society office would do.'
-                  : 'Simulate residents responding to your gate requests.',
+              user.role == UserRole.guard
+                  ? 'Simulate residents responding to your gate requests.'
+                  : 'Simulate what security staff and the society office would do.',
               style: theme.textTheme.bodySmall,
             ),
           ),

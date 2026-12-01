@@ -135,10 +135,21 @@ abstract final class AppRoutes {
   static const guardParkingAvailability = '/guard/parking/availability';
   static String guardParkingPayment(String id) => '/guard/parking/payments/$id';
 
+  // Add Home: ask the society office to approve a flat. Open to every
+  // signed-in user; the only screens for someone without an approved flat.
+  static const myHomes = '/homes';
+  static const addHome = '/homes/add';
+
   static const authFlowRoutes = {login, loginMobile, loginOtp, authLoading};
   static const publicRoutes = {splash, onboarding, ...authFlowRoutes};
 
+  /// Screens someone without an approved flat ([AppUser.needsHome]) may open.
+  static const withoutHomeRoutes = {myHomes, addHome, editProfile, notifications, notificationSettings};
+
   static String homeFor(UserRole role) => role == UserRole.guard ? guardHome : residentHome;
+
+  /// Where a signed-in user lands: My homes until a flat is approved.
+  static String landingFor(AppUser user) => user.needsHome ? myHomes : homeFor(user.role);
 
   static String visitorFor(UserRole role, String id) => role == UserRole.guard ? guardVisitor(id) : residentVisitor(id);
   static String deliveryFor(UserRole role, String id) => role == UserRole.guard ? guardDelivery(id) : residentDelivery(id);

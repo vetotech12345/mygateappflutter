@@ -105,23 +105,33 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// Rejects inactive accounts and roles this app does not support.
+  /// Rejects inactive accounts and guards without a gate. Someone without an
+  /// approved flat (a new number, or a request still waiting) is let in: the
+  /// router keeps them on Add Home / My homes ([AppUser.needsHome]).
   @visibleForTesting
   static void ensureAllowed(AppUser user) {
     if (!user.isActive) {
       throw const ForbiddenException('This account is inactive. Please contact your society office.', 'USER_INACTIVE');
     }
-    if (user.role == UserRole.unknown) {
-      throw const ForbiddenException(
-        "Your account doesn't have access to the mobile app. Please contact your society office.",
-        'ROLE_NOT_SUPPORTED',
-      );
-    }
-    if (user.role == UserRole.resident && user.resident == null) {
-      throw const ForbiddenException('No flat is linked to your account yet. Please contact your society office.');
-    }
     if (user.role == UserRole.guard && user.guard == null) {
       throw const ForbiddenException('No gate is assigned to your account yet. Please contact your supervisor.');
+    }
+  }
+
+  /// Re-reads `/users/me`, e.g. after an Add Home request was approved, so the
+  /// app opens the resident home without signing in again. Keeps the current
+  /// session when the server cannot be reached.
+  Future<void> refreshUser() async {
+    if (state is! AuthAuthenticated) return;
+    try {
+      final user = await _repository.fetchCurrentUser();
+      ensureAllowed(user);
+      final current = state;
+      if (ref.mounted && current is AuthAuthenticated && current.user.id == user.id) {
+        state = AuthAuthenticated(user);
+      }
+    } on AppException catch (error) {
+      debugPrint('refreshUser failed: ${error.message}');
     }
   }
 

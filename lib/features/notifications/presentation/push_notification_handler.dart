@@ -77,6 +77,11 @@ class _PushNotificationHandlerState extends ConsumerState<PushNotificationHandle
     ref.read(liveRefreshProvider.notifier).bump();
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    if (message.isResidenceUpdate) {
+      // A flat was approved or not: reload the profile so the app opens the
+      // resident home (or shows the decision) without signing in again.
+      unawaited(ref.read(authControllerProvider.notifier).refreshUser());
+    }
     if (message.type == NotificationType.emergencyAlert) {
       // Emergencies take over the screen instead of waiting for a tap.
       unawaited(HapticFeedback.heavyImpact());
@@ -118,7 +123,12 @@ class _PushNotificationHandlerState extends ConsumerState<PushNotificationHandle
       unawaited(ref.read(notificationRepositoryProvider).markRead(notificationId).catchError((Object _) {}));
     }
     ref.read(liveRefreshProvider.notifier).bump();
-    final route = routeForNotification(message.type, message.referenceId, user.role) ?? AppRoutes.notifications;
+    if (message.isResidenceUpdate) {
+      unawaited(ref.read(authControllerProvider.notifier).refreshUser());
+    }
+    final route = routeForNotification(message.type, message.referenceId, user.role,
+            referenceType: message.referenceType) ??
+        AppRoutes.notifications;
     unawaited(ref.read(routerProvider).push(route));
   }
 
